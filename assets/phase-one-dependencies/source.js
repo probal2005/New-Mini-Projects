@@ -2,6 +2,7 @@ import { secp256k1 } from '@noble/curves/secp256k1.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { ripemd160 } from '@noble/hashes/legacy.js';
 import { strToU8, zipSync } from 'fflate';
+import qrcode from 'qrcode-generator';
 
 const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 
@@ -65,4 +66,13 @@ export function workbook(text) {
   };
   const archive = zipSync(Object.fromEntries(Object.entries(files).map(([path, content]) => [path, strToU8(xmlHead + content)])));
   return new Blob([archive], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+export function qrMatrix(text) {
+  qrcode.stringToBytes = (input) => [...new TextEncoder().encode(input)];
+  const code = qrcode(0, 'M');
+  code.addData(text, 'Byte');
+  code.make();
+  const size = code.getModuleCount();
+  return Array.from({ length: size }, (_, y) => Array.from({ length: size }, (_, x) => code.isDark(y, x)));
 }

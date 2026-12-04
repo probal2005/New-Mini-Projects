@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alarm Clock with Sound · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-two.js"></script>
+</head>
+<body>
+  <main data-tool="alarm-sound">
+    <a href="../index.html">← All tools</a>
+    <h1>Alarm Clock with Sound</h1>
+    <p class="intro">Schedule a local alarm down to the second, with a synthesized chime.</p>
+    <section class="panel">
+      <form>
+        <label>Local time<input type="time" name="time" required step="1"></label>
+        <p>Keep this tab open. An alarm may be delayed if your device sleeps.</p><div class="actions"><button>Set alarm</button><button type="button" class="secondary" data-command="cancel">Cancel alarm</button><button type="button" class="secondary" data-command="sound">Test sound</button></div>
+      </form>
+      <output aria-live="polite"></output>
+
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

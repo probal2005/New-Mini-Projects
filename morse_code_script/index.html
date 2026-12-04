@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morse Code Translator · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-two.js"></script>
+</head>
+<body>
+  <main data-tool="morse">
+    <a href="../index.html">← All tools</a>
+    <h1>Morse Code Translator</h1>
+    <p class="intro">Convert text to International Morse code or decode Morse back into text.</p>
+    <section class="panel">
+      <form>
+        <label>Direction<select name="direction"><option value="encode">Text to Morse</option><option value="decode">Morse to text</option></select></label>
+        <label>Message<textarea name="message" required maxlength="2000"></textarea></label>
+        <button>Translate</button>
+      </form>
+      <output aria-live="polite"></output>
+
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

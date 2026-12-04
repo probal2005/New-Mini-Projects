@@ -57,3 +57,11 @@ th, td { padding: .45rem .75rem; border-bottom: 1px solid var(--border); white-s
 #board { width: 100%; background: white; border-radius: .65rem; touch-action: none; }
 [data-project="color"] output:not(:empty) { padding: .8rem; border-radius: .65rem; }
 label[hidden] { display: none; }
+body { display: flex; flex-direction: column; }
+.site-footer { margin-top: auto; text-align: center; }
+.data-plot { display: block; width: 100%; margin-top: 1rem; min-height: 10rem; }
+.data-plot text { fill: var(--muted); font-size: 13px; }
+.qr-preview { display: block; max-width: 100%; height: auto; margin: 1rem auto; }
+.inventory { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .65rem; padding: 0; list-style: none; }
+.inventory li { padding: .6rem; border: 1px solid var(--border); border-radius: .65rem; }
+[hidden] { display: none !important; }

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Data Plot · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-two.js"></script>
+</head>
+<body>
+  <main data-tool="plot">
+    <a href="../index.html">← All tools</a>
+    <h1>Live Data Plot</h1>
+    <p class="intro">Plot X,Y pairs from editable text or a local CSV file.</p>
+    <section class="panel">
+      <form>
+        <label>X,Y pairs (one per line)<textarea name="data" required maxlength="120000">0,0
+1,1
+2,4
+3,9</textarea></label>
+        <label>Load a local file<input id="data-file" type="file" accept=".csv,.txt,text/plain,text/csv"></label>
+        <button type="button" class="secondary" data-command="watch" hidden>Watch local file</button>
+        <button>Plot data</button>
+      </form>
+      <output aria-live="polite"></output>
+      <svg id="plot" class="data-plot" viewBox="0 0 660 320" role="img" aria-label="Line chart"></svg>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

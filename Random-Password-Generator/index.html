@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Password Generator · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-two.js"></script>
+</head>
+<body>
+  <main data-tool="password-length">
+    <a href="../index.html">← All tools</a>
+    <h1>Custom Password Generator</h1>
+    <p class="intro">Choose a length and generate a password using browser cryptographic randomness.</p>
+    <section class="panel">
+      <form>
+        <label>Length<input type="number" name="length" required value="24" min="1" max="512" step="1"></label>
+        <button>Generate password</button>
+      </form>
+      <output aria-live="polite"></output>
+
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

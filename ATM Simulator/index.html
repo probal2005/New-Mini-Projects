@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATM Simulator · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-two.js"></script>
+</head>
+<body>
+  <main data-tool="atm">
+    <a href="../index.html">← All tools</a>
+    <h1>ATM Simulator</h1>
+    <p class="intro">Practice checking a balance, depositing, and withdrawing with simulated money.</p>
+    <section class="panel">
+      <form>
+        <label>Action<select name="action"><option value="balance">Check balance</option><option value="deposit">Deposit</option><option value="withdraw">Withdraw</option></select></label>
+        <label>Amount (USD)<input type="number" name="amount" min="0.01" max="1000000" step="0.01"></label>
+        <button>Run transaction</button>
+      </form>
+      <output aria-live="polite"></output>
+
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

@@ -3,7 +3,8 @@
     "@noble/curves": "^2.0.1",
     "@noble/hashes": "^2.0.1",
     "esbuild": "^0.25.12",
-    "fflate": "^0.8.2"
+    "fflate": "^0.8.2",
+    "qrcode-generator": "2.0.4"
   },
   "private": true,
   "type": "module",

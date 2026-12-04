@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Number Checksum · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-two.js"></script>
+</head>
+<body>
+  <main data-tool="luhn">
+    <a href="../index.html">← All tools</a>
+    <h1>Card Number Checksum</h1>
+    <p class="intro">Try a sample number to inspect its length, network prefix, and Luhn checksum.</p>
+    <section class="panel">
+      <form>
+        <label>Test card number<input type="text" name="digits" required inputmode="numeric" autocomplete="off" maxlength="32" placeholder="4111 1111 1111 1111"></label>
+        <button>Check number</button>
+      </form>
+      <output aria-live="polite"></output>
+
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>
