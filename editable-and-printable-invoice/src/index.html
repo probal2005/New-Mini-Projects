@@ -1,0 +1,92 @@
+<div class="controls no-print">
+  <label class="logo-upload-label">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="17 8 12 3 7 8" />
+      <line x1="12" y1="3" x2="12" y2="15" />
+    </svg>
+    Upload Logo
+    <input type="file" id="logoUpload" accept="image/*">
+  </label>
+  <button onclick="addRow()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </svg>
+    Add Row
+  </button>
+  <button onclick="window.print()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M6 9V2h12v7" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <path d="M6 14h12v8H6z" />
+    </svg>
+    Print Invoice
+  </button>
+</div>
+
+<div class="page">
+  <div class="logo-container">
+    <img id="logoImage" src="/api/placeholder/200/100" alt="Company Logo">
+  </div>
+
+  <div class="invoice-header">
+    <div class="company-info">
+      <div class="editable" contenteditable="true"><strong>Your Company Name</strong></div>
+      <div class="editable" contenteditable="true">123 Business Street</div>
+      <div class="editable" contenteditable="true">City, State, ZIP</div>
+      <div class="editable" contenteditable="true">Phone: (555) 555-5555</div>
+      <div class="editable" contenteditable="true">Email: company@example.com</div>
+    </div>
+    <div class="invoice-info">
+      <h2>INVOICE</h2>
+      <div class="editable" contenteditable="true">Invoice #: INV-001</div>
+      <div class="editable" contenteditable="true">Date: November 13, 2024</div>
+      <div class="editable" contenteditable="true">Due Date: November 27, 2024</div>
+    </div>
+  </div>
+
+  <div class="bill-to">
+    <div class="editable" contenteditable="true"><strong>Bill To:</strong></div>
+    <div class="editable" contenteditable="true">Client Name</div>
+    <div class="editable" contenteditable="true">Client Address</div>
+    <div class="editable" contenteditable="true">City, State, ZIP</div>
+  </div>
+
+  <table id="invoiceTable">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th>Quantity</th>
+        <th>Unit Price</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="item-row">
+        <td>
+          <div class="editable" contenteditable="true">Item description</div>
+        </td>
+        <td>
+          <div class="editable" contenteditable="true" onblur="calculateRow(this)">1</div>
+        </td>
+        <td>
+          <div class="editable" contenteditable="true" onblur="calculateRow(this)">0.00</div>
+        </td>
+        <td>
+          <div class="editable" contenteditable="true">0.00</div>
+        </td>
+        <td class="delete-row no-print" onclick="deleteRow(this)">×</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="total-section">
+    <span class="total-amount">Total Amount: $<span id="totalAmount">0.00</span></span>
+  </div>
+
+  <div class="notes-section">
+    <div class="editable" contenteditable="true"><strong>Notes:</strong></div>
+    <div class="editable" contenteditable="true">Thank you for your business!</div>
+  </div>
+</div>

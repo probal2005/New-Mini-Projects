@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>copilot</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+
+  </head>
+    
+  <body>
+  <!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KOC | M365 Copilot Prompt Gallery</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- KOC Branding (placeholders) -->
+  <style>
+    :root{
+      /* TODO: Replace with official KOC palette */
+      --koc-primary: #0A6E75; /* placeholder */
+      --koc-secondary: #003C4D; /* placeholder */
+      --koc-accent: #7BBFCA; /* placeholder */
+      --koc-neutral-900:#12232E; --koc-neutral-700:#2C3E50; --koc-neutral-500:#7A8A99; --koc-neutral-200:#E7EEF3; --koc-neutral-50:#F7FAFC;
+      --koc-success:#2E7D32; --koc-warning:#C38700; --koc-danger:#B00020;
+    }
+    .bg-koc-primary{ background-color: var(--koc-primary) !important; }
+    .bg-koc-secondary{ background-color: var(--koc-secondary) !important; }
+    .text-koc-primary{ color: var(--koc-primary) !important; }
+    .text-koc-secondary{ color: var(--koc-secondary) !important; }
+    .border-koc-primary{ border-color: var(--koc-primary) !important; }
+
+    body{ background: var(--koc-neutral-50); }
+    .navbar-brand{ font-weight: 700; letter-spacing:.3px; }
+    .brand-bar{
+      background: linear-gradient(90deg, var(--koc-secondary), var(--koc-primary));
+      height: 6px;
+    }
+    .card-prompt:hover{ box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,.08); transform: translateY(-2px); transition: .2s ease; }
+    .badge-category{ background: var(--koc-accent); color:#062a30; }
+    .btn-koc{ background: var(--koc-primary); color:#fff; border: none; }
+    .btn-koc:hover{ background: #085a60; color:#fff; }
+    .koc-subtle{ color: var(--koc-neutral-700); }
+    .koc-section-title{ color: var(--koc-secondary); font-weight:700; }
+    .koc-footer{ color: var(--koc-neutral-500); }
+    .koc-hero{
+      background: radial-gradient(1200px 500px at 10% 0%, rgba(123,191,202,.25), transparent),
+                  radial-gradient(900px 400px at 90% 10%, rgba(10,110,117,.15), transparent);
+      border-bottom: 1px solid var(--koc-neutral-200);
+    }
+    .copy-tooltip{ position: absolute; right: .75rem; top: .75rem; }
+    .form-floating textarea{ min-height: 140px; }
+    .category-chip input{ display:none; }
+    .category-chip label{
+      cursor:pointer; border:1px solid var(--koc-neutral-200);
+      border-radius: 999px; padding:.35rem .75rem; margin:.25rem; background:#fff;
+    }
+    .category-chip input:checked+label{
+      background: var(--koc-accent); color:#062a30; border-color: var(--koc-accent);
+    }
+  </style>
+</head>
+<body>
+
+<header class="sticky-top shadow-sm">
+  <div class="brand-bar"></div>
+  <nav class="navbar navbar-expand-lg bg-white">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="#">
+        <!-- Optional: swap with KOC mark from assets -->
+        <span class="rounded-circle bg-koc-primary d-inline-block me-2" style="width:28px; height:28px;"></span>
+        Kuwait Oil Company · M365 Copilot Prompt Gallery
+      </a>
+      <div class="ms-auto d-flex gap-2">
+        <button class="btn btn-outline-secondary" id="exportBtn" title="Export prompts (JSON)">Export</button>
+        <label class="btn btn-outline-secondary mb-0" for="importInput">Import
+          <input type="file" id="importInput" accept="application/json" hidden>
+        </label>
+        <button class="btn btn-koc" data-bs-toggle="modal" data-bs-target="#newPromptModal">Add Prompt</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<section class="koc-hero py-4">
+  <div class="container">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-7">
+        <h1 class="koc-section-title mb-2">Discover, copy, and share high‑impact prompts</h1>
+        <p class="koc-subtle mb-3">Use the filters, search, and copy actions to get started quickly in Copilot Chat (Work), Word, Excel, PowerPoint, Outlook, and Teams.</p>
+        <div class="d-flex flex-wrap">
+          <div class="category-chip"><input type="checkbox" id="cat-work" data-category="Work" checked><label for="cat-work">Work (Graph‑grounded)</label></div>
+          <div class="category-chip"><input type="checkbox" id="cat-word" data-category="Word" checked><label for="cat-word">Word</label></div>
+          <div class="category-chip"><input type="checkbox" id="cat-excel" data-category="Excel" checked><label for="cat-excel">Excel</label></div>
+          <div class="category-chip"><input type="checkbox" id="cat-ppt" data-category="PowerPoint" checked><label for="cat-ppt">PowerPoint</label></div>
+          <div class="category-chip"><input type="checkbox" id="cat-outlook" data-category="Outlook" checked><label for="cat-outlook">Outlook</label></div>
+          <div class="category-chip"><input type="checkbox" id="cat-teams" data-category="Teams" checked><label for="cat-teams">Teams</label></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input class="form-control" id="searchInput" placeholder="Search prompts (topic, app, tags)…">
+          <button class="btn btn-outline-secondary" id="clearSearch">Clear</button>
+        </div>
+        <small class="text-muted d-block mt-2">Tip: Use “Work” for prompts that leverage KOC data via Microsoft Graph; use “Web” for internet‑only questions.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="container my-4">
+  <!-- Featured banner (editable) -->
+  <div class="alert alert-info border-koc-primary" role="alert">
+    <strong>Program update:</strong> Copilot Enablement materials are available for KOC teams—see Enablement Plan and Prompt Guides. (Internal links to be added)
+  </div>
+
+  <!-- Prompt cards -->
+  <div id="promptGrid" class="row g-3">
+    <!-- Cards injected by script -->
+  </div>
+</main>
+
+<footer class="koc-footer border-top py-4 mt-5">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>© Kuwait Oil Company — Copilot Prompt Gallery</div>
+    <div>
+      <a href="#" class="me-3">Governance</a>
+      <a href="#" class="me-3">Usage Guidelines</a>
+      <a href="#" class="">Feedback</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Add Prompt Modal -->
+<div class="modal fade" id="newPromptModal" tabindex="-1" aria-labelledby="newPromptLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="newPromptLabel" class="modal-title">Add a Prompt</h5>
+        <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="promptForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input class="form-control" id="promptTitle" placeholder="Title" required>
+                <label for="promptTitle">Title</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <select class="form-select" id="promptApp" required>
+                  <option value="">Choose…</option>
+                  <option>Work</option><option>Word</option><option>Excel</option>
+                  <option>PowerPoint</option><option>Outlook</option><option>Teams</option>
+                </select>
+                <label for="promptApp">App / Context</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-floating">
+                <textarea class="form-control" id="promptText" placeholder="Paste the prompt here" required></textarea>
+                <label for="promptText">Prompt</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input class="form-control" id="promptTags" placeholder="e.g., meeting, recap, analysis">
+                <label for="promptTags">Tags (comma‑separated)</label>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input class="form-control" id="promptSource" placeholder="Optional reference">
+                <label for="promptSource">Source / Link (optional)</label>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-koc" id="savePromptBtn">Save Prompt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Prompt Template (hidden) -->
+<template id="promptCardTemplate">
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="card card-prompt h-100 position-relative">
+      <div class="card-body">
+        <span class="badge badge-category mb-2"></span>
+        <h5 class="card-title"></h5>
+        <p class="card-text koc-subtle"></p>
+        <div class="d-flex flex-wrap gap-2 mb-2 tags"></div>
+        <button class="btn btn-sm btn-outline-secondary copy-btn">Copy</button>
+        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse">Expand</button>
+        <a class="btn btn-sm btn-outline-secondary source-link" target="_blank" rel="noopener">Source</a>
+      </div>
+      <div class="collapse">
+        <div class="card-body border-top">
+          <pre class="mb-0"><code class="full-prompt"></code></pre>
+        </div>
+      </div>
+      <span class="copy-tooltip badge bg-success d-none">Copied</span>
+    </div>
+  </div>
+</template>
+
+<!-- Icons + Bootstrap JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* --- Seed prompts (mix of internal enablement examples + KOC-specific use cases) --- */
+const seedPrompts = [
+  {
+    title: "Summarize last Wednesday’s emails into a table",
+    app: "Work",
+    short: "Create a concise table of emails from last Wednesday with columns: Sent by, Summary, and Did I respond.",
+    full: "Create a table that summarizes my emails from last Wednesday. Use these columns: “Sent by”, “Summary of the email”, and “Did I respond”. Keep it concise.",
+    tags: ["email","summary","table"],
+    source: "",
+  },
+  {
+    title: "Meeting recap from recorded/transcribed session",
+    app: "Teams",
+    short: "Generate a bulleted summary including decisions and action items from the current meeting’s Recap.",
+    full: "From the Recap of this recorded/transcribed meeting, produce a bulleted list that summarizes key discussion points, decisions, and action items.",
+    tags: ["meeting","recap","actions"],
+    source: "",
+  },
+  {
+    title: "Briefing draft from a document",
+    app: "Word",
+    short: "Summarize a document for leadership; highlight key themes and any unclear areas.",
+    full: "Summarize the main points of this text <document> for a leadership briefing. Highlight the key themes and identify any parts that are unclear or lack sufficient detail.",
+    tags: ["briefing","leadership","summary"],
+    source: "",
+  },
+  {
+    title: "Outlook email: professional follow‑up",
+    app: "Outlook",
+    short: "Draft a polite follow‑up with a suggested time slot next week.",
+    full: "Draft a polite and clear email to follow up on <topic>. Keep it concise and include a suggested time slot for next week.",
+    tags: ["email","follow-up"],
+    source: ""
+  },
+  {
+    title: "Excel analysis on a workbook",
+    app: "Excel",
+    short: "Analyze the open workbook and surface interesting insights.",
+    full: "Analyze this workbook and give me interesting data insights. Highlight trends, outliers, and recommended actions.",
+    tags: ["excel","analysis","insights"],
+    source: ""
+  },
+  {
+    title: "PowerPoint from Word doc for training",
+    app: "PowerPoint",
+    short: "Create slides from a Word doc, including an overview and quiz questions.",
+    full: "Create a presentation based on this document <Word document> to be used in a training session for novice users. Add useful slides like an overview and quiz questions.",
+    tags: ["ppt","training","slides"],
+    source: ""
+  }
+];
+
+/* --- Storage helpers --- */
+const STORAGE_KEY = "kocPromptGallery.v1";
+function loadPrompts(){
+  const saved = localStorage.getItem(STORAGE_KEY);
+  try { return saved ? JSON.parse(saved) : seedPrompts; } catch(e){ return seedPrompts; }
+}
+function savePrompts(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+/* --- Render --- */
+let prompts = loadPrompts();
+const grid = document.getElementById("promptGrid");
+const tpl = document.getElementById("promptCardTemplate");
+
+function render(){
+  grid.innerHTML = "";
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const activeCats = [...document.querySelectorAll(".category-chip input")]
+                      .filter(i=>i.checked).map(i=>i.dataset.category);
+  prompts
+    .filter(p=>activeCats.includes(p.app))
+    .filter(p=>{
+      const needle = [p.title, p.app, p.short, p.full, ...(p.tags||[])].join(" ").toLowerCase();
+      return !q || needle.includes(q);
+    })
+    .forEach(p=>{
+      const node = tpl.content.cloneNode(true);
+      node.querySelector(".badge-category").textContent = p.app;
+      node.querySelector(".card-title").textContent = p.title;
+      node.querySelector(".card-text").textContent = p.short;
+      node.querySelector(".full-prompt").textContent = p.full;
+      const tagBox = node.querySelector(".tags");
+      (p.tags||[]).forEach(t=>{
+        const b=document.createElement("span");
+        b.className="badge text-bg-light border";
+        b.textContent=t;
+        tagBox.appendChild(b);
+      });
+      const copyBtn = node.querySelector(".copy-btn");
+      const tooltip = node.querySelector(".copy-tooltip");
+      copyBtn.addEventListener("click", async ()=>{
+        await navigator.clipboard.writeText(p.full);
+        tooltip.classList.remove("d-none");
+        setTimeout(()=>tooltip.classList.add("d-none"), 1200);
+      });
+      const sourceLink = node.querySelector(".source-link");
+      if(p.source){ sourceLink.href = p.source; sourceLink.classList.remove("d-none"); }
+      else { sourceLink.classList.add("d-none"); }
+      grid.appendChild(node);
+    });
+}
+render();
+
+/* --- Filters & search --- */
+document.getElementById("searchInput").addEventListener("input", render);
+document.getElementById("clearSearch").addEventListener("click", ()=>{
+  document.getElementById("searchInput").value="";
+  render();
+});
+document.querySelectorAll(".category-chip input").forEach(chk=>chk.addEventListener("change", render));
+
+/* --- Add prompt --- */
+document.getElementById("savePromptBtn").addEventListener("click", ()=>{
+  const title = document.getElementById("promptTitle").value.trim();
+  const app   = document.getElementById("promptApp").value;
+  const text  = document.getElementById("promptText").value.trim();
+  const tags  = document.getElementById("promptTags").value.split(",").map(t=>t.trim()).filter(Boolean);
+  const src   = document.getElementById("promptSource").value.trim();
+
+  if(!title || !app || !text){ return; }
+  prompts.unshift({ title, app, short: text.slice(0,140)+"…", full: text, tags, source: src });
+  savePrompts(prompts);
+  render();
+  document.getElementById("promptForm").reset();
+  const modalEl = document.getElementById("newPromptModal");
+  bootstrap.Modal.getInstance(modalEl).hide();
+});
+
+/* --- Export / Import --- */
+document.getElementById("exportBtn").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(prompts, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "koc-copilot-prompts.json";
+  a.click();
+});
+document.getElementById("importInput").addEventListener("change", (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const imported = JSON.parse(reader.result);
+      if(Array.isArray(imported)){ prompts = imported; savePrompts(prompts); render(); }
+    }catch(err){ alert("Invalid JSON"); }
+  };
+  reader.readAsText(file);
+});
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>

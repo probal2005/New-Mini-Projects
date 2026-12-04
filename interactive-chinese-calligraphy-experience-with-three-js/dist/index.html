@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Interactive Chinese calligraphy experience with Three.js</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>墨 · Ink Study — Chinese Calligraphy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Serif+SC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   墨 INK STUDY — design tokens
+   paper ivory · pine-soot ink · cinnabar seal accent
+   sharp corners (2px max), Lucide icons, no emoji
+   ============================================================ */
+:root{
+  --paper:        #EDE6D4;
+  --soot:         #1C1814;
+  --soot-soft:    rgba(28,24,20,.62);
+  --cinnabar:     #A23B2E;
+  --ivory:        #F4EFE2;
+  --hairline:     rgba(244,239,226,.14);
+  --glass:        rgba(24,20,16,.58);
+  --glass-hover:  rgba(244,239,226,.09);
+  --radius:       2px;
+  --ease:         cubic-bezier(.22,.9,.24,1);
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html,body{ height:100%; overflow:hidden; background:var(--paper); }
+body{
+  font-family:'Instrument Serif', Georgia, serif;
+  -webkit-font-smoothing:antialiased;
+  color:var(--ivory);
+}
+
+/* ---------- canvas ---------- */
+#stage{
+  position:fixed; inset:0;
+  cursor:none;
+  touch-action:none;
+}
+#stage canvas{ display:block; }
+
+/* ---------- custom brush cursor ---------- */
+#brushCursor{
+  position:fixed; left:0; top:0;
+  width:120px; height:120px;
+  pointer-events:none;
+  z-index:40;
+  transform-origin:8px 112px;        /* the tip of the brush */
+  will-change:transform;
+  opacity:0;
+  transition:opacity .25s var(--ease);
+  filter:drop-shadow(2px 4px 5px rgba(28,24,20,.25));
+}
+#brushCursor svg{ overflow:visible; width:100%; height:100%; }
+#brushCursor.visible{ opacity:1; }
+body.over-ui #brushCursor{ opacity:0; }
+body.over-ui #stage{ cursor:default; }
+@media (pointer:coarse){ #brushCursor{ display:none; } }
+
+/* ---------- vertical brand / seal (signature element) ---------- */
+#seal{
+  position:fixed; top:28px; right:26px;
+  display:flex; flex-direction:column; align-items:center; gap:14px;
+  z-index:30; pointer-events:none; user-select:none;
+}
+#seal .stamp{
+  width:44px; height:44px;
+  background:var(--cinnabar);
+  color:var(--ivory);
+  font-family:'Noto Serif SC', serif; font-weight:900; font-size:27px;
+  display:grid; place-items:center;
+  border-radius:var(--radius);
+  box-shadow:0 2px 10px rgba(162,59,46,.35);
+  /* imperfect hand-pressed seal edge */
+  clip-path:polygon(2% 0%,98% 1%,100% 96%,97% 100%,3% 99%,0% 95%,1% 4%);
+}
+#seal .word{
+  writing-mode:vertical-rl;
+  font-size:11px; letter-spacing:.42em;
+  text-transform:uppercase;
+  color:var(--soot-soft);
+  font-family:'Instrument Serif', serif;
+}
+
+/* ---------- toolbar ---------- */
+#toolbar{
+  position:fixed; left:22px; top:50%;
+  transform:translateY(-50%);
+  z-index:50;
+  display:flex; flex-direction:column; align-items:center;
+  gap:2px; padding:10px 7px;
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(1.15);
+  -webkit-backdrop-filter:blur(18px) saturate(1.15);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius);
+  box-shadow:0 14px 40px rgba(28,24,20,.28), inset 0 1px 0 rgba(244,239,226,.07);
+}
+.tb-btn{
+  position:relative;
+  width:42px; height:42px;
+  display:grid; place-items:center;
+  background:transparent; border:0;
+  color:var(--ivory);
+  cursor:pointer;
+  border-radius:var(--radius);
+  transition:background .22s var(--ease), transform .22s var(--ease), color .22s var(--ease);
+}
+.tb-btn svg{ width:19px; height:19px; transition:transform .25s var(--ease); }
+.tb-btn:hover{ background:var(--glass-hover); }
+.tb-btn:hover svg{ transform:translateY(-1px) scale(1.06); }
+.tb-btn:active svg{ transform:scale(.92); }
+.tb-btn:focus-visible{ outline:1px solid var(--cinnabar); outline-offset:2px; }
+/* active tool: cinnabar ink mark on the left edge */
+.tb-btn.active{ color:#fff; background:rgba(162,59,46,.16); }
+.tb-btn.active::before{
+  content:""; position:absolute; left:-7px; top:9px; bottom:9px; width:3px;
+  background:var(--cinnabar); border-radius:var(--radius);
+}
+.tb-btn[disabled]{ opacity:.32; pointer-events:none; }
+.tb-sep{ width:22px; height:1px; background:var(--hairline); margin:7px 0; }
+
+/* current colour chip inside the colour button */
+#colorChip{
+  position:absolute; right:7px; bottom:7px;
+  width:9px; height:9px; border-radius:1px;
+  background:var(--soot); outline:1px solid rgba(244,239,226,.5);
+}
+
+/* tooltip */
+.tb-btn::after{
+  content:attr(data-tip);
+  position:absolute; left:calc(100% + 14px); top:50%;
+  transform:translate(-6px,-50%);
+  background:var(--soot); color:var(--ivory);
+  font-size:12px; letter-spacing:.04em; white-space:nowrap;
+  padding:5px 10px; border-radius:var(--radius);
+  opacity:0; pointer-events:none;
+  transition:opacity .18s var(--ease), transform .18s var(--ease);
+}
+.tb-btn:hover::after{ opacity:1; transform:translate(0,-50%); }
+
+/* ---------- flyouts ---------- */
+.flyout{
+  position:fixed; z-index:60;
+  background:var(--glass);
+  backdrop-filter:blur(18px) saturate(1.15);
+  -webkit-backdrop-filter:blur(18px) saturate(1.15);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius);
+  padding:14px;
+  box-shadow:0 14px 40px rgba(28,24,20,.3);
+  opacity:0; pointer-events:none;
+  transform:translateX(-8px);
+  transition:opacity .2s var(--ease), transform .2s var(--ease);
+}
+.flyout.open{ opacity:1; pointer-events:auto; transform:translateX(0); }
+.flyout .fly-title{
+  font-size:10px; letter-spacing:.34em; text-transform:uppercase;
+  color:rgba(244,239,226,.55); margin-bottom:11px;
+}
+/* colour swatches — named after traditional pigments */
+.swatches{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+.swatch{
+  width:26px; height:26px; border-radius:var(--radius);
+  border:1px solid rgba(244,239,226,.22);
+  cursor:pointer; position:relative;
+  transition:transform .18s var(--ease);
+}
+.swatch:hover{ transform:translateY(-2px); }
+.swatch.active{ outline:2px solid var(--cinnabar); outline-offset:2px; }
+.custom-row{ display:flex; align-items:center; gap:9px; margin-top:12px; }
+.custom-row label{ font-size:12px; color:rgba(244,239,226,.75); }
+.custom-row input[type=color]{
+  width:26px; height:26px; border:1px solid rgba(244,239,226,.22);
+  background:none; padding:0; cursor:pointer; border-radius:var(--radius);
+}
+/* size slider */
+#sizeFly{ width:190px; }
+#sizeFly input[type=range]{
+  width:100%; appearance:none; height:2px;
+  background:rgba(244,239,226,.25); outline:none; cursor:pointer;
+}
+#sizeFly input[type=range]::-webkit-slider-thumb{
+  appearance:none; width:14px; height:14px;
+  background:var(--ivory); border:2px solid var(--cinnabar);
+  border-radius:1px; cursor:pointer;
+}
+#sizeFly input[type=range]::-moz-range-thumb{
+  width:12px; height:12px; background:var(--ivory);
+  border:2px solid var(--cinnabar); border-radius:1px; cursor:pointer;
+}
+#sizePreviewWrap{ height:54px; display:grid; place-items:center; }
+#sizePreview{ background:var(--ivory); border-radius:50%; transition:width .12s, height .12s; }
+
+/* ---------- hint + toast ---------- */
+#hint{
+  position:fixed; left:50%; bottom:20px; transform:translateX(-50%);
+  font-size:12.5px; letter-spacing:.12em; color:var(--soot-soft);
+  z-index:20; user-select:none; pointer-events:none;
+  font-style:italic;
+}
+#hint kbd{
+  font-family:inherit; font-style:normal; border:1px solid rgba(28,24,20,.3);
+  border-radius:var(--radius); padding:1px 5px; font-size:11px;
+}
+#toast{
+  position:fixed; left:50%; bottom:54px; transform:translate(-50%,12px);
+  background:var(--soot); color:var(--ivory);
+  font-size:13px; letter-spacing:.06em;
+  padding:9px 16px; border-radius:var(--radius);
+  opacity:0; pointer-events:none; z-index:70;
+  transition:opacity .25s var(--ease), transform .25s var(--ease);
+}
+#toast.show{ opacity:1; transform:translate(-50%,0); }
+
+/* ---------- responsive : toolbar drops to the bottom on phones ---------- */
+@media (max-width:640px){
+  #toolbar{
+    left:50%; top:auto; bottom:16px;
+    transform:translateX(-50%);
+    flex-direction:row; padding:7px 10px;
+  }
+  .tb-sep{ width:1px; height:22px; margin:0 7px; }
+  .tb-btn.active::before{ left:9px; right:9px; top:auto; bottom:-5px; width:auto; height:3px; }
+  .tb-btn::after{ display:none; }
+  #hint{ display:none; }
+  #seal{ top:18px; right:16px; }
+  #seal .stamp{ width:36px; height:36px; font-size:22px; }
+}
+@media (prefers-reduced-motion:reduce){
+  *{ transition:none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ====================== STAGE ====================== -->
+<div id="stage"></div>
+
+<!-- custom calligraphy-brush cursor (chicken-feather brush silhouette) -->
+<div id="brushCursor">
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <!-- bamboo handle -->
+    <g transform="rotate(38 8 112)">
+      <rect x="4" y="-44" width="8" height="104" rx="1" fill="#7B5B3A"/>
+      <rect x="4" y="-44" width="3" height="104" fill="rgba(255,255,255,.22)"/>
+      <rect x="4" y="6" width="8" height="2.5" fill="#5C4128"/>
+      <rect x="4" y="26" width="8" height="2.5" fill="#5C4128"/>
+      <!-- ferrule -->
+      <rect x="2.5" y="60" width="11" height="7" fill="#2E2A24"/>
+      <!-- feathered bristle head, soaked tip -->
+      <path d="M3 67 C 1 80, 4 94, 8 106 C 12 94, 15 80, 13 67 Z" fill="#3A332B"/>
+      <path d="M5 84 C 5 94, 6.5 102, 8 108 C 9.5 102, 11 94, 11 84 Z" fill="#15110D"/>
+      <!-- loose feather wisps -->
+      <path d="M3.2 70 C 0.5 78, 1 86, 3.5 92" stroke="#3A332B" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M12.8 70 C 15.5 78, 15 86, 12.5 92" stroke="#3A332B" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <!-- red silk tie -->
+      <rect x="2.5" y="64.5" width="11" height="2" fill="#A23B2E"/>
+    </g>
+  </svg>
+</div>
+
+<!-- vertical brand seal -->
+<div id="seal" aria-hidden="true">
+  <div class="stamp">墨</div>
+  <div class="word">Ink&nbsp;Study</div>
+</div>
+
+<!-- ====================== TOOLBAR ====================== -->
+<nav id="toolbar" aria-label="Painting tools">
+  <button class="tb-btn active" id="btnBrush" data-tip="Brush — B" aria-label="Brush tool">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/></svg>
+  </button>
+  <button class="tb-btn" id="btnEraser" data-tip="Eraser — E" aria-label="Eraser tool">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+  </button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" id="btnColor" data-tip="Ink colour" aria-label="Ink colour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+    <span id="colorChip"></span>
+  </button>
+  <button class="tb-btn" id="btnSize" data-tip="Brush size — [ ]" aria-label="Brush size">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+  </button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" id="btnUndo" data-tip="Undo — Ctrl Z" aria-label="Undo" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+  </button>
+  <button class="tb-btn" id="btnRedo" data-tip="Redo — Ctrl Shift Z" aria-label="Redo" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+  </button>
+  <button class="tb-btn" id="btnClear" data-tip="Clear paper" aria-label="Clear canvas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+  </button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" id="btnSave" data-tip="Save PNG" aria-label="Save artwork as PNG">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+  </button>
+</nav>
+
+<!-- colour flyout -->
+<div class="flyout" id="colorFly" role="dialog" aria-label="Ink colour">
+  <div class="fly-title">Traditional pigments</div>
+  <div class="swatches">
+    <button class="swatch active" title="Pine-soot black 松烟" data-color="#1C1814" style="background:#1C1814"></button>
+    <button class="swatch" title="Cinnabar 朱砂"          data-color="#A23B2E" style="background:#A23B2E"></button>
+    <button class="swatch" title="Indigo 花青"            data-color="#2B3A55" style="background:#2B3A55"></button>
+    <button class="swatch" title="Ochre 赭石"             data-color="#8A5A33" style="background:#8A5A33"></button>
+    <button class="swatch" title="Jade green 石绿"        data-color="#3C6E58" style="background:#3C6E58"></button>
+  </div>
+  <div class="custom-row">
+    <input type="color" id="customColor" value="#1C1814">
+    <label for="customColor">Custom ink</label>
+  </div>
+</div>
+
+<!-- size flyout -->
+<div class="flyout" id="sizeFly" role="dialog" aria-label="Brush size">
+  <div class="fly-title">Brush size</div>
+  <div id="sizePreviewWrap"><div id="sizePreview"></div></div>
+  <input type="range" id="sizeRange" min="4" max="64" step="1" value="18" aria-label="Brush size">
+</div>
+
+<div id="hint">hold still to let the ink blossom &nbsp;·&nbsp; <kbd>B</kbd> brush &nbsp;<kbd>E</kbd> eraser &nbsp;<kbd>Ctrl Z</kbd> undo</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================================================================
+   墨 INK STUDY
+   GPU fluid-ink simulation on virtual Xuan paper · Three.js r128
+   ----------------------------------------------------------------
+   Modules
+     PaperFactory   — procedural rice-paper + fiber-field textures
+     InkSimulation  — ping-pong GPU sim (wet ink / water / dry ink)
+                      + pigment tint buffer for coloured inks
+     History        — GPU snapshot undo / redo
+     BrushEngine    — pointer input, pressure, taper, pooling
+     Toolbar        — UI wiring & flyouts
+     CursorFX       — custom brush cursor
+     App            — composition, render loop, PNG export
+   ================================================================ */
+(() => {
+'use strict';
+
+/* ---------------------------------------------------------------
+ * Shared GLSL
+ * ------------------------------------------------------------- */
+const QUAD_VERT = /* glsl */`
+  varying vec2 vUv;
+  void main(){
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }`;
+
+const GLSL_HASH = /* glsl */`
+  float hash12(vec2 p){
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }`;
+
+/* Simulation step — watercolor physics.
+ * State channels: r = mobile pigment, g = water film, b = deposited pigment
+ *
+ *  · water spreads through fibers (anisotropic capillarity, ragged fronts)
+ *  · pigment ADVECTS with the outward water flow (high → low water),
+ *    so it migrates toward the edge of a wash
+ *  · thin water films evaporate first → the rim dries first
+ *  · absorption rises as water thins → pigment is deposited at the
+ *    drying front: natural watercolor edge-darkening ("coffee ring")
+ *  · a fresh wet splat into damp paint pushes pigment away → backruns
+ *    and cauliflower blooms, exactly like wet-on-wet watercolor       */
+const SIM_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uState;
+  uniform sampler2D uFiber;   // r absorbency · g horiz fibers · b vert fibers
+  uniform vec2  uTexel;
+  uniform float uTime;
+  ${GLSL_HASH}
+  void main(){
+    vec4 c   = texture2D(uState, vUv);
+    vec3 fib = texture2D(uFiber, vUv).rgb;
+
+    vec4 L  = texture2D(uState, vUv + vec2(-uTexel.x, 0.0));
+    vec4 R  = texture2D(uState, vUv + vec2( uTexel.x, 0.0));
+    vec4 U  = texture2D(uState, vUv + vec2(0.0,  uTexel.y));
+    vec4 D  = texture2D(uState, vUv + vec2(0.0, -uTexel.y));
+    vec4 TL = texture2D(uState, vUv + vec2(-uTexel.x,  uTexel.y));
+    vec4 TR = texture2D(uState, vUv + vec2( uTexel.x,  uTexel.y));
+    vec4 BL = texture2D(uState, vUv + vec2(-uTexel.x, -uTexel.y));
+    vec4 BR = texture2D(uState, vUv + vec2( uTexel.x, -uTexel.y));
+
+    /* anisotropic capillary weights — water runs along paper fibers */
+    float wx = 0.6 + 0.95 * fib.g;
+    float wy = 0.6 + 0.95 * fib.b;
+    float wd = 0.35;
+    float norm = 2.0*wx + 2.0*wy + 4.0*wd;
+
+    float avgW = ((L.g + R.g)*wx + (U.g + D.g)*wy + (TL.g+TR.g+BL.g+BR.g)*wd) / norm;
+    float avgI = ((L.r + R.r)*wx + (U.r + D.r)*wy + (TL.r+TR.r+BL.r+BR.r)*wd) / norm;
+
+    float n     = hash12(vUv * 947.0 + floor(uTime * 6.0));
+    float grain = fib.r;
+
+    /* --- water: fast diffusion with a noisy capillary front --- */
+    float front = smoothstep(0.012 + 0.05*grain + 0.03*n, 0.24, max(c.g, avgW));
+    float water = c.g + (avgW - c.g) * 0.52 * (0.55 + 0.45*front);
+
+    /* --- pigment transport --- */
+    float carry = smoothstep(0.015, 0.28, water);
+
+    /* gentle Brownian diffusion while suspended */
+    float ink = c.r + (avgI - c.r) * 0.16 * carry * (0.8 + 0.4*n);
+
+    /* advection along the water gradient: pigment is pushed from
+       wetter cells toward drier-but-still-wet cells (outward flow).
+       This is what drags colour to the rim of a wash.               */
+    float inflow =
+        max(L.g - c.g, 0.0) * L.r * (0.5 + fib.g)
+      + max(R.g - c.g, 0.0) * R.r * (0.5 + fib.g)
+      + max(U.g - c.g, 0.0) * U.r * (0.5 + fib.b)
+      + max(D.g - c.g, 0.0) * D.r * (0.5 + fib.b);
+    float outflow = c.r * (
+        max(c.g - L.g, 0.0) * (0.5 + fib.g)
+      + max(c.g - R.g, 0.0) * (0.5 + fib.g)
+      + max(c.g - U.g, 0.0) * (0.5 + fib.b)
+      + max(c.g - D.g, 0.0) * (0.5 + fib.b));
+    ink += (inflow - outflow) * 0.42;
+    ink  = max(ink, 0.0);
+
+    /* --- thin-film evaporation: shallow water dries first, so the
+           rim of a wash always reaches dryness before its centre --- */
+    float thin = 1.25 - 0.75 * clamp(water, 0.0, 1.0);
+    water -= 0.0023 * (0.5 + 0.85*grain) * thin;
+
+    /* --- deposition: pigment stays mobile while the film is deep,
+           and binds to the paper as the water thins out.  Combined
+           with the advection above this yields dark crisp edges and
+           pale lifted centres — true watercolor behaviour.          --- */
+    float drynessGate = smoothstep(0.30, 0.02, water);   /* ≈0 wet → 1 near-dry */
+    float absorb = ink * (0.012 + 0.16 * drynessGate)
+                 * (0.35 + 1.2 * grain)                  /* granulation        */
+                 * (0.8 + 0.4 * n);
+    absorb = min(absorb, ink);
+    float dry = c.b + absorb;
+    ink -= absorb;
+
+    /* final dry-out: remaining pigment settles with granular noise */
+    if (water < 0.010){
+      float settle = ink * (0.5 + 0.6*n);
+      dry  += settle;
+      ink  -= settle;
+      water = 0.0;
+    }
+
+    gl_FragColor = vec4(max(ink, 0.0), clamp(water, 0.0, 2.5), min(dry, 1.6), 1.0);
+  }`;
+
+/* Brush splat — ragged bristle falloff, additive wet deposit */
+const SPLAT_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uState;
+  uniform vec2  uPoint;
+  uniform float uRadius;     // in UV (y) units
+  uniform float uAspect;
+  uniform float uInk;
+  uniform float uWater;
+  uniform float uErase;
+  uniform float uSeed;
+  ${GLSL_HASH}
+  void main(){
+    vec4 c = texture2D(uState, vUv);
+    vec2 d = vUv - uPoint;
+    d.x *= uAspect;
+    float dist = length(d);
+    float ang  = atan(d.y, d.x);
+    /* chicken-feather bristles: radius wobbles per angular sector */
+    float bristle = 0.80 + 0.40 * hash12(vec2(floor((ang + 3.14159) * 9.0), uSeed));
+    float rr   = max(uRadius * bristle, 1e-5);
+    float fall = exp(-(dist*dist) / (rr*rr*0.5));
+    if (uErase > 0.5){
+      float keep = 1.0 - clamp(fall * 1.7, 0.0, 1.0);
+      c.r *= keep; c.g *= keep; c.b *= keep;
+    } else {
+      c.r = min(c.r + uInk   * fall, 1.6);
+      c.g = min(c.g + uWater * fall, 2.5);
+    }
+    gl_FragColor = c;
+  }`;
+
+/* Pigment tint splat — paints the local pigment colour */
+const TINT_SPLAT_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uTint;
+  uniform vec2  uPoint;
+  uniform float uRadius;
+  uniform float uAspect;
+  uniform vec3  uColor;
+  uniform float uErase;
+  void main(){
+    vec4 c = texture2D(uTint, vUv);
+    vec2 d = vUv - uPoint;
+    d.x *= uAspect;
+    float fall = exp(-dot(d,d) / (uRadius*uRadius*0.6));
+    float m = uErase > 0.5 ? 0.0 : clamp(fall * 1.3, 0.0, 1.0);
+    gl_FragColor = vec4(mix(c.rgb, uColor, m), 1.0);
+  }`;
+
+/* Pigment tint diffusion — colour rides along with the water */
+const TINT_SIM_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uTint;
+  uniform sampler2D uState;
+  uniform vec2 uTexel;
+  void main(){
+    vec4 c = texture2D(uTint, vUv);
+    float water = texture2D(uState, vUv).g;
+    vec3 avg = (
+      texture2D(uTint, vUv + vec2(-uTexel.x,0.)).rgb +
+      texture2D(uTint, vUv + vec2( uTexel.x,0.)).rgb +
+      texture2D(uTint, vUv + vec2(0., uTexel.y)).rgb +
+      texture2D(uTint, vUv + vec2(0.,-uTexel.y)).rgb ) * 0.25;
+    float carry = smoothstep(0.02, 0.3, water);
+    gl_FragColor = vec4(mix(c.rgb, avg, 0.40 * carry), 1.0);
+  }`;
+
+/* Display composite — Beer–Lambert watercolor optics.
+ * Pigment acts as a translucent filter over the paper: transmitted
+ * light decays exponentially with pigment density, so overlapping
+ * washes deepen and mix like real glazes instead of going opaque.   */
+const DISPLAY_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uState;
+  uniform sampler2D uTint;
+  uniform sampler2D uPaper;
+  uniform sampler2D uFiber;
+  uniform float uAspect;
+  void main(){
+    vec4 s      = texture2D(uState, vUv);
+    vec3 paper  = texture2D(uPaper, vUv).rgb;
+    vec3 pig    = texture2D(uTint,  vUv).rgb;
+    float grain = texture2D(uFiber, vUv).r;
+
+    /* mobile pigment reads slightly lighter than settled pigment */
+    float density = s.b + s.r * 0.65;
+    /* visible granulation: pigment lodges in the fiber hollows */
+    density *= 0.82 + 0.36 * grain;
+
+    /* Beer–Lambert: per-channel absorbance from the pigment colour */
+    vec3 absorbance = (vec3(1.0) - pig) * 2.4 + 0.12;
+    vec3 transmit   = exp(-absorbance * density);
+    vec3 col = paper * transmit;
+
+    /* damp paper darkens slightly and shows a faint sheen */
+    float wet = clamp(s.g, 0.0, 1.0);
+    col *= 1.0 - 0.055 * wet;
+    col += wet * wet * 0.022;
+
+    /* soft museum lighting — gentle radial falloff */
+    float vig = smoothstep(1.35, 0.45, length((vUv - 0.5) * vec2(uAspect, 1.0)) * 1.5);
+    col *= 0.93 + 0.07 * vig;
+
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+
+const COPY_FRAG = /* glsl */`
+  precision highp float;
+  varying vec2 vUv;
+  uniform sampler2D uTex;
+  void main(){ gl_FragColor = texture2D(uTex, vUv); }`;
+
+const FILL_FRAG = /* glsl */`
+  precision highp float;
+  uniform vec4 uColor;
+  void main(){ gl_FragColor = uColor; }`;
+
+/* ---------------------------------------------------------------
+ * PaperFactory — procedural Xuan paper (visual) + fiber field (sim)
+ * ------------------------------------------------------------- */
+const PaperFactory = {
+  /** Cheap tiling value noise */
+  _makeNoise(size, cells){
+    const grid = new Float32Array((cells + 1) * (cells + 1));
+    for (let i = 0; i < grid.length; i++) grid[i] = Math.random();
+    const at = (x, y) => grid[(y % cells) * (cells + 1) + (x % cells)];
+    return (u, v) => {
+      const x = u * cells, y = v * cells;
+      const xi = Math.floor(x), yi = Math.floor(y);
+      const fx = x - xi, fy = y - yi;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      const a = at(xi, yi),     b = at(xi + 1, yi);
+      const c = at(xi, yi + 1), d = at(xi + 1, yi + 1);
+      return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+    };
+  },
+
+  /** @returns {{paper:THREE.Texture, fiber:THREE.Texture}} */
+  generate(size){
+    const n1 = this._makeNoise(size, 6);
+    const n2 = this._makeNoise(size, 24);
+    const n3 = this._makeNoise(size, 96);
+    const n4 = this._makeNoise(size, 256);
+
+    /* ---- fiber streaks drawn first, sampled by both textures ---- */
+    const streaks = document.createElement('canvas');
+    streaks.width = streaks.height = size;
+    const sc = streaks.getContext('2d');
+    sc.fillStyle = '#000'; sc.fillRect(0, 0, size, size);
+    sc.lineCap = 'round';
+    const drawFibers = (count, color, lenMin, lenMax, horizontal) => {
+      sc.strokeStyle = color;
+      for (let i = 0; i < count; i++){
+        const x = Math.random() * size, y = Math.random() * size;
+        const len = lenMin + Math.random() * (lenMax - lenMin);
+        const wob = (Math.random() - 0.5) * len * 0.18;
+        sc.lineWidth = 0.6 + Math.random() * 1.3;
+        sc.globalAlpha = 0.10 + Math.random() * 0.22;
+        sc.beginPath();
+        sc.moveTo(x, y);
+        if (horizontal) sc.quadraticCurveTo(x + len/2, y + wob, x + len, y + wob*0.4);
+        else            sc.quadraticCurveTo(x + wob, y + len/2, x + wob*0.4, y + len);
+        sc.stroke();
+      }
+      sc.globalAlpha = 1;
+    };
+    /* horizontal fibers in red, vertical in green — read back per pixel */
+    drawFibers(Math.round(size * 0.9), '#ff0000', size*0.04, size*0.22, true);
+    drawFibers(Math.round(size * 0.7), '#00ff00', size*0.03, size*0.16, false);
+    const sData = sc.getImageData(0, 0, size, size).data;
+
+    /* ---- build the two pixel buffers in one pass ---- */
+    const paperCv = document.createElement('canvas');
+    paperCv.width = paperCv.height = size;
+    const pc = paperCv.getContext('2d');
+    const pImg = pc.createImageData(size, size);
+
+    const fiberCv = document.createElement('canvas');
+    fiberCv.width = fiberCv.height = size;
+    const fc = fiberCv.getContext('2d');
+    const fImg = fc.createImageData(size, size);
+
+    const base = [237, 230, 212];   /* warm xuan ivory */
+    for (let y = 0; y < size; y++){
+      const v = y / size;
+      for (let x = 0; x < size; x++){
+        const u = x / size;
+        const i = (y * size + x) * 4;
+
+        const cloud  = n1(u, v);
+        const mid    = n2(u, v);
+        const fine   = n3(u, v);
+        const grain  = n4(u, v);
+        const hFib   = sData[i]     / 255;
+        const vFib   = sData[i + 1] / 255;
+        const fibers = Math.min(1, hFib + vFib);
+
+        /* --- visual paper: tonal clouds, flecks, fiber shadows --- */
+        let tone = 1
+          + (cloud - 0.5) * 0.060
+          + (mid   - 0.5) * 0.045
+          + (fine  - 0.5) * 0.030
+          + (grain - 0.5) * 0.028
+          - fibers * 0.05;
+        /* occasional dark inclusion fleck, like raw mulberry bark */
+        if (grain > 0.985) tone -= 0.16;
+        pImg.data[i]     = Math.max(0, Math.min(255, base[0] * tone));
+        pImg.data[i + 1] = Math.max(0, Math.min(255, base[1] * tone));
+        pImg.data[i + 2] = Math.max(0, Math.min(255, base[2] * (tone * 0.995)));
+        pImg.data[i + 3] = 255;
+
+        /* --- fiber field for the sim ---
+           r: absorbency  g: horizontal capillarity  b: vertical capillarity */
+        const absorbency = 0.30 + 0.45 * fine + 0.25 * grain + 0.3 * fibers;
+        fImg.data[i]     = Math.min(255, absorbency * 255);
+        fImg.data[i + 1] = Math.min(255, (0.25 + hFib) * 170);
+        fImg.data[i + 2] = Math.min(255, (0.25 + vFib) * 170);
+        fImg.data[i + 3] = 255;
+      }
+    }
+    pc.putImageData(pImg, 0, 0);
+    fc.putImageData(fImg, 0, 0);
+
+    const paper = new THREE.CanvasTexture(paperCv);
+    paper.minFilter = THREE.LinearFilter;
+    const fiber = new THREE.CanvasTexture(fiberCv);
+    fiber.minFilter = fiber.magFilter = THREE.LinearFilter;
+    return { paper, fiber };
+  }
+};
+
+/* ---------------------------------------------------------------
+ * Tiny fullscreen-pass helper
+ * ------------------------------------------------------------- */
+class Pass {
+  constructor(fragment, uniforms){
+    this.material = new THREE.ShaderMaterial({
+      vertexShader: QUAD_VERT, fragmentShader: fragment,
+      uniforms, depthTest: false, depthWrite: false
+    });
+    this.scene = new THREE.Scene();
+    this.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material));
+  }
+}
+const ORTHO = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+/* ---------------------------------------------------------------
+ * InkSimulation — GPU state + passes
+ * ------------------------------------------------------------- */
+class InkSimulation {
+  constructor(renderer, width, height, fiberTexture){
+    this.renderer = renderer;
+    this.width = width; this.height = height;
+    this.aspect = width / height;
+
+    const isWebGL2 = renderer.capabilities.isWebGL2;
+    const halfOk = isWebGL2 || !!renderer.extensions.get('OES_texture_half_float');
+    this.rtType = halfOk ? THREE.HalfFloatType : THREE.UnsignedByteType;
+
+    this.state = [this._rt(), this._rt()];
+    this.tint  = [this._rt(), this._rt()];
+    this.si = 0;  /* state read index  */
+    this.ti = 0;  /* tint  read index  */
+
+    const texel = new THREE.Vector2(1 / width, 1 / height);
+    this.simPass = new Pass(SIM_FRAG, {
+      uState: { value: null }, uFiber: { value: fiberTexture },
+      uTexel: { value: texel }, uTime: { value: 0 }
+    });
+    this.splatPass = new Pass(SPLAT_FRAG, {
+      uState: { value: null }, uPoint: { value: new THREE.Vector2() },
+      uRadius:{ value: 0.02 }, uAspect:{ value: this.aspect },
+      uInk:   { value: 0.5 },  uWater: { value: 0.6 },
+      uErase: { value: 0 },    uSeed:  { value: 0 }
+    });
+    this.tintSplatPass = new Pass(TINT_SPLAT_FRAG, {
+      uTint: { value: null }, uPoint: { value: new THREE.Vector2() },
+      uRadius:{ value: 0.02 }, uAspect:{ value: this.aspect },
+      uColor: { value: new THREE.Color('#1C1814') }, uErase: { value: 0 }
+    });
+    this.tintSimPass = new Pass(TINT_SIM_FRAG, {
+      uTint: { value: null }, uState: { value: null }, uTexel: { value: texel }
+    });
+    this.copyPass = new Pass(COPY_FRAG, { uTex: { value: null } });
+    this.fillPass = new Pass(FILL_FRAG, { uColor: { value: new THREE.Vector4() } });
+
+    this.reset();
+  }
+
+  _rt(){
+    return new THREE.WebGLRenderTarget(this.width, this.height, {
+      type: this.rtType,
+      format: THREE.RGBAFormat,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      depthBuffer: false, stencilBuffer: false
+    });
+  }
+  _render(pass, target){
+    this.renderer.setRenderTarget(target);
+    this.renderer.render(pass.scene, ORTHO);
+    this.renderer.setRenderTarget(null);
+  }
+  _fill(target, r, g, b, a){
+    this.fillPass.material.uniforms.uColor.value.set(r, g, b, a);
+    this._render(this.fillPass, target);
+  }
+
+  reset(){
+    this._fill(this.state[0], 0, 0, 0, 1);
+    this._fill(this.state[1], 0, 0, 0, 1);
+    const c = new THREE.Color('#1C1814');
+    this._fill(this.tint[0], c.r, c.g, c.b, 1);
+    this._fill(this.tint[1], c.r, c.g, c.b, 1);
+  }
+
+  /** Deposit ink+water (or erase) at uv with radius in y-UV units */
+  splat(uv, radiusUV, ink, water, color, erase){
+    const u = this.splatPass.material.uniforms;
+    u.uState.value = this.state[this.si].texture;
+    u.uPoint.value.set(uv.x, uv.y);
+    u.uRadius.value = radiusUV;
+    u.uInk.value = ink; u.uWater.value = water;
+    u.uErase.value = erase ? 1 : 0;
+    u.uSeed.value = Math.random() * 100;
+    this._render(this.splatPass, this.state[1 - this.si]);
+    this.si = 1 - this.si;
+
+    const t = this.tintSplatPass.material.uniforms;
+    t.uTint.value = this.tint[this.ti].texture;
+    t.uPoint.value.set(uv.x, uv.y);
+    t.uRadius.value = radiusUV;
+    t.uColor.value.set(color);
+    t.uErase.value = erase ? 1 : 0;
+    this._render(this.tintSplatPass, this.tint[1 - this.ti]);
+    this.ti = 1 - this.ti;
+  }
+
+  /** One physics substep */
+  step(time){
+    const u = this.simPass.material.uniforms;
+    u.uState.value = this.state[this.si].texture;
+    u.uTime.value = time;
+    this._render(this.simPass, this.state[1 - this.si]);
+    this.si = 1 - this.si;
+
+    const t = this.tintSimPass.material.uniforms;
+    t.uTint.value  = this.tint[this.ti].texture;
+    t.uState.value = this.state[this.si].texture;
+    this._render(this.tintSimPass, this.tint[1 - this.ti]);
+    this.ti = 1 - this.ti;
+  }
+
+  get stateTexture(){ return this.state[this.si].texture; }
+  get tintTexture(){ return this.tint[this.ti].texture; }
+
+  /** Blit current state+tint into a snapshot pair */
+  captureTo(snap){
+    this.copyPass.material.uniforms.uTex.value = this.stateTexture;
+    this._render(this.copyPass, snap.state);
+    this.copyPass.material.uniforms.uTex.value = this.tintTexture;
+    this._render(this.copyPass, snap.tint);
+  }
+  /** Restore from a snapshot pair */
+  restoreFrom(snap){
+    this.copyPass.material.uniforms.uTex.value = snap.state.texture;
+    this._render(this.copyPass, this.state[this.si]);
+    this.copyPass.material.uniforms.uTex.value = snap.tint.texture;
+    this._render(this.copyPass, this.tint[this.ti]);
+  }
+  makeSnapshot(){
+    return {
+      state: new THREE.WebGLRenderTarget(this.width, this.height, {
+        type: THREE.UnsignedByteType, format: THREE.RGBAFormat,
+        minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+        depthBuffer: false, stencilBuffer: false }),
+      tint: new THREE.WebGLRenderTarget(this.width, this.height, {
+        type: THREE.UnsignedByteType, format: THREE.RGBAFormat,
+        minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+        depthBuffer: false, stencilBuffer: false })
+    };
+  }
+}
+
+/* ---------------------------------------------------------------
+ * History — GPU snapshot undo / redo (ring of render targets)
+ * ------------------------------------------------------------- */
+class History {
+  constructor(sim, limit = 9, onChange = () => {}){
+    this.sim = sim; this.limit = limit; this.onChange = onChange;
+    this.stack = []; this.index = -1;
+    this.pool = [];
+    this.push();                      /* blank-paper baseline */
+  }
+  _acquire(){
+    return this.pool.pop() || this.sim.makeSnapshot();
+  }
+  push(){
+    /* drop redo branch back into the pool */
+    while (this.stack.length - 1 > this.index) this.pool.push(this.stack.pop());
+    const snap = this._acquire();
+    this.sim.captureTo(snap);
+    this.stack.push(snap);
+    if (this.stack.length > this.limit) this.pool.push(this.stack.shift());
+    this.index = this.stack.length - 1;
+    this.onChange(this.canUndo, this.canRedo);
+  }
+  get canUndo(){ return this.index > 0; }
+  get canRedo(){ return this.index < this.stack.length - 1; }
+  undo(){
+    if (!this.canUndo) return;
+    this.index--;
+    this.sim.restoreFrom(this.stack[this.index]);
+    this.onChange(this.canUndo, this.canRedo);
+  }
+  redo(){
+    if (!this.canRedo) return;
+    this.index++;
+    this.sim.restoreFrom(this.stack[this.index]);
+    this.onChange(this.canUndo, this.canRedo);
+  }
+}
+
+/* ---------------------------------------------------------------
+ * BrushEngine — pointer input → ink deposits
+ * ------------------------------------------------------------- */
+class BrushEngine {
+  constructor(element, sim, getSettings, onStrokeEnd){
+    this.el = element; this.sim = sim;
+    this.getSettings = getSettings;
+    this.onStrokeEnd = onStrokeEnd;
+
+    this.drawing = false;
+    this.last = null;          /* last stamped point {x,y} in css px   */
+    this.pos = { x: 0, y: 0 }; /* current pointer position             */
+    this.speed = 0;            /* EMA of pointer speed (px/ms)         */
+    this.pressure = 0.5;
+    this.strokeDist = 0;
+    this.maxSplatsPerFrame = 44;
+    this.pendingSplats = 0;
+
+    element.addEventListener('pointerdown', e => this._down(e));
+    window.addEventListener('pointermove', e => this._move(e));
+    window.addEventListener('pointerup',   e => this._up(e));
+    window.addEventListener('pointercancel', e => this._up(e));
+    element.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  _uv(x, y){
+    const r = this.el.getBoundingClientRect();
+    return { x: (x - r.left) / r.width, y: 1 - (y - r.top) / r.height };
+  }
+  _radiusPx(){
+    const s = this.getSettings();
+    /* pressure widens, speed thins the stroke (natural taper)  */
+    const speedThin = 1 / (1 + this.speed * 1.5);
+    const ramp = Math.min(1, 0.25 + this.strokeDist / (s.size * 2.2)); /* entry taper */
+    return Math.max(1.5, s.size * (0.35 + 0.85 * this.pressure) * (0.45 + 0.55 * speedThin) * ramp);
+  }
+  _stamp(x, y, scale = 1){
+    if (this.pendingSplats >= this.maxSplatsPerFrame) return;
+    this.pendingSplats++;
+    const s = this.getSettings();
+    const r = this.el.getBoundingClientRect();
+    const radiusUV = (this._radiusPx() * scale) / r.height;
+    /* watercolor load: lots of water, modest pigment —
+       washes go down translucent; pressure adds pigment,
+       slow strokes pool water and bloom                            */
+    const slow = Math.max(0, 1 - this.speed * 2.2);
+    const ink   = s.erase ? 0 : 0.09 + 0.20 * this.pressure + 0.08 * slow;
+    const water = s.erase ? 0 : 0.60 + 0.45 * this.pressure + 0.55 * slow;
+    this.sim.splat(this._uv(x, y), radiusUV, ink, water, s.color, s.erase);
+  }
+
+  _down(e){
+    if (e.button !== undefined && e.button !== 0) return;
+    this.el.setPointerCapture && this.el.setPointerCapture(e.pointerId);
+    this.drawing = true;
+    this.strokeDist = 0;
+    this.speed = 0;
+    this.pressure = (e.pressure && e.pressure > 0 && e.pointerType !== 'mouse') ? e.pressure : 0.6;
+    this.last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    this.pos = { x: e.clientX, y: e.clientY };
+    this._stamp(e.clientX, e.clientY);
+  }
+
+  _move(e){
+    this.pos = { x: e.clientX, y: e.clientY };
+    if (!this.drawing) return;
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of events){
+      const dx = ev.clientX - this.last.x;
+      const dy = ev.clientY - this.last.y;
+      const dist = Math.hypot(dx, dy);
+      const dt = Math.max(1, ev.timeStamp - this.last.t);
+      this.speed = this.speed * 0.8 + (dist / dt) * 0.2;
+      if (ev.pressure && ev.pressure > 0 && ev.pointerType !== 'mouse'){
+        this.pressure = this.pressure * 0.7 + ev.pressure * 0.3;
+      } else {
+        /* mouse: synthesize pressure from speed — fast = light touch */
+        const target = 0.85 - Math.min(0.55, this.speed * 0.5);
+        this.pressure = this.pressure * 0.85 + target * 0.15;
+      }
+      const spacing = Math.max(1.4, this._radiusPx() * 0.32);
+      if (dist >= spacing){
+        const n = Math.min(24, Math.floor(dist / spacing));
+        for (let i = 1; i <= n; i++){
+          const t = i / n;
+          this._stamp(this.last.x + dx * t, this.last.y + dy * t);
+        }
+        this.strokeDist += dist;
+        this.last = { x: ev.clientX, y: ev.clientY, t: ev.timeStamp };
+      }
+    }
+  }
+
+  _up(e){
+    if (!this.drawing) return;
+    this.drawing = false;
+    /* lift-off tail: a few shrinking stamps along the exit direction */
+    const s = this.getSettings();
+    if (!s.erase && this.last){
+      const dx = this.pos.x - this.last.x, dy = this.pos.y - this.last.y;
+      const len = Math.hypot(dx, dy) || 1;
+      for (let i = 1; i <= 4; i++){
+        const k = i / 4;
+        this._stamp(this.pos.x + (dx / len) * i * 2.2,
+                    this.pos.y + (dy / len) * i * 2.2,
+                    1 - k * 0.8);
+      }
+    }
+    this.onStrokeEnd();
+  }
+
+  /** Called every frame: stationary brush keeps feeding ink → blossom */
+  tick(){
+    this.pendingSplats = 0;
+    if (this.drawing){
+      this.speed *= 0.92;
+      if (this.speed < 0.08){
+        const s = this.getSettings();
+        if (!s.erase){
+          const r = this.el.getBoundingClientRect();
+          const radiusUV = (this._radiusPx() * 1.05) / r.height;
+          this.sim.splat(this._uv(this.pos.x, this.pos.y), radiusUV,
+                         0.018, 0.24, s.color, false);
+        }
+      }
+    }
+  }
+}
+
+/* ---------------------------------------------------------------
+ * CursorFX — DOM brush cursor with lean + press feedback
+ * ------------------------------------------------------------- */
+class CursorFX {
+  constructor(brush){
+    this.el = document.getElementById('brushCursor');
+    this.brush = brush;
+    this.x = innerWidth / 2; this.y = innerHeight / 2;
+    this.lean = 0;
+    window.addEventListener('pointermove', e => {
+      this.x = e.clientX; this.y = e.clientY;
+      this.el.classList.add('visible');
+    });
+    window.addEventListener('pointerleave', () => this.el.classList.remove('visible'));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.smooth = reduced ? 1 : 0.35;
+    this.cx = this.x; this.cy = this.y;
+  }
+  tick(){
+    this.cx += (this.x - this.cx) * this.smooth;
+    this.cy += (this.y - this.cy) * this.smooth;
+    const targetLean = this.brush.drawing ? Math.min(10, this.brush.speed * 22) : 0;
+    this.lean += (targetLean - this.lean) * 0.2;
+    const press = this.brush.drawing ? 0.94 : 1;
+    /* transform-origin is the brush tip (8,112) — tip sits on the pointer */
+    this.el.style.transform =
+      `translate(${this.cx - 8}px, ${this.cy - 112}px) rotate(${-this.lean}deg) scale(${press})`;
+  }
+}
+
+/* ---------------------------------------------------------------
+ * Toolbar — UI wiring
+ * ------------------------------------------------------------- */
+class Toolbar {
+  constructor(settings, actions){
+    this.settings = settings;
+    const $ = id => document.getElementById(id);
+    const btnBrush = $('btnBrush'), btnEraser = $('btnEraser');
+    const colorFly = $('colorFly'), sizeFly = $('sizeFly');
+    const chip = $('colorChip');
+
+    const setTool = erase => {
+      settings.erase = erase;
+      btnBrush.classList.toggle('active', !erase);
+      btnEraser.classList.toggle('active', erase);
+    };
+    btnBrush.addEventListener('click', () => setTool(false));
+    btnEraser.addEventListener('click', () => setTool(true));
+    this.setTool = setTool;
+
+    /* flyout open/close, positioned next to its trigger */
+    const flyouts = [
+      { btn: $('btnColor'), fly: colorFly },
+      { btn: $('btnSize'),  fly: sizeFly  }
+    ];
+    const closeAll = () => flyouts.forEach(f => f.fly.classList.remove('open'));
+    flyouts.forEach(({ btn, fly }) => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const wasOpen = fly.classList.contains('open');
+        closeAll();
+        if (!wasOpen){
+          const r = btn.getBoundingClientRect();
+          if (innerWidth <= 640){
+            fly.style.left = Math.max(10, Math.min(innerWidth - 230, r.left - 80)) + 'px';
+            fly.style.top  = '';
+            fly.style.bottom = (innerHeight - r.top + 12) + 'px';
+          } else {
+            fly.style.left = (r.right + 16) + 'px';
+            fly.style.top  = Math.max(10, r.top - 30) + 'px';
+            fly.style.bottom = '';
+          }
+          fly.classList.add('open');
+        }
+      });
+      fly.addEventListener('click', e => e.stopPropagation());
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!e.target.closest('.flyout') && !e.target.closest('.tb-btn')) closeAll();
+    });
+
+    /* colour swatches */
+    const swatches = [...document.querySelectorAll('.swatch')];
+    const setColor = hex => {
+      settings.color = hex;
+      chip.style.background = hex;
+      swatches.forEach(s => s.classList.toggle('active',
+        s.dataset.color.toLowerCase() === hex.toLowerCase()));
+      setTool(false);
+    };
+    swatches.forEach(s => s.addEventListener('click', () => setColor(s.dataset.color)));
+    $('customColor').addEventListener('input', e => setColor(e.target.value));
+    this.setColor = setColor;
+
+    /* size slider with live preview dot */
+    const range = $('sizeRange'), preview = $('sizePreview');
+    const setSize = px => {
+      settings.size = +px;
+      const d = Math.min(48, +px);
+      preview.style.width = d + 'px';
+      preview.style.height = d + 'px';
+    };
+    range.addEventListener('input', e => setSize(e.target.value));
+    setSize(range.value);
+    this.range = range; this.setSize = setSize;
+
+    /* actions */
+    $('btnClear').addEventListener('click', actions.clear);
+    $('btnUndo').addEventListener('click', actions.undo);
+    $('btnRedo').addEventListener('click', actions.redo);
+    $('btnSave').addEventListener('click', actions.save);
+    this.btnUndo = $('btnUndo'); this.btnRedo = $('btnRedo');
+
+    /* hide the brush cursor over UI */
+    [document.getElementById('toolbar'), colorFly, sizeFly].forEach(el => {
+      el.addEventListener('pointerenter', () => document.body.classList.add('over-ui'));
+      el.addEventListener('pointerleave', () => document.body.classList.remove('over-ui'));
+    });
+
+    /* keyboard shortcuts */
+    window.addEventListener('keydown', e => {
+      if (e.target.matches('input')) return;
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === 'z'){
+        e.preventDefault();
+        e.shiftKey ? actions.redo() : actions.undo();
+      } else if ((e.ctrlKey || e.metaKey) && k === 'y'){
+        e.preventDefault(); actions.redo();
+      } else if (k === 'b') setTool(false);
+      else if (k === 'e') setTool(true);
+      else if (k === '['){ range.value = Math.max(4,  +range.value - 3); setSize(range.value); }
+      else if (k === ']'){ range.value = Math.min(64, +range.value + 3); setSize(range.value); }
+    });
+  }
+  setHistoryState(canUndo, canRedo){
+    this.btnUndo.disabled = !canUndo;
+    this.btnRedo.disabled = !canRedo;
+  }
+}
+
+/* ---------------------------------------------------------------
+ * App — composition root
+ * ------------------------------------------------------------- */
+class App {
+  constructor(){
+    const stage = document.getElementById('stage');
+    const isMobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700;
+
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: false,
+      preserveDrawingBuffer: true,   /* required for PNG export */
+      powerPreference: 'high-performance'
+    });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    this.renderer.setSize(innerWidth, innerHeight);
+    stage.appendChild(this.renderer.domElement);
+
+    /* paper + fiber textures */
+    const texSize = isMobile ? 1024 : 1792;
+    const { paper, fiber } = PaperFactory.generate(texSize);
+
+    /* simulation grid — fixed at startup, display resamples on resize */
+    const SIM_MAX = isMobile ? 1024 : 1536;
+    const aspect = innerWidth / innerHeight;
+    let sw, sh;
+    if (aspect >= 1){ sw = SIM_MAX; sh = Math.round(SIM_MAX / aspect); }
+    else            { sh = SIM_MAX; sw = Math.round(SIM_MAX * aspect); }
+    this.sim = new InkSimulation(this.renderer, sw, sh, fiber);
+
+    /* final composite pass */
+    this.displayPass = new Pass(DISPLAY_FRAG, {
+      uState: { value: null }, uTint: { value: null },
+      uPaper: { value: paper }, uFiber: { value: fiber },
+      uAspect: { value: aspect }
+    });
+
+    /* settings shared by brush + toolbar */
+    this.settings = { color: '#1C1814', size: 18, erase: false };
+
+    this.history = new History(this.sim, 9,
+      (u, r) => this.toolbar && this.toolbar.setHistoryState(u, r));
+
+    this.brush = new BrushEngine(
+      this.renderer.domElement, this.sim,
+      () => this.settings,
+      () => this.history.push()
+    );
+
+    this.toolbar = new Toolbar(this.settings, {
+      clear: () => { this.sim.reset(); this.history.push(); this._toast('Paper cleared'); },
+      undo:  () => this.history.undo(),
+      redo:  () => this.history.redo(),
+      save:  () => this.savePNG()
+    });
+    this.toolbar.setHistoryState(this.history.canUndo, this.history.canRedo);
+
+    this.cursor = new CursorFX(this.brush);
+
+    window.addEventListener('resize', () => {
+      this.renderer.setSize(innerWidth, innerHeight);
+      this.displayPass.material.uniforms.uAspect.value = innerWidth / innerHeight;
+    });
+
+    this.clock = new THREE.Clock();
+    this._loop = this._loop.bind(this);
+    requestAnimationFrame(this._loop);
+  }
+
+  _loop(){
+    requestAnimationFrame(this._loop);
+    const t = this.clock.getElapsedTime();
+
+    this.brush.tick();
+    /* two physics substeps per frame keeps diffusion lively at 60fps */
+    this.sim.step(t);
+    this.sim.step(t + 0.008);
+
+    const u = this.displayPass.material.uniforms;
+    u.uState.value = this.sim.stateTexture;
+    u.uTint.value  = this.sim.tintTexture;
+    this.renderer.setRenderTarget(null);
+    this.renderer.render(this.displayPass.scene, ORTHO);
+
+    this.cursor.tick();
+  }
+
+  _toast(msg){
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  /** Export the composited artwork (paper + ink) as a hi-res PNG */
+  savePNG(){
+    const prevRatio = this.renderer.getPixelRatio();
+    /* bump to at least 2× for a crisp print-friendly export */
+    this.renderer.setPixelRatio(Math.max(2, prevRatio));
+    this.renderer.setSize(innerWidth, innerHeight, false);
+
+    const u = this.displayPass.material.uniforms;
+    u.uState.value = this.sim.stateTexture;
+    u.uTint.value  = this.sim.tintTexture;
+    this.renderer.setRenderTarget(null);
+    this.renderer.render(this.displayPass.scene, ORTHO);
+
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const name = `ink-study-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+
+    const url = this.renderer.domElement.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+
+    /* restore live resolution */
+    this.renderer.setPixelRatio(prevRatio);
+    this.renderer.setSize(innerWidth, innerHeight);
+    this._toast('Saved · ' + name);
+  }
+}
+
+new App();
+})();
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>

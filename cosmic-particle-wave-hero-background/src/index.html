@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cosmic Particle-Wave Hero Background</title>
+
+  <!-- Import Map for Three.js ES Modules and lil-gui -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.19.2/dist/lil-gui.esm.min.js"
+      }
+    }
+  </script>
+
+  <style>
+    /* Full-viewport zero-scroll canvas reset */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020308;
+      -webkit-font-smoothing: antialiased;
+      touch-action: none;
+    }
+
+    #hero-canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #hero-canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Sleek dark glassmorphic customization for lil-gui */
+    .lil-gui.root {
+      --background-color: rgba(8, 11, 24, 0.78);
+      --text-color: #dbe4ff;
+      --title-background-color: rgba(16, 22, 46, 0.88);
+      --title-text-color: #ffffff;
+      --widget-color: rgba(34, 46, 88, 0.65);
+      --hover-color: rgba(54, 72, 130, 0.85);
+      --focus-color: rgba(76, 106, 196, 0.95);
+      --number-color: #7cc6ff;
+      --string-color: #ffb866;
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-size: 11px;
+      --input-font-size: 11px;
+      --folder-indent: 10px;
+      --padding: 6px;
+      --spacing: 5px;
+      --widget-height: 22px;
+      --width: 276px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(124, 198, 255, 0.16);
+      border-radius: 10px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      top: 14px !important;
+      right: 14px !important;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .lil-gui.root::-webkit-scrollbar {
+      width: 5px;
+    }
+    .lil-gui.root::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .lil-gui.root::-webkit-scrollbar-thumb {
+      background: rgba(124, 198, 255, 0.28);
+      border-radius: 99px;
+    }
+
+    .lil-gui .title {
+      letter-spacing: 0.03em;
+      font-weight: 600;
+    }
+
+    .lil-gui button {
+      border-radius: 5px;
+      transition: background-color 0.15s ease;
+    }
+
+    /* Subtle floating button shown only when GUI is hidden via 'H' key */
+    #ui-restore-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 99;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(124, 198, 255, 0.25);
+      background: rgba(8, 11, 24, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #dbe4ff;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.55;
+      transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    #ui-restore-btn:hover {
+      opacity: 1;
+      transform: scale(1.06);
+      border-color: rgba(124, 198, 255, 0.6);
+    }
+
+    /* Fallback WebGL error container (hidden unless WebGL fails) */
+    #webgl-fallback {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 55% 65%, #1d1540 0%, #020308 70%);
+      color: #dbe4ff;
+      font-family: sans-serif;
+      padding: 24px;
+      text-align: center;
+    }
+
+    /* Hidden-by-default Import JSON Modal (only shown on click) */
+    #import-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 3, 10, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 16px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #import-modal.open {
+      display: flex;
+    }
+
+    .import-card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(10, 14, 30, 0.94);
+      border: 1px solid rgba(124, 198, 255, 0.24);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      color: #dbe4ff;
+    }
+
+    .import-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    .import-card textarea {
+      width: 100%;
+      height: 190px;
+      background: rgba(5, 8, 18, 0.85);
+      border: 1px solid rgba(124, 198, 255, 0.2);
+      border-radius: 8px;
+      padding: 10px;
+      color: #b7d7ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .import-card textarea:focus {
+      border-color: rgba(124, 198, 255, 0.65);
+    }
+
+    #import-error {
+      min-height: 16px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #ff7b8a;
+    }
+
+    .import-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .import-actions button {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid rgba(124, 198, 255, 0.25);
+      background: rgba(30, 42, 82, 0.75);
+      color: #e6eeff;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .import-actions button:hover {
+      background: rgba(48, 68, 128, 0.9);
+      border-color: rgba(124, 198, 255, 0.55);
+    }
+
+    .import-actions button.primary {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .import-actions button.primary:hover {
+      filter: brightness(1.1);
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport Three.js Canvas Mount (Zero Text Overlay) -->
+  <div id="hero-canvas-container"></div>
+
+  <!-- Minimal Icon-Only Restore Button (only visible if user hides lil-gui) -->
+  <button id="ui-restore-btn" title="Show Controls (H)" aria-label="Show Controls">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" y1="21" x2="4" y2="14"></line>
+      <line x1="4" y1="10" x2="4" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="12"></line>
+      <line x1="12" y1="8" x2="12" y2="3"></line>
+      <line x1="20" y1="21" x2="20" y2="16"></line>
+      <line x1="20" y1="12" x2="20" y2="3"></line>
+      <line x1="1" y1="14" x2="7" y2="14"></line>
+      <line x1="9" y1="8" x2="15" y2="8"></line>
+      <line x1="17" y1="16" x2="23" y2="16"></line>
+    </svg>
+  </button>
+
+  <!-- Graceful WebGL fallback -->
+  <div id="webgl-fallback"></div>
+
+  <!-- Paste / Import Settings JSON Modal -->
+  <div id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="import-card">
+      <h3 id="import-modal-title">Paste / Import Settings JSON</h3>
+      <textarea id="import-json-input" spellcheck="false" placeholder='{"bgColor": "#020308", "peakHeight": 5.4, ...}'></textarea>
+      <div id="import-error"></div>
+      <div class="import-actions">
+        <button type="button" id="import-cancel-btn">Cancel</button>
+        <button type="button" id="import-apply-btn" class="primary">Apply Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import GUI from 'lil-gui';
+
+    /* ==========================================================================
+       1. PRESETS & DEFAULT CONFIGURATION
+       ========================================================================== */
+    const PRESETS = {
+      'Original Reference': {
+        bgColor: '#020308',
+        valleyColor: '#0f1c54',
+        midSlopeColor: '#8d2d8e',
+        peakColor: '#ffaa52',
+        rightAccentColor: '#29b6ff',
+        sparkleColor: '#ffe0b5',
+        starColor: '#72beff',
+        horizonColor: '#162869',
+        horizonIntensity: 1.0,
+
+        timeSpeed: 0.24,
+        waveAmplitude: 1.45,
+        noiseFrequency: 0.115,
+        noiseDetail: 0.42,
+        flowAngle: 55,
+        peakHeight: 5.4,
+        peakWidth: 9.2,
+        peakPosX: 2.2,
+        peakPosZ: -2.5,
+        ridgeSharpness: 1.35,
+
+        particleSize: 2.35,
+        brightness: 1.35,
+        sparkleDensity: 0.045,
+        sparkleSizeMult: 2.25,
+        sparkleSpeed: 2.1,
+        blendingMode: 'Additive',
+        gridDensity: 250,
+
+        enableDOF: true,
+        focusDistance: 21.5,
+        focusRange: 4.8,
+        maxBokehSize: 13.5,
+        edgeSoftness: 0.48,
+
+        showStars: true,
+        starCount: 190,
+        starSize: 28.0,
+        starSpeed: 0.18,
+        starTwinkleSpeed: 1.2,
+        starOpacity: 0.72,
+
+        cameraFov: 44,
+        cameraX: 0.0,
+        cameraY: 4.35,
+        cameraZ: 18.8,
+        lookAtY: 1.45,
+        enableParallax: true,
+        parallaxStrength: 1.15,
+        autoRotate: true,
+        orbitControls: false
+      },
+      'Cyber Cyan': {
+        bgColor: '#01050c',
+        valleyColor: '#081b3b',
+        midSlopeColor: '#0f5e9c',
+        peakColor: '#5cf2ff',
+        rightAccentColor: '#a855f7',
+        sparkleColor: '#d9fbff',
+        starColor: '#5eead4',
+        horizonColor: '#0c3559',
+        horizonIntensity: 1.1,
+
+        timeSpeed: 0.3,
+        waveAmplitude: 1.55,
+        noiseFrequency: 0.125,
+        noiseDetail: 0.5,
+        flowAngle: 58,
+        peakHeight: 5.2,
+        peakWidth: 9.5,
+        peakPosX: 1.8,
+        peakPosZ: -2.2,
+        ridgeSharpness: 1.4,
+
+        particleSize: 2.3,
+        brightness: 1.4,
+        sparkleDensity: 0.055,
+        sparkleSizeMult: 2.3,
+        sparkleSpeed: 2.6,
+        blendingMode: 'Additive',
+        gridDensity: 250,
+
+        enableDOF: true,
+        focusDistance: 21.5,
+        focusRange: 4.8,
+        maxBokehSize: 13.0,
+        edgeSoftness: 0.46,
+
+        showStars: true,
+        starCount: 210,
+        starSize: 26.0,
+        starSpeed: 0.22,
+        starTwinkleSpeed: 1.5,
+        starOpacity: 0.78,
+
+        cameraFov: 44,
+        cameraX: 0.0,
+        cameraY: 4.35,
+        cameraZ: 18.8,
+        lookAtY: 1.45,
+        enableParallax: true,
+        parallaxStrength: 1.15,
+        autoRotate: true,
+        orbitControls: false
+      },
+      'Solar Flare': {
+        bgColor: '#070204',
+        valleyColor: '#2d0c24',
+        midSlopeColor: '#b32448',
+        peakColor: '#ffd166',
+        rightAccentColor: '#ff5e3a',
+        sparkleColor: '#fff2cc',
+        starColor: '#ffad85',
+        horizonColor: '#4f1224',
+        horizonIntensity: 1.15,
+
+        timeSpeed: 0.28,
+        waveAmplitude: 1.6,
+        noiseFrequency: 0.11,
+        noiseDetail: 0.48,
+        flowAngle: 65,
+        peakHeight: 5.8,
+        peakWidth: 8.8,
+        peakPosX: 2.0,
+        peakPosZ: -2.5,
+        ridgeSharpness: 1.5,
+
+        particleSize: 2.4,
+        brightness: 1.42,
+        sparkleDensity: 0.06,
+        sparkleSizeMult: 2.4,
+        sparkleSpeed: 2.8,
+        blendingMode: 'Additive',
+        gridDensity: 250,
+
+        enableDOF: true,
+        focusDistance: 21.5,
+        focusRange: 4.5,
+        maxBokehSize: 14.0,
+        edgeSoftness: 0.5,
+
+        showStars: true,
+        starCount: 180,
+        starSize: 26.0,
+        starSpeed: 0.25,
+        starTwinkleSpeed: 1.6,
+        starOpacity: 0.68,
+
+        cameraFov: 44,
+        cameraX: 0.0,
+        cameraY: 4.35,
+        cameraZ: 18.8,
+        lookAtY: 1.45,
+        enableParallax: true,
+        parallaxStrength: 1.15,
+        autoRotate: true,
+        orbitControls: false
+      },
+      'Deep Aurora': {
+        bgColor: '#010608',
+        valleyColor: '#0a2238',
+        midSlopeColor: '#197278',
+        peakColor: '#52ffb8',
+        rightAccentColor: '#7b5cff',
+        sparkleColor: '#d4ffe8',
+        starColor: '#80ed99',
+        horizonColor: '#0d3b42',
+        horizonIntensity: 1.05,
+
+        timeSpeed: 0.2,
+        waveAmplitude: 1.75,
+        noiseFrequency: 0.105,
+        noiseDetail: 0.38,
+        flowAngle: 40,
+        peakHeight: 5.6,
+        peakWidth: 10.2,
+        peakPosX: 1.6,
+        peakPosZ: -2.4,
+        ridgeSharpness: 1.25,
+
+        particleSize: 2.35,
+        brightness: 1.32,
+        sparkleDensity: 0.05,
+        sparkleSizeMult: 2.15,
+        sparkleSpeed: 1.8,
+        blendingMode: 'Additive',
+        gridDensity: 250,
+
+        enableDOF: true,
+        focusDistance: 21.5,
+        focusRange: 5.2,
+        maxBokehSize: 13.5,
+        edgeSoftness: 0.52,
+
+        showStars: true,
+        starCount: 220,
+        starSize: 30.0,
+        starSpeed: 0.16,
+        starTwinkleSpeed: 1.0,
+        starOpacity: 0.74,
+
+        cameraFov: 44,
+        cameraX: 0.0,
+        cameraY: 4.35,
+        cameraZ: 18.8,
+        lookAtY: 1.45,
+        enableParallax: true,
+        parallaxStrength: 1.15,
+        autoRotate: true,
+        orbitControls: false
+      },
+      'Velvet Gold': {
+        bgColor: '#050308',
+        valleyColor: '#1b1138',
+        midSlopeColor: '#6b2c70',
+        peakColor: '#ffcb6b',
+        rightAccentColor: '#f08a5d',
+        sparkleColor: '#fff5d6',
+        starColor: '#ffdca8',
+        horizonColor: '#2d184a',
+        horizonIntensity: 1.0,
+
+        timeSpeed: 0.22,
+        waveAmplitude: 1.38,
+        noiseFrequency: 0.115,
+        noiseDetail: 0.4,
+        flowAngle: 52,
+        peakHeight: 5.3,
+        peakWidth: 9.4,
+        peakPosX: 2.1,
+        peakPosZ: -2.5,
+        ridgeSharpness: 1.3,
+
+        particleSize: 2.4,
+        brightness: 1.36,
+        sparkleDensity: 0.055,
+        sparkleSizeMult: 2.35,
+        sparkleSpeed: 1.9,
+        blendingMode: 'Additive',
+        gridDensity: 250,
+
+        enableDOF: true,
+        focusDistance: 21.5,
+        focusRange: 4.8,
+        maxBokehSize: 14.0,
+        edgeSoftness: 0.48,
+
+        showStars: true,
+        starCount: 175,
+        starSize: 27.0,
+        starSpeed: 0.15,
+        starTwinkleSpeed: 1.1,
+        starOpacity: 0.65,
+
+        cameraFov: 44,
+        cameraX: 0.0,
+        cameraY: 4.35,
+        cameraZ: 18.8,
+        lookAtY: 1.45,
+        enableParallax: true,
+        parallaxStrength: 1.15,
+        autoRotate: true,
+        orbitControls: false
+      }
+    };
+
+    // Active mutable state driven by lil-gui
+    const params = {
+      preset: 'Original Reference',
+      isPlaying: true,
+      ...PRESETS['Original Reference']
+    };
+
+    /* ==========================================================================
+       2. CUSTOM GLSL SHADERS
+       ========================================================================== */
+
+    // --- A. Atmospheric Horizon Backdrop Shader ---
+    const horizonVertexShader = /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.9999, 1.0);
+      }
+    `;
+
+    const horizonFragmentShader = /* glsl */ `
+      uniform vec3 uBgColor;
+      uniform vec3 uHorizonColor;
+      uniform vec3 uPeakColor;
+      uniform float uHorizonIntensity;
+      varying vec2 vUv;
+
+      void main() {
+        // Vertical cosmic void gradient
+        vec3 col = uBgColor;
+
+        // Soft radial atmospheric horizon glow centered behind the central ridge
+        vec2 center = vec2(0.54, 0.36);
+        vec2 d = (vUv - center) * vec2(1.0, 2.35);
+        float radial = exp(-dot(d, d) * 3.8);
+
+        // Subtle wide horizon band
+        float band = exp(-pow((vUv.y - 0.34) * 3.6, 2.0)) * 0.55;
+
+        col += uHorizonColor * (radial * 0.85 + band * 0.45) * uHorizonIntensity;
+
+        // Very faint warm atmospheric bloom behind the mountain crest
+        vec2 warmCenter = vec2(0.55, 0.42);
+        vec2 wd = (vUv - warmCenter) * vec2(1.4, 3.2);
+        float warmGlow = exp(-dot(wd, wd) * 6.5) * 0.14;
+        col += uPeakColor * warmGlow * uHorizonIntensity;
+
+        // Gentle top vignette for deep space contrast
+        float topDarken = smoothstep(0.45, 0.98, vUv.y);
+        col = mix(col, uBgColor * 0.85, topDarken * 0.65);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    // --- B. Particle-Wave Terrain Shaders (Simplex Noise + Multi-Stop Color + DOF Bokeh) ---
+    const terrainVertexShader = /* glsl */ `
+      uniform float uTime;
+      uniform float uPixelRatio;
+
+      // Wave & Mountain uniforms
+      uniform float uWaveAmplitude;
+      uniform float uNoiseFrequency;
+      uniform float uNoiseDetail;
+      uniform float uWaveFlowX;
+      uniform float uWaveFlowZ;
+      uniform float uPeakHeight;
+      uniform float uPeakWidth;
+      uniform float uPeakPosX;
+      uniform float uPeakPosZ;
+      uniform float uRidgeSharpness;
+
+      // Particle & Sparkle uniforms
+      uniform float uParticleSize;
+      uniform float uBrightness;
+      uniform float uSparkleDensity;
+      uniform float uSparkleSizeMult;
+      uniform float uSparkleSpeed;
+
+      // Color uniforms
+      uniform vec3 uColorValley;
+      uniform vec3 uColorMid;
+      uniform vec3 uColorPeak;
+      uniform vec3 uColorRightAccent;
+      uniform vec3 uColorSparkle;
+
+      // Depth of Field uniforms
+      uniform float uEnableDOF;
+      uniform float uFocusDist;
+      uniform float uFocusRange;
+      uniform float uMaxBokehSize;
+
+      // Per-vertex random seeds: x = sparkle selector, y = phase, z = size jitter
+      attribute vec3 aRandom;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vCoc;
+      varying float vIsSparkle;
+
+      // Classic 2D Simplex Noise (Ashima Arts)
+      vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec3 permute(vec3 x) { return mod289(((x * 34.0) + 1.0) * x); }
+
+      float snoise(vec2 v) {
+        const vec4 C = vec4(
+          0.211324865405187,
+          0.366025403784439,
+          -0.577350269189626,
+          0.024390243902439
+        );
+        vec2 i  = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod289(i);
+        vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+        m = m * m;
+        m = m * m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+        vec3 g;
+        g.x  = a0.x * x0.x + h.x * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+
+      // Compute terrain elevation at any (x, z)
+      float getElevation(vec2 p) {
+        vec2 flow = vec2(uWaveFlowX, uWaveFlowZ) * uTime;
+
+        // Primary organic rolling swells
+        float n1 = snoise(p * uNoiseFrequency + flow);
+
+        // Secondary octave detail & undulating ridges
+        float n2 = snoise(p * (uNoiseFrequency * 2.15) - flow * 1.15 + vec2(4.2, -3.1));
+
+        // Tertiary fine ripples
+        float n3 = snoise(p * (uNoiseFrequency * 4.3) + flow * 0.65);
+
+        // Sweeping foreground-to-horizon wave currents
+        float sweep = sin(p.x * 0.24 + p.y * 0.16 + n1 * 1.65 + uTime * 0.55) * 0.38;
+
+        float baseWave = (n1 * 0.72 + n2 * uNoiseDetail * 0.55 + n3 * uNoiseDetail * 0.2 + sweep) * uWaveAmplitude;
+
+        // Primary sculpted central mountain peak
+        vec2 peakDelta = (p - vec2(uPeakPosX, uPeakPosZ)) / max(uPeakWidth, 0.5);
+        // Slightly elongated ridge along X-Z diagonal
+        vec2 rotDelta = vec2(
+          peakDelta.x * 0.92 + peakDelta.y * 0.35,
+          -peakDelta.x * 0.28 + peakDelta.y * 1.15
+        );
+        float peakDistSq = dot(rotDelta, rotDelta);
+        float mainPeak = exp(-pow(peakDistSq, uRidgeSharpness * 0.72) * 1.65) * uPeakHeight;
+
+        // Secondary organic shoulder slightly left-front of the main crest (matches reference saddle)
+        vec2 subDelta = (p - vec2(uPeakPosX - uPeakWidth * 0.58, uPeakPosZ + uPeakWidth * 0.22)) / max(uPeakWidth * 0.72, 0.5);
+        float subPeak = exp(-dot(subDelta, subDelta) * 1.8) * (uPeakHeight * 0.44);
+
+        // Modulate mountain peak organically with noise so it looks sculpted, not geometric
+        float peakSculpt = (mainPeak + subPeak) * (0.86 + 0.26 * n2 + 0.1 * n3);
+
+        return baseWave + peakSculpt;
+      }
+
+      void main() {
+        vec3 pos = position;
+        float elev = getElevation(pos.xz);
+        pos.y = elev;
+
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+
+        float camDist = max(-mvPosition.z, 0.1);
+
+        // ----------------------------------------------------------------------
+        // 1. Depth-of-Field (Circle of Confusion)
+        // ----------------------------------------------------------------------
+        float coc = 0.0;
+        if (uEnableDOF > 0.5) {
+          float distFromFocus = abs(camDist - uFocusDist);
+          float rawCoc = max(0.0, distFromFocus - uFocusRange);
+          // Foreground blurs more rapidly like a real shallow-DOF camera lens
+          float sideFactor = (camDist < uFocusDist) ? 1.45 : 0.72;
+          coc = clamp((rawCoc / max(uFocusDist * 0.52, 1.0)) * sideFactor, 0.0, 1.0);
+        }
+        vCoc = coc;
+
+        // ----------------------------------------------------------------------
+        // 2. Multi-Stop Cosmic Color Gradient
+        // ----------------------------------------------------------------------
+        float normHeight = clamp((elev + uWaveAmplitude) / max(uPeakHeight + uWaveAmplitude * 1.35, 1.0), 0.0, 1.0);
+
+        // Deep indigo valley -> luminous violet/magenta mid-slopes
+        vec3 col = mix(uColorValley, uColorMid, smoothstep(0.08, 0.62, normHeight));
+
+        // Central warm golden-orange core glow on the sunlit ridge & saddle
+        vec2 warmOffset = (pos.xz - vec2(uPeakPosX - uPeakWidth * 0.22, uPeakPosZ + uPeakWidth * 0.05)) / max(uPeakWidth * 0.85, 0.5);
+        float warmSpot = exp(-dot(warmOffset, warmOffset) * 1.45);
+        float warmFactor = clamp(smoothstep(0.32, 0.92, normHeight) * 0.75 + warmSpot * smoothstep(0.22, 0.78, normHeight) * 0.95, 0.0, 1.0);
+        col = mix(col, uColorPeak, warmFactor);
+
+        // Hot luminous golden-white crest highlight right at the glowing core
+        float coreHot = pow(warmSpot * smoothstep(0.45, 0.95, normHeight), 2.1);
+        col += vec3(1.0, 0.92, 0.78) * coreHot * 0.52;
+
+        // Right-side electric cyan-blue flank accent
+        float rightSide = smoothstep(uPeakPosX - 0.5, uPeakPosX + uPeakWidth * 0.68, pos.x);
+        float rightBand = exp(-pow((pos.z - uPeakPosZ) / max(uPeakWidth * 0.85, 0.5), 2.0));
+        float cyanMask = rightSide * rightBand * smoothstep(0.18, 0.75, normHeight);
+        col = mix(col, uColorRightAccent, clamp(cyanMask * 0.88, 0.0, 0.92));
+
+        // Subtle cool-blue tint on far left/right distant valleys
+        float edgeDist = length(pos.xz * vec2(0.035, 0.045));
+        col = mix(col, uColorValley * 1.15, clamp(smoothstep(0.65, 1.25, edgeDist) * 0.55, 0.0, 0.55));
+
+        // ----------------------------------------------------------------------
+        // 3. Shimmering Foreground & Ridge Sparkles
+        // ----------------------------------------------------------------------
+        float sparkleMask = step(1.0 - uSparkleDensity, aRandom.x);
+        float twinkle = 0.5 + 0.5 * sin(uTime * uSparkleSpeed + aRandom.y * 6.2831853);
+        float twinkleSharp = pow(twinkle, 1.6);
+
+        // Favor sparkles slightly more in foreground & mid-ridges for reference match
+        float sparkleZone = smoothstep(-14.0, 14.0, pos.z) * 0.65 + 0.35;
+        float activeSparkle = sparkleMask * (0.45 + 0.55 * twinkleSharp) * sparkleZone;
+        vIsSparkle = activeSparkle;
+
+        col = mix(col, uColorSparkle, clamp(activeSparkle * 0.88, 0.0, 0.95));
+        col *= uBrightness * (1.0 + activeSparkle * 1.35);
+
+        // ----------------------------------------------------------------------
+        // 4. Distance Edge Fade & Point Sizing
+        // ----------------------------------------------------------------------
+        float horizonFade = 1.0 - smoothstep(14.0, 24.5, abs(pos.z));
+        float sideFade = 1.0 - smoothstep(20.0, 29.0, abs(pos.x));
+        float crestBoost = 0.55 + 0.55 * smoothstep(0.1, 0.85, normHeight);
+
+        // Out-of-focus bokeh particles reduce opacity as they expand to preserve energy
+        float bokehOpacity = mix(1.0, 0.34, coc);
+        vAlpha = clamp(horizonFade * sideFade * crestBoost * bokehOpacity * (1.0 + activeSparkle * 0.55), 0.0, 1.0);
+        vColor = col;
+
+        float basePoint = uParticleSize * (0.78 + 0.44 * aRandom.z);
+        float sparkleScale = 1.0 + activeSparkle * (uSparkleSizeMult - 1.0);
+        float perspectiveSize = (basePoint * sparkleScale * 24.0) / camDist;
+        float bokehExpansion = coc * uMaxBokehSize * (0.75 + 0.45 * activeSparkle);
+
+        gl_PointSize = clamp((perspectiveSize + bokehExpansion) * uPixelRatio, 1.0, 92.0);
+      }
+    `;
+
+    const terrainFragmentShader = /* glsl */ `
+      uniform float uEdgeSoftness;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vCoc;
+      varying float vIsSparkle;
+
+      void main() {
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float dist = length(uv);
+        if (dist > 0.5) discard;
+
+        // Sharp glowing dot when in focus, creamy photographic bokeh disc when out of focus
+        float innerEdge = mix(0.18 * (1.0 - uEdgeSoftness * 0.7), 0.02, vCoc);
+        float outerEdge = 0.5;
+        float radial = 1.0 - smoothstep(innerEdge, outerEdge, dist);
+
+        // Subtle bokeh disc body for out-of-focus particles
+        float bokehDisc = (1.0 - smoothstep(0.32, 0.5, dist)) * 0.65;
+        float shape = mix(pow(radial, 1.35), max(radial * 0.75, bokehDisc), vCoc);
+
+        // Bright pinpoint center for active sparkles
+        float hotCore = exp(-dist * dist * 22.0) * vIsSparkle * (1.0 - vCoc * 0.55);
+
+        vec3 finalColor = vColor + vec3(1.0, 0.96, 0.9) * hotCore * 0.75;
+        float finalAlpha = clamp((shape + hotCore * 0.5) * vAlpha, 0.0, 1.0);
+
+        gl_FragColor = vec4(finalColor, finalAlpha);
+      }
+    `;
+
+    // --- C. Floating Sky Bokeh Stars Shaders ---
+    const starsVertexShader = /* glsl */ `
+      uniform float uTime;
+      uniform float uPixelRatio;
+      uniform float uStarSize;
+      uniform float uStarSpeed;
+      uniform float uStarTwinkleSpeed;
+      uniform vec3 uStarColor;
+
+      attribute float aScale;
+      attribute vec3 aPhase;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vBlur;
+
+      void main() {
+        vec3 pos = position;
+
+        // Gentle cosmic drift with seamless wrap
+        float t = uTime * uStarSpeed;
+        pos.y = mod(pos.y + t * (0.45 + aPhase.x * 0.55) + 2.0, 22.0) - 2.0;
+        pos.x += sin(t * 0.6 + aPhase.y * 6.2831) * 0.65;
+
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+
+        float camDist = max(-mvPosition.z, 1.0);
+
+        // Subtle organic twinkling driven by twinkle speed uniform
+        float twinkle = 0.68 + 0.32 * sin(uTime * uStarTwinkleSpeed * (0.65 + aPhase.z * 1.25) + aPhase.y * 6.2831);
+
+        // Soft color variation between cool sky bokeh blue and pale white
+        vColor = mix(uStarColor, vec3(0.86, 0.94, 1.0), aPhase.x * 0.55);
+        vBlur = 0.45 + 0.55 * aScale;
+
+        // Fade softly near the very bottom horizon so stars emerge naturally from the sky
+        float horizonMask = smoothstep(-0.5, 4.2, pos.y);
+        vAlpha = twinkle * horizonMask * (0.38 + 0.62 * aPhase.z);
+
+        gl_PointSize = clamp((uStarSize * aScale * 30.0 / camDist) * uPixelRatio, 2.0, 88.0);
+      }
+    `;
+
+    const starsFragmentShader = /* glsl */ `
+      uniform float uStarOpacity;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+      varying float vBlur;
+
+      void main() {
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float dist = length(uv);
+        if (dist > 0.5) discard;
+
+        // Creamy out-of-focus bokeh orb falloff
+        float disc = 1.0 - smoothstep(0.12 * (1.0 - vBlur * 0.5), 0.5, dist);
+        float softHalo = exp(-dist * dist * 8.5) * 0.55;
+        float alpha = (disc * 0.72 + softHalo * 0.5) * vAlpha * uStarOpacity;
+
+        gl_FragColor = vec4(vColor, clamp(alpha, 0.0, 1.0));
+      }
+    `;
+
+    /* ==========================================================================
+       3. SCENE, RENDERER, CAMERA & OBJECTS
+       ========================================================================== */
+    let renderer, scene, camera, controls;
+    let horizonMesh, horizonMaterial;
+    let terrainPoints, terrainGeometry, terrainMaterial;
+    let starPoints, starGeometry, starMaterial;
+    let gui, copySettingsController;
+    let copyFeedbackTimer = null;
+
+    let clockTime = 0;
+    let lastTimestamp = 0;
+    let animationFrameId = null;
+
+    // Smoothly damped mouse parallax state
+    const pointerTarget = { x: 0, y: 0 };
+    const pointerCurrent = { x: 0, y: 0 };
+
+    // Reusable color objects
+    const tmpColor = new THREE.Color();
+
+    /**
+     * Build or rebuild the high-density 3D particle terrain grid.
+     * Safely disposes any previous geometry to prevent GPU memory leaks.
+     */
+    function buildTerrainGeometry(density) {
+      if (terrainGeometry) {
+        terrainGeometry.dispose();
+      }
+
+      const count = density * density;
+      const positions = new Float32Array(count * 3);
+      const randoms = new Float32Array(count * 3);
+
+      const width = 56.0;
+      const depth = 46.0;
+
+      let idx = 0;
+      for (let iz = 0; iz < density; iz++) {
+        const v = iz / (density - 1) - 0.5;
+        const z = v * depth;
+        for (let ix = 0; ix < density; ix++) {
+          const u = ix / (density - 1) - 0.5;
+          const x = u * width;
+
+          positions[idx * 3] = x;
+          positions[idx * 3 + 1] = 0;
+          positions[idx * 3 + 2] = z;
+
+          randoms[idx * 3] = Math.random();
+          randoms[idx * 3 + 1] = Math.random();
+          randoms[idx * 3 + 2] = Math.random();
+          idx++;
+        }
+      }
+
+      terrainGeometry = new THREE.BufferGeometry();
+      terrainGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      terrainGeometry.setAttribute('aRandom', new THREE.BufferAttribute(randoms, 3));
+
+      if (terrainPoints) {
+        terrainPoints.geometry = terrainGeometry;
+      }
+    }
+
+    /**
+     * Build or rebuild the floating sky bokeh starfield.
+     * Safely disposes any previous geometry.
+     */
+    function buildStarGeometry(count) {
+      if (starGeometry) {
+        starGeometry.dispose();
+      }
+
+      const positions = new Float32Array(count * 3);
+      const scales = new Float32Array(count);
+      const phases = new Float32Array(count * 3);
+
+      for (let i = 0; i < count; i++) {
+        // Spread across the upper sky backdrop behind the mountain ridge
+        positions[i * 3] = (Math.random() - 0.5) * 76.0;
+        positions[i * 3 + 1] = Math.random() * 20.5 + 0.5;
+        positions[i * 3 + 2] = -14.0 - Math.random() * 26.0;
+
+        // Weighted distribution: many medium-small orbs + occasional large foreground-ish bokeh
+        scales[i] = 0.35 + Math.pow(Math.random(), 1.8) * 1.45;
+
+        phases[i * 3] = Math.random();
+        phases[i * 3 + 1] = Math.random();
+        phases[i * 3 + 2] = Math.random();
+      }
+
+      starGeometry = new THREE.BufferGeometry();
+      starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      starGeometry.setAttribute('aScale', new THREE.BufferAttribute(scales, 1));
+      starGeometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 3));
+
+      if (starPoints) {
+        starPoints.geometry = starGeometry;
+      }
+    }
+
+    /**
+     * Synchronize all shader uniforms and Three.js properties with current `params`.
+     */
+    function syncAllUniforms() {
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Background & Horizon
+      tmpColor.set(params.bgColor);
+      renderer.setClearColor(tmpColor, 1);
+      horizonMaterial.uniforms.uBgColor.value.set(params.bgColor);
+      horizonMaterial.uniforms.uHorizonColor.value.set(params.horizonColor);
+      horizonMaterial.uniforms.uPeakColor.value.set(params.peakColor);
+      horizonMaterial.uniforms.uHorizonIntensity.value = params.horizonIntensity;
+
+      // Convert flow angle (degrees) into normalized directional flow vector
+      const flowRad = (params.flowAngle * Math.PI) / 180;
+      const flowX = Math.cos(flowRad) * 0.8;
+      const flowZ = Math.sin(flowRad) * 0.8;
+
+      // Terrain Uniforms
+      const tu = terrainMaterial.uniforms;
+      tu.uPixelRatio.value = pixelRatio;
+      tu.uWaveAmplitude.value = params.waveAmplitude;
+      tu.uNoiseFrequency.value = params.noiseFrequency;
+      tu.uNoiseDetail.value = params.noiseDetail;
+      tu.uWaveFlowX.value = flowX;
+      tu.uWaveFlowZ.value = flowZ;
+      tu.uPeakHeight.value = params.peakHeight;
+      tu.uPeakWidth.value = params.peakWidth;
+      tu.uPeakPosX.value = params.peakPosX;
+      tu.uPeakPosZ.value = params.peakPosZ;
+      tu.uRidgeSharpness.value = params.ridgeSharpness;
+
+      tu.uParticleSize.value = params.particleSize;
+      tu.uBrightness.value = params.brightness;
+      tu.uSparkleDensity.value = params.sparkleDensity;
+      tu.uSparkleSizeMult.value = params.sparkleSizeMult;
+      tu.uSparkleSpeed.value = params.sparkleSpeed;
+
+      tu.uColorValley.value.set(params.valleyColor);
+      tu.uColorMid.value.set(params.midSlopeColor);
+      tu.uColorPeak.value.set(params.peakColor);
+      tu.uColorRightAccent.value.set(params.rightAccentColor);
+      tu.uColorSparkle.value.set(params.sparkleColor);
+
+      tu.uEnableDOF.value = params.enableDOF ? 1.0 : 0.0;
+      tu.uFocusDist.value = params.focusDistance;
+      tu.uFocusRange.value = params.focusRange;
+      tu.uMaxBokehSize.value = params.maxBokehSize;
+      tu.uEdgeSoftness.value = params.edgeSoftness;
+
+      terrainMaterial.blending = params.blendingMode === 'Additive'
+        ? THREE.AdditiveBlending
+        : THREE.NormalBlending;
+      terrainMaterial.needsUpdate = true;
+
+      // Star Uniforms
+      starPoints.visible = params.showStars;
+      const su = starMaterial.uniforms;
+      su.uPixelRatio.value = pixelRatio;
+      su.uStarSize.value = params.starSize;
+      su.uStarSpeed.value = params.starSpeed;
+      su.uStarTwinkleSpeed.value = params.starTwinkleSpeed;
+      su.uStarOpacity.value = params.starOpacity;
+      su.uStarColor.value.set(params.starColor);
+
+      // Camera FOV & Controls
+      if (camera.fov !== params.cameraFov) {
+        camera.fov = params.cameraFov;
+        camera.updateProjectionMatrix();
+      }
+      controls.enabled = params.orbitControls;
+      controls.autoRotate = params.autoRotate;
+      controls.autoRotateSpeed = 0.65;
+    }
+
+    /**
+     * Copy text to clipboard using navigator.clipboard with a hidden-textarea
+     * document.execCommand('copy') fallback for sandboxed iframes.
+     */
+    function copyTextToClipboard(text) {
+      return new Promise((resolve, reject) => {
+        const fallbackCopy = () => {
+          try {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            textarea.style.left = '-9999px';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(textarea);
+            if (ok) {
+              resolve();
+            } else {
+              reject(new Error('Fallback copy command failed'));
+            }
+          } catch (err) {
+            reject(err);
+          }
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(resolve).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+    }
+
+    /**
+     * Serialize all current settings into formatted JSON, copy to clipboard,
+     * and show temporary feedback directly on the lil-gui button label.
+     */
+    function copyCurrentSettings() {
+      const exportConfig = { ...params };
+      const jsonText = JSON.stringify(exportConfig, null, 2);
+
+      copyTextToClipboard(jsonText)
+        .then(() => {
+          if (!copySettingsController) return;
+          copySettingsController.name('✓ Settings Copied!');
+          if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+          copyFeedbackTimer = setTimeout(() => {
+            copySettingsController.name('Copy Settings');
+            copyFeedbackTimer = null;
+          }, 1800);
+        })
+        .catch(() => {
+          if (!copySettingsController) return;
+          copySettingsController.name('Copy Failed — Try Again');
+          if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+          copyFeedbackTimer = setTimeout(() => {
+            copySettingsController.name('Copy Settings');
+            copyFeedbackTimer = null;
+          }, 1800);
+        });
+    }
+
+    /**
+     * Open or close the Paste / Import JSON modal.
+     */
+    function openImportModal() {
+      const modal = document.getElementById('import-modal');
+      const input = document.getElementById('import-json-input');
+      const errEl = document.getElementById('import-error');
+      if (!modal || !input) return;
+      errEl.textContent = '';
+      input.value = '';
+      modal.classList.add('open');
+      setTimeout(() => input.focus(), 20);
+    }
+
+    function closeImportModal() {
+      const modal = document.getElementById('import-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    /**
+     * Parse and apply imported JSON settings safely with type checks.
+     */
+    function applyImportedJSON() {
+      const input = document.getElementById('import-json-input');
+      const errEl = document.getElementById('import-error');
+      if (!input) return;
+
+      const raw = input.value.trim();
+      if (!raw) {
+        errEl.textContent = 'Please paste a JSON settings object first.';
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        errEl.textContent = 'Invalid JSON format. Please check syntax and try again.';
+        return;
+      }
+
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        errEl.textContent = 'Settings must be a JSON object.';
+        return;
+      }
+
+      const prevGrid = params.gridDensity;
+      const prevStars = params.starCount;
+
+      // Apply only known keys with matching types
+      Object.keys(params).forEach((key) => {
+        if (Object.prototype.hasOwnProperty.call(parsed, key)) {
+          if (typeof parsed[key] === typeof params[key]) {
+            params[key] = parsed[key];
+          }
+        }
+      });
+
+      // Clamp geometry counts to safe GPU ranges
+      params.gridDensity = Math.max(80, Math.min(340, Math.round(params.gridDensity)));
+      params.starCount = Math.max(20, Math.min(500, Math.round(params.starCount)));
+
+      if (params.gridDensity !== prevGrid) {
+        buildTerrainGeometry(params.gridDensity);
+      }
+      if (params.starCount !== prevStars) {
+        buildStarGeometry(params.starCount);
+      }
+
+      syncAllUniforms();
+
+      if (!params.orbitControls) {
+        camera.position.set(params.cameraX, params.cameraY, params.cameraZ);
+        controls.target.set(0, params.lookAtY, -2.0);
+      }
+
+      if (gui) {
+        gui.controllersRecursive().forEach((c) => c.updateDisplay());
+      }
+
+      closeImportModal();
+    }
+
+    /**
+     * Apply a named preset cleanly and refresh all GUI controllers.
+     */
+    function applyPreset(presetName) {
+      const data = PRESETS[presetName];
+      if (!data) return;
+
+      const prevGrid = params.gridDensity;
+      const prevStars = params.starCount;
+
+      Object.assign(params, data);
+      params.preset = presetName;
+
+      if (params.gridDensity !== prevGrid) {
+        buildTerrainGeometry(Math.round(params.gridDensity));
+      }
+      if (params.starCount !== prevStars) {
+        buildStarGeometry(Math.round(params.starCount));
+      }
+
+      syncAllUniforms();
+
+      // Update camera position if OrbitControls is off
+      if (!params.orbitControls) {
+        camera.position.set(params.cameraX, params.cameraY, params.cameraZ);
+        controls.target.set(0, params.lookAtY, -2.0);
+      }
+
+      // Refresh every controller display in lil-gui
+      if (gui) {
+        gui.controllersRecursive().forEach((c) => c.updateDisplay());
+      }
+    }
+
+    /* ==========================================================================
+       4. COMPREHENSIVE LIL-GUI CONTROL PANEL
+       ========================================================================== */
+    function setupGUI() {
+      gui = new GUI({ title: 'Cosmic Wave Controls', width: 276 });
+
+      // --- Folder 1: Presets & Actions ---
+      const fActions = gui.addFolder('Presets & Actions');
+      fActions.add(params, 'preset', Object.keys(PRESETS))
+        .name('Preset')
+        .onChange((val) => applyPreset(val));
+      copySettingsController = fActions
+        .add({ copy: () => copyCurrentSettings() }, 'copy')
+        .name('Copy Settings');
+      fActions.add({ paste: () => openImportModal() }, 'paste').name('Paste / Import JSON');
+      fActions.add({ reset: () => applyPreset('Original Reference') }, 'reset').name('Reset Defaults');
+      fActions.add({ toggleUI: () => toggleGUIVisibility() }, 'toggleUI').name('Hide UI (Hotkey: H)');
+
+      // --- Folder 2: Colors ---
+      const fColors = gui.addFolder('Colors');
+      fColors.addColor(params, 'bgColor').name('Background').onChange(syncAllUniforms);
+      fColors.addColor(params, 'valleyColor').name('Deep Valley').onChange(syncAllUniforms);
+      fColors.addColor(params, 'midSlopeColor').name('Mid Magenta').onChange(syncAllUniforms);
+      fColors.addColor(params, 'peakColor').name('Peak Gold').onChange(syncAllUniforms);
+      fColors.addColor(params, 'rightAccentColor').name('Cyan Flank').onChange(syncAllUniforms);
+      fColors.addColor(params, 'sparkleColor').name('Sparkle Tint').onChange(syncAllUniforms);
+      fColors.addColor(params, 'starColor').name('Sky Bokeh Color').onChange(syncAllUniforms);
+      fColors.addColor(params, 'horizonColor').name('Horizon Glow').onChange(syncAllUniforms);
+      fColors.add(params, 'horizonIntensity', 0.0, 2.5, 0.05).name('Horizon Intensity').onChange(syncAllUniforms);
+      fColors.close();
+
+      // --- Folder 3: Animation & Waves ---
+      const fWaves = gui.addFolder('Animation & Waves');
+      fWaves.add(params, 'isPlaying').name('Play / Pause');
+      fWaves.add(params, 'timeSpeed', 0.0, 1.5, 0.01).name('Speed');
+      fWaves.add(params, 'waveAmplitude', 0.0, 4.5, 0.05).name('Wave Amplitude').onChange(syncAllUniforms);
+      fWaves.add(params, 'noiseFrequency', 0.03, 0.3, 0.005).name('Wave Frequency').onChange(syncAllUniforms);
+      fWaves.add(params, 'peakHeight', 0.0, 12.0, 0.1).name('Ridge Peak Height').onChange(syncAllUniforms);
+      fWaves.add(params, 'ridgeSharpness', 0.5, 3.0, 0.05).name('Ridge Sharpness').onChange(syncAllUniforms);
+      fWaves.add(params, 'noiseDetail', 0.0, 1.5, 0.02).name('Secondary Ripples').onChange(syncAllUniforms);
+      fWaves.add(params, 'flowAngle', 0, 360, 1).name('Flow Angle (°)').onChange(syncAllUniforms);
+      fWaves.add(params, 'peakWidth', 3.0, 20.0, 0.2).name('Peak Width').onChange(syncAllUniforms);
+      fWaves.add(params, 'peakPosX', -12.0, 12.0, 0.2).name('Peak Position X').onChange(syncAllUniforms);
+      fWaves.add(params, 'peakPosZ', -12.0, 10.0, 0.2).name('Peak Position Z').onChange(syncAllUniforms);
+      fWaves.close();
+
+      // --- Folder 4: Particles & Sparkles ---
+      const fParticles = gui.addFolder('Particles & Sparkles');
+      fParticles.add(params, 'particleSize', 0.6, 6.0, 0.05).name('Point Size').onChange(syncAllUniforms);
+      fParticles.add(params, 'brightness', 0.3, 2.8, 0.05).name('Brightness / Opacity').onChange(syncAllUniforms);
+      fParticles.add(params, 'sparkleDensity', 0.0, 0.25, 0.005).name('Sparkle Density').onChange(syncAllUniforms);
+      fParticles.add(params, 'sparkleSizeMult', 1.0, 4.5, 0.05).name('Sparkle Size').onChange(syncAllUniforms);
+      fParticles.add(params, 'sparkleSpeed', 0.0, 8.0, 0.1).name('Sparkle Twinkle').onChange(syncAllUniforms);
+      fParticles.add(params, 'blendingMode', ['Additive', 'Normal']).name('Blending Mode').onChange(syncAllUniforms);
+      fParticles.add(params, 'gridDensity', 100, 340, 10).name('Grid Density').onFinishChange((val) => {
+        buildTerrainGeometry(Math.round(val));
+      });
+      fParticles.close();
+
+      // --- Folder 5: Depth of Field (Bokeh) ---
+      const fDOF = gui.addFolder('Depth of Field (Bokeh)');
+      fDOF.add(params, 'enableDOF').name('Enable DOF').onChange(syncAllUniforms);
+      fDOF.add(params, 'focusDistance', 6.0, 40.0, 0.25).name('Focal Distance').onChange(syncAllUniforms);
+      fDOF.add(params, 'focusRange', 0.5, 16.0, 0.2).name('Focal Range').onChange(syncAllUniforms);
+      fDOF.add(params, 'maxBokehSize', 0.0, 30.0, 0.5).name('Blur Strength').onChange(syncAllUniforms);
+      fDOF.add(params, 'edgeSoftness', 0.05, 1.0, 0.02).name('Edge Softness').onChange(syncAllUniforms);
+      fDOF.close();
+
+      // --- Folder 6: Sky Bokeh Orbs ---
+      const fStars = gui.addFolder('Sky Bokeh Orbs');
+      fStars.add(params, 'showStars').name('Visibility').onChange(syncAllUniforms);
+      fStars.add(params, 'starCount', 20, 500, 10).name('Count').onFinishChange((val) => {
+        buildStarGeometry(Math.round(val));
+      });
+      fStars.add(params, 'starSize', 6.0, 65.0, 1.0).name('Orb Size').onChange(syncAllUniforms);
+      fStars.add(params, 'starSpeed', 0.0, 1.5, 0.02).name('Drift Speed').onChange(syncAllUniforms);
+      fStars.add(params, 'starTwinkleSpeed', 0.0, 5.0, 0.05).name('Twinkle Speed').onChange(syncAllUniforms);
+      fStars.add(params, 'starOpacity', 0.0, 1.0, 0.02).name('Opacity').onChange(syncAllUniforms);
+      fStars.close();
+
+      // --- Folder 7: Camera & Controls ---
+      const fCamera = gui.addFolder('Camera & Controls');
+      fCamera.add(params, 'cameraFov', 24, 80, 1).name('FOV').onChange(syncAllUniforms);
+      fCamera.add(params, 'cameraX', -15.0, 15.0, 0.1).name('Camera X');
+      fCamera.add(params, 'cameraY', 0.5, 14.0, 0.1).name('Camera Y');
+      fCamera.add(params, 'cameraZ', 8.0, 34.0, 0.2).name('Camera Z');
+      fCamera.add(params, 'lookAtY', -3.0, 8.0, 0.1).name('LookAt Y');
+      fCamera.add(params, 'enableParallax').name('Mouse Parallax');
+      fCamera.add(params, 'parallaxStrength', 0.0, 3.5, 0.05).name('Parallax Strength');
+      fCamera.add(params, 'orbitControls').name('OrbitControls').onChange((enabled) => {
+        controls.enabled = enabled;
+        if (!enabled) {
+          controls.target.set(0, params.lookAtY, -2.0);
+        }
+      });
+      fCamera.add(params, 'autoRotate').name('Auto-Rotate').onChange(syncAllUniforms);
+      fCamera.close();
+    }
+
+    /**
+     * Toggle visibility of the lil-gui panel (hotkey 'H' or restore button).
+     */
+    function toggleGUIVisibility() {
+      if (!gui) return;
+      const restoreBtn = document.getElementById('ui-restore-btn');
+      const isHidden = gui._hidden;
+      if (isHidden) {
+        gui.show();
+        restoreBtn.style.display = 'none';
+      } else {
+        gui.hide();
+        restoreBtn.style.display = 'flex';
+      }
+    }
+
+    /* ==========================================================================
+       5. INITIALIZATION, EVENTS & ANIMATION LOOP
+       ========================================================================== */
+    function initScene() {
+      const container = document.getElementById('hero-canvas-container');
+
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          powerPreference: 'high-performance',
+          alpha: false
+        });
+      } catch (err) {
+        const fb = document.getElementById('webgl-fallback');
+        fb.style.display = 'flex';
+        fb.textContent = 'WebGL is required to render this 3D scene.';
+        return false;
+      }
+
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(new THREE.Color(params.bgColor), 1);
+      container.appendChild(renderer.domElement);
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(
+        params.cameraFov,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        150
+      );
+      camera.position.set(params.cameraX, params.cameraY, params.cameraZ);
+
+      // Optional OrbitControls (disabled by default for hero parallax framing)
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.autoRotate = params.autoRotate;
+      controls.autoRotateSpeed = 0.65;
+      controls.target.set(0, params.lookAtY, -2.0);
+      controls.enabled = params.orbitControls;
+
+      // 1. Atmospheric Horizon Glow Backdrop (Fullscreen Quad behind scene)
+      const horizonGeo = new THREE.PlaneGeometry(2, 2);
+      horizonMaterial = new THREE.ShaderMaterial({
+        vertexShader: horizonVertexShader,
+        fragmentShader: horizonFragmentShader,
+        uniforms: {
+          uBgColor: { value: new THREE.Color(params.bgColor) },
+          uHorizonColor: { value: new THREE.Color(params.horizonColor) },
+          uPeakColor: { value: new THREE.Color(params.peakColor) },
+          uHorizonIntensity: { value: params.horizonIntensity }
+        },
+        depthWrite: false,
+        depthTest: false
+      });
+      horizonMesh = new THREE.Mesh(horizonGeo, horizonMaterial);
+      horizonMesh.frustumCulled = false;
+      horizonMesh.renderOrder = -10;
+      scene.add(horizonMesh);
+
+      // 2. Particle-Wave Terrain Layer
+      const initialFlowRad = (params.flowAngle * Math.PI) / 180;
+      buildTerrainGeometry(params.gridDensity);
+      terrainMaterial = new THREE.ShaderMaterial({
+        vertexShader: terrainVertexShader,
+        fragmentShader: terrainFragmentShader,
+        uniforms: {
+          uTime: { value: 0 },
+          uPixelRatio: { value: pixelRatio },
+          uWaveAmplitude: { value: params.waveAmplitude },
+          uNoiseFrequency: { value: params.noiseFrequency },
+          uNoiseDetail: { value: params.noiseDetail },
+          uWaveFlowX: { value: Math.cos(initialFlowRad) * 0.8 },
+          uWaveFlowZ: { value: Math.sin(initialFlowRad) * 0.8 },
+          uPeakHeight: { value: params.peakHeight },
+          uPeakWidth: { value: params.peakWidth },
+          uPeakPosX: { value: params.peakPosX },
+          uPeakPosZ: { value: params.peakPosZ },
+          uRidgeSharpness: { value: params.ridgeSharpness },
+          uParticleSize: { value: params.particleSize },
+          uBrightness: { value: params.brightness },
+          uSparkleDensity: { value: params.sparkleDensity },
+          uSparkleSizeMult: { value: params.sparkleSizeMult },
+          uSparkleSpeed: { value: params.sparkleSpeed },
+          uColorValley: { value: new THREE.Color(params.valleyColor) },
+          uColorMid: { value: new THREE.Color(params.midSlopeColor) },
+          uColorPeak: { value: new THREE.Color(params.peakColor) },
+          uColorRightAccent: { value: new THREE.Color(params.rightAccentColor) },
+          uColorSparkle: { value: new THREE.Color(params.sparkleColor) },
+          uEnableDOF: { value: params.enableDOF ? 1.0 : 0.0 },
+          uFocusDist: { value: params.focusDistance },
+          uFocusRange: { value: params.focusRange },
+          uMaxBokehSize: { value: params.maxBokehSize },
+          uEdgeSoftness: { value: params.edgeSoftness }
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      terrainPoints = new THREE.Points(terrainGeometry, terrainMaterial);
+      terrainPoints.frustumCulled = false;
+      scene.add(terrainPoints);
+
+      // 3. Floating Sky Bokeh Stars Layer
+      buildStarGeometry(params.starCount);
+      starMaterial = new THREE.ShaderMaterial({
+        vertexShader: starsVertexShader,
+        fragmentShader: starsFragmentShader,
+        uniforms: {
+          uTime: { value: 0 },
+          uPixelRatio: { value: pixelRatio },
+          uStarSize: { value: params.starSize },
+          uStarSpeed: { value: params.starSpeed },
+          uStarTwinkleSpeed: { value: params.starTwinkleSpeed },
+          uStarOpacity: { value: params.starOpacity },
+          uStarColor: { value: new THREE.Color(params.starColor) }
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      starPoints = new THREE.Points(starGeometry, starMaterial);
+      starPoints.frustumCulled = false;
+      scene.add(starPoints);
+
+      setupGUI();
+      bindEvents();
+      syncAllUniforms();
+
+      return true;
+    }
+
+    function bindEvents() {
+      // Responsive resize handling
+      window.addEventListener('resize', () => {
+        if (!renderer || !camera) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        renderer.setPixelRatio(pixelRatio);
+        if (terrainMaterial) terrainMaterial.uniforms.uPixelRatio.value = pixelRatio;
+        if (starMaterial) starMaterial.uniforms.uPixelRatio.value = pixelRatio;
+      });
+
+      // Mouse & touch parallax tracking
+      const updatePointer = (clientX, clientY) => {
+        pointerTarget.x = (clientX / window.innerWidth) * 2 - 1;
+        pointerTarget.y = (clientY / window.innerHeight) * 2 - 1;
+      };
+
+      window.addEventListener('mousemove', (e) => {
+        updatePointer(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('mouseleave', () => {
+        pointerTarget.x = 0;
+        pointerTarget.y = 0;
+      });
+
+      // Hotkey 'H' to toggle lil-gui visibility & Escape to close modal
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeImportModal();
+          return;
+        }
+        if (
+          e.target &&
+          (e.target.tagName === 'INPUT' ||
+            e.target.tagName === 'SELECT' ||
+            e.target.tagName === 'TEXTAREA')
+        ) {
+          return;
+        }
+        if (e.key === 'h' || e.key === 'H') {
+          toggleGUIVisibility();
+        }
+      });
+
+      // Restore button click
+      const restoreBtn = document.getElementById('ui-restore-btn');
+      if (restoreBtn) {
+        restoreBtn.addEventListener('click', toggleGUIVisibility);
+      }
+
+      // Import JSON modal events
+      const importModal = document.getElementById('import-modal');
+      const cancelBtn = document.getElementById('import-cancel-btn');
+      const applyBtn = document.getElementById('import-apply-btn');
+      if (cancelBtn) cancelBtn.addEventListener('click', closeImportModal);
+      if (applyBtn) applyBtn.addEventListener('click', applyImportedJSON);
+      if (importModal) {
+        importModal.addEventListener('click', (e) => {
+          if (e.target === importModal) closeImportModal();
+        });
+      }
+    }
+
+    /**
+     * Main 60fps animation loop.
+     */
+    function animate(timestamp) {
+      animationFrameId = requestAnimationFrame(animate);
+
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.1);
+      lastTimestamp = timestamp;
+
+      if (params.isPlaying) {
+        clockTime += dt * params.timeSpeed;
+      }
+
+      // Update shader clocks
+      terrainMaterial.uniforms.uTime.value = clockTime;
+      starMaterial.uniforms.uTime.value = clockTime;
+
+      // Smoothly damped camera parallax or free OrbitControls
+      if (params.orbitControls) {
+        controls.update();
+      } else {
+        pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.045;
+        pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.045;
+
+        const parallaxX = params.enableParallax ? pointerCurrent.x * params.parallaxStrength * 1.65 : 0;
+        const parallaxY = params.enableParallax ? -pointerCurrent.y * params.parallaxStrength * 0.75 : 0;
+
+        const swayX = params.autoRotate ? Math.sin(clockTime * 0.75) * 0.85 : 0;
+        const swayY = params.autoRotate ? Math.cos(clockTime * 0.55) * 0.25 : 0;
+
+        const targetCamX = params.cameraX + parallaxX + swayX;
+        const targetCamY = params.cameraY + parallaxY + swayY;
+        const targetCamZ = params.cameraZ;
+
+        camera.position.x += (targetCamX - camera.position.x) * 0.08;
+        camera.position.y += (targetCamY - camera.position.y) * 0.08;
+        camera.position.z += (targetCamZ - camera.position.z) * 0.08;
+
+        camera.lookAt(0, params.lookAtY, -2.5);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Start after window load to guarantee DOM & layout readiness
+    window.onload = function () {
+      if (initScene()) {
+        requestAnimationFrame(animate);
+      }
+    };
+  </script>
+</body>
+</html>

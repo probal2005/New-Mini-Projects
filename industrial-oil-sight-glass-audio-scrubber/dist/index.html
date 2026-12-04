@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Industrial Oil Sight-Glass Audio Scrubber</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+<link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Industrial Oil Sight-Glass Audio Progress Bar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+
+  <!-- Minimal Demo Player Deck -->
+  <main class="player-deck" aria-label="Industrial Audio Player">
+    <div class="player-header">
+      <div class="track-meta">
+        <span class="track-spec-badge">
+          <span class="status-led" id="statusLed"></span>
+          <span>MANIFOLD-04 // VISCOSITY SAE-40</span>
+        </span>
+        <h1 class="track-title">Sub-Surface Turbine Resonance (48kHz Field Loop) | 
+        <a href="https://sohrabzia.github.io/" style="color:white;text-decoration:none;letter-spacing:2px;text-transform:uppercase;font-weight:bold;">Soharab</a>
+        </h1>
+      </div>
+      <div class="time-readout" aria-live="off">
+        <span class="current" id="timeCurrent">00:00</span>
+        <span> / </span>
+        <span id="timeDuration">01:30</span>
+      </div>
+    </div>
+
+    <div class="transport-row">
+      <!-- Play / Pause Toggle -->
+      <button type="button" class="btn-transport" id="playToggleBtn" aria-label="Play audio" title="Play / Pause">
+        <svg id="iconPlay" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z" />
+        </svg>
+        <svg id="iconPause" viewBox="0 0 24 24" aria-hidden="true" style="display: none;">
+          <rect x="6" y="5" width="4" height="14" rx="1" />
+          <rect x="14" y="5" width="4" height="14" rx="1" />
+        </svg>
+      </button>
+
+      <!-- ======================================================================
+           STANDALONE COMPONENT MARKUP: OilSightGlassProgress
+           ====================================================================== -->
+      <div id="oilSightGauge" class="oil-sight-gauge" role="slider" tabindex="0" aria-label="Audio playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="00:00">
+        <!-- Left Machined Brushed-Steel Flange -->
+        <div class="sight-flange sight-flange--left" aria-hidden="true">
+          <span class="flange-bolt"></span>
+          <span class="flange-bolt"></span>
+        </div>
+
+        <!-- Recessed Borosilicate Glass Sight-Tube -->
+        <div class="sight-tube" id="sightTube">
+          <div class="glass-specular" aria-hidden="true"></div>
+
+          <!-- Viscous Crude Oil Column -->
+          <div class="oil-column" id="oilColumn" aria-hidden="true">
+            <div class="oil-bubbles" id="oilBubbles"></div>
+            <div class="oil-meniscus"></div>
+          </div>
+
+          <!-- Laser-Etched Calibration Ticks (Populated cleanly by JS) -->
+          <div class="sight-ticks" id="sightTicks" aria-hidden="true"></div>
+        </div>
+
+        <!-- Right Machined Brushed-Steel Flange -->
+        <div class="sight-flange sight-flange--right" aria-hidden="true">
+          <span class="flange-bolt"></span>
+          <span class="flange-bolt"></span>
+        </div>
+
+        <!-- Metallic PIG (Pipeline Inspection Gauge) Scrubber Ring & Floating Tooltip -->
+        <div class="pig-scrubber" id="pigScrubber" aria-hidden="true">
+          <div class="pig-tooltip" id="pigTooltip">00:00</div>
+          <div class="pig-collar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimal Hidden HTML5 Audio Element -->
+    <audio id="sampleAudio" preload="metadata" loop></audio>
+  </main>
+
+  <script>
+
+  </script>
+</body>
+
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>

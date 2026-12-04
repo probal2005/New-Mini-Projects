@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TERRA — Interactive Globe System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'terra': {
+          bg: '#0a0e17',
+          panel: '#0f1420',
+          border: '#1a2035',
+          accent: '#00e5ff',
+          accent2: '#ff3d71',
+          accent3: '#00ff88',
+          text: '#c8d6e5',
+          muted: '#4a5568',
+          hover: '#151c2e',
+        }
+      },
+      fontFamily: {
+        mono: ['JetBrains Mono', 'monospace'],
+        display: ['Outfit', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0e17;
+    color: #c8d6e5;
+    font-family: 'Outfit', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #0f1420; }
+  ::-webkit-scrollbar-thumb { background: #1a2035; border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: #00e5ff33; }
+
+  /* Globe Canvas */
+  .globe-container { position: relative; }
+  .globe-container canvas { cursor: grab; }
+  .globe-container canvas:active { cursor: grabbing; }
+
+  /* Glow effects */
+  .glow-accent { box-shadow: 0 0 20px #00e5ff15, inset 0 0 20px #00e5ff08; }
+  .glow-line { box-shadow: 0 1px 0 #00e5ff33; }
+
+  /* Toggle Switch */
+  .toggle-track {
+    width: 36px; height: 18px;
+    background: #1a2035;
+    border-radius: 9px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    border: 1px solid #1a203588;
+    flex-shrink: 0;
+  }
+  .toggle-track.active {
+    background: #00e5ff22;
+    border-color: #00e5ff44;
+  }
+  .toggle-knob {
+    width: 14px; height: 14px;
+    background: #4a5568;
+    border-radius: 50%;
+    position: absolute;
+    top: 1px; left: 1px;
+    transition: all 0.3s;
+  }
+  .toggle-track.active .toggle-knob {
+    left: 19px;
+    background: #00e5ff;
+    box-shadow: 0 0 8px #00e5ff66;
+  }
+
+  /* Tooltip */
+  .country-tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1000;
+    background: #0f1420ee;
+    border: 1px solid #00e5ff33;
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    transition: opacity 0.15s;
+    max-width: 280px;
+  }
+  .country-tooltip.visible { opacity: 1; }
+
+  /* Selection highlight */
+  .country-item:hover { background: #151c2e; }
+  .country-item.selected { background: #00e5ff11; border-left: 2px solid #00e5ff; }
+
+  /* Stat bar animation */
+  .stat-bar-fill {
+    height: 100%;
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Pulse animation for connection dots */
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 0.6; r: 2; }
+    50% { opacity: 1; r: 3.5; }
+  }
+  .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+  /* Scan line effect */
+  .scanline::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: #00e5ff11;
+    animation: scanline 4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes scanline {
+    0% { top: 0; }
+    100% { top: 100%; }
+  }
+
+  /* Status indicator */
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #00ff88;
+    box-shadow: 0 0 6px #00ff88aa;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Country list search */
+  .search-input {
+    background: #0a0e17;
+    border: 1px solid #1a2035;
+    color: #c8d6e5;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus {
+    border-color: #00e5ff44;
+  }
+  .search-input::placeholder { color: #4a5568; }
+
+  /* Map projection buttons */
+  .proj-btn {
+    padding: 6px 14px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: #0a0e17;
+    border: 1px solid #1a2035;
+    color: #4a5568;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .proj-btn:hover { color: #c8d6e5; border-color: #00e5ff33; }
+  .proj-btn.active {
+    color: #00e5ff;
+    border-color: #00e5ff44;
+    background: #00e5ff08;
+  }
+
+  /* Connection panel city tags */
+  .city-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    background: #00e5ff08;
+    border: 1px solid #00e5ff22;
+    border-radius: 2px;
+    font-size: 9px;
+    font-family: 'JetBrains Mono', monospace;
+    color: #00e5ff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Bottom bar */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 32px;
+    background: #0f1420;
+    border-top: 1px solid #1a2035;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #4a5568;
+    z-index: 100;
+    gap: 24px;
+  }
+</style>
+</head>
+<body class="flex flex-col h-screen">
+
+<!-- HEADER -->
+<header class="flex items-center justify-between px-5 py-3 border-b border-terra-border bg-terra-panel z-50 flex-shrink-0">
+  <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="8" stroke="#00e5ff" stroke-width="1.5" fill="none"/>
+        <ellipse cx="10" cy="10" rx="4" ry="8" stroke="#00e5ff" stroke-width="0.8" fill="none" opacity="0.5"/>
+        <line x1="2" y1="10" x2="18" y2="10" stroke="#00e5ff" stroke-width="0.5" opacity="0.4"/>
+        <line x1="10" y1="2" x2="10" y2="18" stroke="#00e5ff" stroke-width="0.5" opacity="0.4"/>
+      </svg>
+      <span class="font-display font-bold text-sm tracking-widest text-white">TERRA</span>
+    </div>
+    <span class="text-[10px] font-mono text-terra-muted tracking-wider uppercase">Interactive Globe System</span>
+  </div>
+  <div class="flex items-center gap-4">
+    <div class="flex items-center gap-2">
+      <div class="status-dot"></div>
+      <span class="text-[10px] font-mono text-terra-muted">ONLINE</span>
+    </div>
+    <span class="text-[10px] font-mono text-terra-muted" id="datetime"></span>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<div class="flex flex-1 overflow-hidden">
+
+  <!-- LEFT SIDEBAR - Controls -->
+  <aside class="w-72 bg-terra-panel border-r border-terra-border flex flex-col overflow-hidden flex-shrink-0">
+
+    <!-- Projection Selector -->
+    <div class="p-4 border-b border-terra-border">
+      <div class="text-[9px] font-mono text-terra-muted uppercase tracking-widest mb-3">Projection</div>
+      <div class="flex gap-1">
+        <button class="proj-btn active" data-proj="orthographic">Globe</button>
+        <button class="proj-btn" data-proj="naturalEarth1">Flat</button>
+        <button class="proj-btn" data-proj="mercator">Mercator</button>
+      </div>
+    </div>
+
+    <!-- Display Toggles -->
+    <div class="p-4 border-b border-terra-border">
+      <div class="text-[9px] font-mono text-terra-muted uppercase tracking-widest mb-3">Display Options</div>
+      <div class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-terra-text">Auto Rotation</span>
+          <div class="toggle-track active" data-toggle="rotation" onclick="toggleOption(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-terra-text">Country Borders</span>
+          <div class="toggle-track active" data-toggle="borders" onclick="toggleOption(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-terra-text">Graticule Grid</span>
+          <div class="toggle-track active" data-toggle="graticule" onclick="toggleOption(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-terra-text">Country Labels</span>
+          <div class="toggle-track" data-toggle="labels" onclick="toggleOption(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-terra-text">City Connections</span>
+          <div class="toggle-track" data-toggle="connections" onclick="toggleOption(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-terra-text">Atmosphere Glow</span>
+          <div class="toggle-track active" data-toggle="atmosphere" onclick="toggleOption(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono text-terra-text">Hover Stats</span>
+          <div class="toggle-track active" data-toggle="hoverstats" onclick="toggleOption(this)"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Color Theme -->
+    <div class="p-4 border-b border-terra-border">
+      <div class="text-[9px] font-mono text-terra-muted uppercase tracking-widest mb-3">Land Color</div>
+      <div class="flex gap-2">
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-terra-accent" style="background:#1a2035" onclick="setLandColor('#1a2035', this)" title="Default"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#0d2137" onclick="setLandColor('#0d2137', this)" title="Ocean Blue"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#1a1a2e" onclick="setLandColor('#1a1a2e', this)" title="Deep Purple"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#162016" onclick="setLandColor('#162016', this)" title="Forest"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#2a1a1a" onclick="setLandColor('#2a1a1a', this)" title="Warm"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#222" onclick="setLandColor('#222', this)" title="Dark"></div>
+      </div>
+      <div class="text-[9px] font-mono text-terra-muted uppercase tracking-widest mb-3 mt-4">Accent Color</div>
+      <div class="flex gap-2">
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-terra-accent" style="background:#00e5ff" onclick="setAccentColor('#00e5ff', this)" title="Cyan"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#ff3d71" onclick="setAccentColor('#ff3d71', this)" title="Red"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#00ff88" onclick="setAccentColor('#00ff88', this)" title="Green"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#ffd93d" onclick="setAccentColor('#ffd93d', this)" title="Gold"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#a855f7" onclick="setAccentColor('#a855f7', this)" title="Purple"></div>
+        <div class="w-6 h-6 rounded cursor-pointer border-2 border-transparent" style="background:#fff" onclick="setAccentColor('#ffffff', this)" title="White"></div>
+      </div>
+    </div>
+
+    <!-- Rotation Speed -->
+    <div class="p-4 border-b border-terra-border">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[9px] font-mono text-terra-muted uppercase tracking-widest">Rotation Speed</span>
+        <span class="text-[10px] font-mono text-terra-accent" id="speed-val">0.3</span>
+      </div>
+      <input type="range" min="0.05" max="1.5" step="0.05" value="0.3" class="w-full accent-[#00e5ff] h-1" id="rotation-speed" oninput="updateSpeed(this.value)">
+    </div>
+
+    <!-- Country Selector -->
+    <div class="p-4 flex-1 overflow-hidden flex flex-col">
+      <div class="text-[9px] font-mono text-terra-muted uppercase tracking-widest mb-3">Select Country</div>
+      <input type="text" class="search-input mb-2" placeholder="Search countries..." id="country-search" oninput="filterCountries(this.value)">
+      <div class="flex-1 overflow-y-auto" id="country-list">
+        <div class="text-xs font-mono text-terra-muted py-8 text-center">Loading map data...</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN MAP AREA -->
+  <main class="flex-1 relative overflow-hidden bg-terra-bg">
+    <div id="globe-container" class="w-full h-full"></div>
+
+    <!-- Connection Panel (top right overlay) -->
+    <div id="connection-panel" class="absolute top-4 right-4 w-64 bg-terra-panel border border-terra-border rounded p-4 hidden z-30">
+      <div class="text-[9px] font-mono text-terra-muted uppercase tracking-widest mb-2">City Connections</div>
+      <div class="text-[10px] font-mono text-terra-text mb-3">Active routes between major cities</div>
+      <div id="connection-cities" class="flex flex-wrap gap-1.5"></div>
+      <div class="mt-3 pt-3 border-t border-terra-border flex items-center justify-between">
+        <span class="text-[10px] font-mono text-terra-muted">Routes</span>
+        <span class="text-[10px] font-mono text-terra-accent" id="route-count">0</span>
+      </div>
+    </div>
+
+    <!-- Stats Overlay (bottom left) -->
+    <div id="stats-overlay" class="absolute bottom-12 left-4 bg-terra-panel border border-terra-border rounded p-4 z-30" style="min-width:220px">
+      <div class="text-[9px] font-mono text-terra-muted uppercase tracking-widest mb-2">Globe Statistics</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <div class="text-[18px] font-display font-bold text-white" id="stat-countries">0</div>
+          <div class="text-[9px] font-mono text-terra-muted uppercase">Countries</div>
+        </div>
+        <div>
+          <div class="text-[18px] font-display font-bold text-white" id="stat-zoom">1.0×</div>
+          <div class="text-[9px] font-mono text-terra-muted uppercase">Zoom</div>
+        </div>
+        <div>
+          <div class="text-[18px] font-display font-bold text-terra-accent" id="stat-lat">0.0°</div>
+          <div class="text-[9px] font-mono text-terra-muted uppercase">Latitude</div>
+        </div>
+        <div>
+          <div class="text-[18px] font-display font-bold text-terra-accent" id="stat-lon">0.0°</div>
+          <div class="text-[9px] font-mono text-terra-muted uppercase">Longitude</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zoom Controls -->
+    <div class="absolute bottom-12 right-4 flex flex-col gap-1 z-30">
+      <button class="w-8 h-8 bg-terra-panel border border-terra-border rounded flex items-center justify-center text-terra-text hover:text-terra-accent hover:border-[#00e5ff33] transition-colors font-mono text-sm" onclick="zoomIn()">+</button>
+      <button class="w-8 h-8 bg-terra-panel border border-terra-border rounded flex items-center justify-center text-terra-text hover:text-terra-accent hover:border-[#00e5ff33] transition-colors font-mono text-sm" onclick="zoomOut()">−</button>
+      <button class="w-8 h-8 bg-terra-panel border border-terra-border rounded flex items-center justify-center text-terra-text hover:text-terra-accent hover:border-[#00e5ff33] transition-colors font-mono text-sm mt-1" onclick="resetView()" title="Reset View">⟲</button>
+    </div>
+  </main>
+</div>
+
+<!-- COUNTRY TOOLTIP -->
+<div class="country-tooltip" id="tooltip"></div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <span>TERRA v2.0</span>
+  <span id="projection-label">ORTHOGRAPHIC</span>
+  <span id="hover-coords">—</span>
+  <span class="ml-auto" id="fps-counter">60 FPS</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONFIGURATION & STATE
+// ═══════════════════════════════════════════════
+const CONFIG = {
+  rotation: true,
+  borders: true,
+  graticule: true,
+  labels: false,
+  connections: false,
+  atmosphere: true,
+  hoverstats: true,
+  rotationSpeed: 0.3,
+  landColor: '#1a2035',
+  accentColor: '#00e5ff',
+  projection: 'orthographic',
+  zoomLevel: 1,
+};
+
+let worldData = null;
+let countryFeatures = [];
+let selectedCountry = null;
+let hoveredCountry = null;
+let rotationAngle = 0;
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let rotationStart = [0, 0, 0];
+let currentRotation = [0, -20, 0];
+let animationId = null;
+let lastFrameTime = 0;
+let frameCount = 0;
+let currentFPS = 60;
+
+// Country statistics database
+const COUNTRY_STATS = {};
+
+// Major cities for connections
+const MAJOR_CITIES = [
+  { name: 'New York', lat: 40.7128, lon: -74.0060, country: 'United States' },
+  { name: 'London', lat: 51.5074, lon: -0.1278, country: 'United Kingdom' },
+  { name: 'Tokyo', lat: 35.6762, lon: 139.6503, country: 'Japan' },
+  { name: 'Dubai', lat: 25.2048, lon: 55.2708, country: 'UAE' },
+  { name: 'Singapore', lat: 1.3521, lon: 103.8198, country: 'Singapore' },
+  { name: 'Sydney', lat: -33.8688, lon: 151.2093, country: 'Australia' },
+  { name: 'São Paulo', lat: -23.5505, lon: -46.6333, country: 'Brazil' },
+  { name: 'Mumbai', lat: 19.0760, lon: 72.8777, country: 'India' },
+  { name: 'Shanghai', lat: 31.2304, lon: 121.4737, country: 'China' },
+  { name: 'Paris', lat: 48.8566, lon: 2.3522, country: 'France' },
+  { name: 'Cairo', lat: 30.0444, lon: 31.2357, country: 'Egypt' },
+  { name: 'Moscow', lat: 55.7558, lon: 37.6173, country: 'Russia' },
+  { name: 'Lagos', lat: 6.5244, lon: 3.3792, country: 'Nigeria' },
+  { name: 'Berlin', lat: 52.5200, lon: 13.4050, country: 'Germany' },
+  { name: 'Kuwait City', lat: 29.3759, lon: 47.9774, country: 'Kuwait' },
+  { name: 'Seoul', lat: 37.5665, lon: 126.9780, country: 'South Korea' },
+];
+
+// City connections (pairs)
+const CITY_CONNECTIONS = [
+  [0, 1], [0, 9], [1, 9], [1, 13], [2, 8], [2, 15],
+  [3, 7], [3, 4], [4, 8], [5, 2], [6, 0], [7, 3],
+  [8, 2], [9, 13], [10, 3], [11, 13], [12, 1], [14, 3],
+  [0, 2], [1, 3], [4, 5], [6, 10], [7, 8],
+];
+
+// ═══════════════════════════════════════════════
+//  CANVAS SETUP
+// ═══════════════════════════════════════════════
+const container = document.getElementById('globe-container');
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d');
+container.appendChild(canvas);
+
+function resize() {
+  const rect = container.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { width: rect.width, height: rect.height };
+}
+
+let dims = resize();
+window.addEventListener('resize', () => { dims = resize(); });
+
+// ═══════════════════════════════════════════════
+//  PROJECTIONS
+// ═══════════════════════════════════════════════
+function getProjection() {
+  const size = Math.min(dims.width, dims.height);
+  const scale = (size / 2.2) * CONFIG.zoomLevel;
+
+  let proj;
+  switch (CONFIG.projection) {
+    case 'orthographic':
+      proj = d3.geoOrthographic()
+        .scale(scale)
+        .translate([dims.width / 2, dims.height / 2])
+        .rotate(currentRotation)
+        .clipAngle(90);
+      break;
+    case 'naturalEarth1':
+      proj = d3.geoNaturalEarth1()
+        .scale(scale * 0.58)
+        .translate([dims.width / 2, dims.height / 2])
+        .rotate([currentRotation[0], 0, 0]);
+      break;
+    case 'mercator':
+      proj = d3.geoMercator()
+        .scale(scale * 0.45)
+        .translate([dims.width / 2, dims.height / 2])
+        .rotate([currentRotation[0], 0, 0]);
+      break;
+  }
+  return proj;
+}
+
+function getPath(proj) {
+  return d3.geoPath().projection(proj).context(ctx);
+}
+
+// ═══════════════════════════════════════════════
+//  LOAD MAP DATA
+// ═══════════════════════════════════════════════
+async function loadMapData() {
+  try {
+    const response = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+    worldData = await response.json();
+    countryFeatures = topojson.feature(worldData, worldData.objects.countries).features;
+
+    // Assign random but realistic stats
+    const names = getCountryNames();
+    countryFeatures.forEach((f, i) => {
+      const name = names[f.id] || `Country ${f.id}`;
+      f.properties.name = name;
+      const area = d3.geoArea(f) * 510e6;
+      COUNTRY_STATS[f.id] = {
+        name: name,
+        population: formatNumber(Math.round(area * (50 + Math.random() * 200))),
+        area: formatNumber(Math.round(area)) + ' km²',
+        gdp: '$' + formatNumber(Math.round(area * (100 + Math.random() * 500))) + 'M',
+        density: Math.round(50 + Math.random() * 300) + '/km²',
+        capital: '—',
+        region: getRegion(f),
+      };
+    });
+
+    document.getElementById('stat-countries').textContent = countryFeatures.length;
+    buildCountryList();
+    render();
+  } catch (err) {
+    console.error('Failed to load map data:', err);
+  }
+}
+
+function getCountryNames() {
+  return {
+    '4': 'Afghanistan', '8': 'Albania', '12': 'Algeria', '16': 'American Samoa',
+    '20': 'Andorra', '24': 'Angola', '32': 'Argentina', '36': 'Australia',
+    '40': 'Austria', '50': 'Bangladesh', '56': 'Belgium', '68': 'Bolivia',
+    '70': 'Bosnia and Herzegovina', '72': 'Botswana', '76': 'Brazil',
+    '100': 'Bulgaria', '104': 'Myanmar', '108': 'Burundi', '116': 'Cambodia',
+    '120': 'Cameroon', '124': 'Canada', '140': 'Central African Rep.',
+    '144': 'Sri Lanka', '148': 'Chad', '152': 'Chile', '156': 'China',
+    '170': 'Colombia', '178': 'Congo', '180': 'Dem. Rep. Congo',
+    '188': 'Costa Rica', '191': 'Croatia', '192': 'Cuba', '196': 'Cyprus',
+    '203': 'Czech Republic', '208': 'Denmark', '214': 'Dominican Rep.',
+    '218': 'Ecuador', '818': 'Egypt', '222': 'El Salvador',
+    '226': 'Equatorial Guinea', '232': 'Eritrea', '233': 'Estonia',
+    '231': 'Ethiopia', '242': 'Fiji', '246': 'Finland', '250': 'France',
+    '266': 'Gabon', '270': 'Gambia', '268': 'Georgia', '276': 'Germany',
+    '288': 'Ghana', '300': 'Greece', '320': 'Guatemala', '324': 'Guinea',
+    '328': 'Guyana', '332': 'Haiti', '340': 'Honduras', '348': 'Hungary',
+    '352': 'Iceland', '356': 'India', '360': 'Indonesia', '364': 'Iran',
+    '368': 'Iraq', '372': 'Ireland', '376': 'Israel', '380': 'Italy',
+    '384': 'Ivory Coast', '388': 'Jamaica', '392': 'Japan', '400': 'Jordan',
+    '398': 'Kazakhstan', '404': 'Kenya', '408': 'North Korea',
+    '410': 'South Korea', '414': 'Kuwait', '417': 'Kyrgyzstan',
+    '418': 'Laos', '422': 'Lebanon', '426': 'Lesotho', '430': 'Liberia',
+    '434': 'Libya', '440': 'Lithuania', '442': 'Luxembourg',
+    '450': 'Madagascar', '454': 'Malawi', '458': 'Malaysia', '466': 'Mali',
+    '478': 'Mauritania', '484': 'Mexico', '496': 'Mongolia',
+    '504': 'Morocco', '508': 'Mozambique', '516': 'Namibia',
+    '524': 'Nepal', '528': 'Netherlands', '554': 'New Zealand',
+    '558': 'Nicaragua', '562': 'Niger', '566': 'Nigeria', '578': 'Norway',
+    '512': 'Oman', '586': 'Pakistan', '591': 'Panama', '598': 'Papua New Guinea',
+    '600': 'Paraguay', '604': 'Peru', '608': 'Philippines', '616': 'Poland',
+    '620': 'Portugal', '630': 'Puerto Rico', '634': 'Qatar', '642': 'Romania',
+    '643': 'Russia', '646': 'Rwanda', '682': 'Saudi Arabia', '686': 'Senegal',
+    '688': 'Serbia', '694': 'Sierra Leone', '702': 'Singapore',
+    '703': 'Slovakia', '704': 'Vietnam', '705': 'Slovenia',
+    '706': 'Somalia', '710': 'South Africa', '716': 'Zimbabwe',
+    '724': 'Spain', '728': 'South Sudan', '729': 'Sudan',
+    '740': 'Suriname', '748': 'Eswatini', '752': 'Sweden',
+    '756': 'Switzerland', '760': 'Syria', '762': 'Tajikistan',
+    '764': 'Thailand', '768': 'Togo', '780': 'Trinidad and Tobago',
+    '784': 'UAE', '788': 'Tunisia', '792': 'Turkey',
+    '795': 'Turkmenistan', '800': 'Uganda', '804': 'Ukraine',
+    '807': 'North Macedonia', '826': 'United Kingdom',
+    '834': 'Tanzania', '840': 'United States', '854': 'Burkina Faso',
+    '858': 'Uruguay', '860': 'Uzbekistan', '862': 'Venezuela',
+    '887': 'Yemen', '894': 'Zambia', '10': 'Antarctica',
+    '304': 'Greenland', '540': 'New Caledonia', '158': 'Taiwan',
+    '-99': 'N. Cyprus', '275': 'Palestine', '732': 'W. Sahara',
+    '690': 'Seychelles',
+  };
+}
+
+function getRegion(feature) {
+  const centroid = d3.geoCentroid(feature);
+  const lon = centroid[0], lat = centroid[1];
+  if (lat > 35 && lon > -30 && lon < 60) return 'Europe';
+  if (lat > -35 && lat < 35 && lon > -20 && lon < 55) return 'Africa';
+  if (lat > 0 && lon > 60) return 'Asia';
+  if (lat < 0 && lon > 90) return 'Oceania';
+  if (lon < -30 && lat > 15) return 'North America';
+  if (lon < -30 && lat <= 15) return 'South America';
+  return 'Other';
+}
+
+function formatNumber(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return n.toString();
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════════
+function render(timestamp) {
+  if (!worldData) { animationId = requestAnimationFrame(render); return; }
+
+  // FPS
+  frameCount++;
+  if (timestamp - lastFrameTime >= 1000) {
+    currentFPS = frameCount;
+    frameCount = 0;
+    lastFrameTime = timestamp;
+    document.getElementById('fps-counter').textContent = currentFPS + ' FPS';
+  }
+
+  // Rotation
+  if (CONFIG.rotation && !isDragging) {
+    currentRotation[0] += CONFIG.rotationSpeed;
+  }
+
+  const proj = getProjection();
+  const path = getPath(proj);
+
+  // Clear
+  ctx.clearRect(0, 0, dims.width, dims.height);
+
+  // Atmosphere glow
+  if (CONFIG.atmosphere && CONFIG.projection === 'orthographic') {
+    const center = proj.translate();
+    const r = proj.scale();
+    for (let i = 5; i > 0; i--) {
+      ctx.beginPath();
+      ctx.arc(center[0], center[1], r + i * 8, 0, Math.PI * 2);
+      ctx.fillStyle = CONFIG.accentColor + String(Math.round(3 - i * 0.5)).padStart(2, '0');
+      ctx.fill();
+    }
+  }
+
+  // Ocean / sphere
+  if (CONFIG.projection === 'orthographic') {
+    ctx.beginPath();
+    path({ type: 'Sphere' });
+    ctx.fillStyle = '#070b12';
+    ctx.fill();
+    ctx.strokeStyle = CONFIG.accentColor + '22';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Graticule
+  if (CONFIG.graticule) {
+    const graticule = d3.geoGraticule10();
+    ctx.beginPath();
+    path(graticule);
+    ctx.strokeStyle = '#ffffff08';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  }
+
+  // Countries
+  countryFeatures.forEach(feature => {
+    ctx.beginPath();
+    path(feature);
+
+    const isHovered = hoveredCountry && hoveredCountry.id === feature.id;
+    const isSelected = selectedCountry && selectedCountry.id === feature.id;
+
+    if (isSelected) {
+      ctx.fillStyle = CONFIG.accentColor + '44';
+    } else if (isHovered) {
+      ctx.fillStyle = CONFIG.accentColor + '22';
+    } else {
+      ctx.fillStyle = CONFIG.landColor;
+    }
+    ctx.fill();
+
+    if (CONFIG.borders) {
+      ctx.strokeStyle = isSelected ? CONFIG.accentColor + '88' : (isHovered ? CONFIG.accentColor + '55' : '#ffffff12');
+      ctx.lineWidth = isSelected ? 1.5 : (isHovered ? 1 : 0.5);
+      ctx.stroke();
+    }
+  });
+
+  // City Connections
+  if (CONFIG.connections) {
+    CITY_CONNECTIONS.forEach(([i, j]) => {
+      const c1 = MAJOR_CITIES[i];
+      const c2 = MAJOR_CITIES[j];
+      const p1 = proj([c1.lon, c1.lat]);
+      const p2 = proj([c2.lon, c2.lat]);
+      if (!p1 || !p2) return;
+
+      // Check visibility for orthographic
+      if (CONFIG.projection === 'orthographic') {
+        const d1 = d3.geoDistance([c1.lon, c1.lat], [-currentRotation[0], -currentRotation[1]]);
+        const d2 = d3.geoDistance([c2.lon, c2.lat], [-currentRotation[0], -currentRotation[1]]);
+        if (d1 > Math.PI / 2 && d2 > Math.PI / 2) return;
+      }
+
+      // Draw arc
+      ctx.beginPath();
+      const midX = (p1[0] + p2[0]) / 2;
+      const midY = (p1[1] + p2[1]) / 2 - 30;
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.quadraticCurveTo(midX, midY, p2[0], p2[1]);
+      ctx.strokeStyle = CONFIG.accentColor + '33';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Draw dots
+      ctx.beginPath();
+      ctx.arc(p1[0], p1[1], 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = CONFIG.accentColor;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(p2[0], p2[1], 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = CONFIG.accentColor;
+      ctx.fill();
+    });
+  }
+
+  // Country Labels
+  if (CONFIG.labels) {
+    ctx.font = '9px "JetBrains Mono"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    countryFeatures.forEach(feature => {
+      if (d3.geoArea(feature) < 0.005) return;
+      const centroid = d3.geoCentroid(feature);
+      if (CONFIG.projection === 'orthographic') {
+        const dist = d3.geoDistance(centroid, [-currentRotation[0], -currentRotation[1]]);
+        if (dist > Math.PI / 2) return;
+      }
+      const pos = proj(centroid);
+      if (!pos) return;
+      const name = (feature.properties.name || '').substring(0, 12);
+      ctx.fillStyle = '#ffffff44';
+      ctx.fillText(name, pos[0], pos[1]);
+    });
+  }
+
+  // Update stats
+  document.getElementById('stat-lat').textContent = (-currentRotation[1]).toFixed(1) + '°';
+  document.getElementById('stat-lon').textContent = (-currentRotation[0]).toFixed(1) + '°';
+  document.getElementById('stat-zoom').textContent = CONFIG.zoomLevel.toFixed(1) + '×';
+
+  animationId = requestAnimationFrame(render);
+}
+
+// ═══════════════════════════════════════════════
+//  INTERACTION HANDLERS
+// ═══════════════════════════════════════════════
+
+// Mouse drag for rotation
+canvas.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  dragStart = { x: e.clientX, y: e.clientY };
+  rotationStart = [...currentRotation];
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+
+  if (isDragging) {
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    const sensitivity = 0.3 / CONFIG.zoomLevel;
+    currentRotation[0] = rotationStart[0] + dx * sensitivity;
+    currentRotation[1] = Math.max(-90, Math.min(90, rotationStart[1] - dy * sensitivity));
+  }
+
+  // Hover detection
+  if (!worldData) return;
+  const proj = getProjection();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const coords = proj.invert([x, y]);
+
+  if (coords) {
+    document.getElementById('hover-coords').textContent =
+      coords[1].toFixed(2) + '°, ' + coords[0].toFixed(2) + '°';
+  }
+
+  let found = null;
+  if (coords) {
+    for (const feature of countryFeatures) {
+      if (d3.geoContains(feature, coords)) {
+        found = feature;
+        break;
+      }
+    }
+  }
+
+  hoveredCountry = found;
+  const tooltip = document.getElementById('tooltip');
+  if (found && CONFIG.hoverstats) {
+    const stats = COUNTRY_STATS[found.id];
+    tooltip.innerHTML = `
+      <div style="color:${CONFIG.accentColor};font-size:12px;font-weight:600;margin-bottom:6px;font-family:'Outfit',sans-serif;">${stats.name}</div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:2px 12px;">
+        <span style="color:#4a5568;">POP</span><span style="color:#c8d6e5;">${stats.population}</span>
+        <span style="color:#4a5568;">AREA</span><span style="color:#c8d6e5;">${stats.area}</span>
+        <span style="color:#4a5568;">GDP</span><span style="color:#c8d6e5;">${stats.gdp}</span>
+        <span style="color:#4a5568;">DENSITY</span><span style="color:#c8d6e5;">${stats.density}</span>
+        <span style="color:#4a5568;">REGION</span><span style="color:${CONFIG.accentColor};">${stats.region}</span>
+      </div>
+    `;
+    tooltip.style.left = (e.clientX + 16) + 'px';
+    tooltip.style.top = (e.clientY - 10) + 'px';
+    tooltip.classList.add('visible');
+  } else {
+    tooltip.classList.remove('visible');
+  }
+});
+
+canvas.addEventListener('mouseup', () => { isDragging = false; });
+canvas.addEventListener('mouseleave', () => {
+  isDragging = false;
+  hoveredCountry = null;
+  document.getElementById('tooltip').classList.remove('visible');
+});
+
+// Scroll to zoom
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const delta = e.deltaY > 0 ? -0.1 : 0.1;
+  CONFIG.zoomLevel = Math.max(0.5, Math.min(8, CONFIG.zoomLevel + delta));
+}, { passive: false });
+
+// Click to select
+canvas.addEventListener('click', (e) => {
+  if (!worldData) return;
+  const rect = canvas.getBoundingClientRect();
+  const proj = getProjection();
+  const coords = proj.invert([e.clientX - rect.left, e.clientY - rect.top]);
+  if (!coords) return;
+
+  for (const feature of countryFeatures) {
+    if (d3.geoContains(feature, coords)) {
+      selectCountry(feature);
+      return;
+    }
+  }
+  selectCountry(null);
+});
+
+// ═══════════════════════════════════════════════
+//  UI CONTROLS
+// ═══════════════════════════════════════════════
+function toggleOption(el) {
+  const key = el.dataset.toggle;
+  el.classList.toggle('active');
+  CONFIG[key] = el.classList.contains('active');
+
+  if (key === 'connections') {
+    document.getElementById('connection-panel').classList.toggle('hidden', !CONFIG.connections);
+    if (CONFIG.connections) updateConnectionPanel();
+  }
+}
+
+function setLandColor(color, el) {
+  CONFIG.landColor = color;
+  el.parentElement.querySelectorAll('div').forEach(d => d.style.borderColor = 'transparent');
+  el.style.borderColor = CONFIG.accentColor;
+}
+
+function setAccentColor(color, el) {
+  CONFIG.accentColor = color;
+  el.parentElement.querySelectorAll('div').forEach(d => d.style.borderColor = 'transparent');
+  el.style.borderColor = color;
+}
+
+function updateSpeed(val) {
+  CONFIG.rotationSpeed = parseFloat(val);
+  document.getElementById('speed-val').textContent = parseFloat(val).toFixed(2);
+}
+
+function zoomIn() { CONFIG.zoomLevel = Math.min(8, CONFIG.zoomLevel + 0.3); }
+function zoomOut() { CONFIG.zoomLevel = Math.max(0.5, CONFIG.zoomLevel - 0.3); }
+function resetView() {
+  CONFIG.zoomLevel = 1;
+  currentRotation = [0, -20, 0];
+}
+
+// Projection buttons
+document.querySelectorAll('.proj-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.proj-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    CONFIG.projection = btn.dataset.proj;
+    document.getElementById('projection-label').textContent = btn.dataset.proj.toUpperCase();
+  });
+});
+
+// ═══════════════════════════════════════════════
+//  COUNTRY LIST & SELECTION
+// ═══════════════════════════════════════════════
+function buildCountryList() {
+  const list = document.getElementById('country-list');
+  const sorted = [...countryFeatures].sort((a, b) =>
+    (a.properties.name || '').localeCompare(b.properties.name || '')
+  );
+
+  list.innerHTML = sorted.map(f => `
+    <div class="country-item flex items-center gap-2 px-2 py-1.5 cursor-pointer rounded transition-colors" data-id="${f.id}" onclick="selectCountryById('${f.id}')">
+      <span class="w-1.5 h-1.5 rounded-full" style="background:${CONFIG.accentColor}22"></span>
+      <span class="text-[11px] font-mono text-terra-text truncate">${f.properties.name || 'Unknown'}</span>
+    </div>
+  `).join('');
+}
+
+function filterCountries(query) {
+  const items = document.querySelectorAll('.country-item');
+  const q = query.toLowerCase();
+  items.forEach(item => {
+    const name = item.textContent.toLowerCase();
+    item.style.display = name.includes(q) ? 'flex' : 'none';
+  });
+}
+
+function selectCountryById(id) {
+  const feature = countryFeatures.find(f => f.id === id);
+  if (feature) selectCountry(feature);
+}
+
+function selectCountry(feature) {
+  selectedCountry = feature;
+
+  // Highlight in list
+  document.querySelectorAll('.country-item').forEach(item => {
+    item.classList.toggle('selected', feature && item.dataset.id === feature.id);
+  });
+
+  // Fly to country
+  if (feature) {
+    const centroid = d3.geoCentroid(feature);
+    currentRotation = [-centroid[0], -centroid[1], 0];
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  CONNECTION PANEL
+// ═══════════════════════════════════════════════
+function updateConnectionPanel() {
+  const citiesDiv = document.getElementById('connection-cities');
+  citiesDiv.innerHTML = MAJOR_CITIES.map(c =>
+    `<span class="city-tag">${c.name}</span>`
+  ).join('');
+  document.getElementById('route-count').textContent = CITY_CONNECTIONS.length;
+}
+
+// ═══════════════════════════════════════════════
+//  CLOCK
+// ═══════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const str = now.toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+  document.getElementById('datetime').textContent = str;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ═══════════════════════════════════════════════
+//  TOUCH SUPPORT
+// ═══════════════════════════════════════════════
+let touchStart = null;
+canvas.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const t = e.touches[0];
+  isDragging = true;
+  dragStart = { x: t.clientX, y: t.clientY };
+  rotationStart = [...currentRotation];
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (!isDragging) return;
+  const t = e.touches[0];
+  const dx = t.clientX - dragStart.x;
+  const dy = t.clientY - dragStart.y;
+  const sensitivity = 0.3 / CONFIG.zoomLevel;
+  currentRotation[0] = rotationStart[0] + dx * sensitivity;
+  currentRotation[1] = Math.max(-90, Math.min(90, rotationStart[1] - dy * sensitivity));
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => { isDragging = false; });
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+loadMapData();
+animationId = requestAnimationFrame(render);
+</script>
+</body>
+</html>

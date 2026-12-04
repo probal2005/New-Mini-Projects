@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Figma Mechanical Toolbar Dock</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Figma Toolbar — Mechanical Keycap Dock</title>
+  <!-- Load Inter font for clean typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #18181a;
+      --key-size: 76px;
+      --key-radius: 15px;
+      --key-gap: 7px;
+      --spring-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+      --smooth-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #e4e4e7;
+      overflow-x: hidden;
+    }
+
+    /* Deep matte charcoal canvas with soft radial vignette */
+    .stage-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 65% at 50% 48%, #222225 0%, #19191b 52%, #131315 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Procedural SVG grain overlay (zero external assets / zero base64) */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.055;
+      pointer-events: none;
+      z-index: 1;
+      mix-blend-mode: overlay;
+    }
+
+    /* Header Pill: FIGMA TOOLBAR */
+    .header-pill {
+      background: linear-gradient(180deg, #131316 0%, #17171a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.035);
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.7),
+        0 1px 0 rgba(255, 255, 255, 0.04);
+      padding: 10px 26px;
+      border-radius: 9999px;
+      letter-spacing: 0.28em;
+      font-size: 13px;
+      font-weight: 400;
+      color: #8c8c94;
+      text-transform: uppercase;
+      transition: color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Responsive wrapper to ensure clean scaling on smaller screens */
+    .dock-scaler {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 0 12px;
+    }
+
+    /* Outer Anodized Aluminum / Matte Charcoal Dock Chassis */
+    .dock-chassis {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px 10px 10px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #2d2d32 0%, #232327 38%, #1c1c20 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 1px solid rgba(255, 255, 255, 0.07);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.75);
+      box-shadow:
+        0 28px 58px -12px rgba(0, 0, 0, 0.82),
+        0 14px 26px -8px rgba(0, 0, 0, 0.65),
+        0 2px 6px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.55);
+      transform-origin: center center;
+    }
+
+    /* Dynamic bottom-lip electric blue LED spill reflection beneath the active tool */
+    .bezel-blue-spill {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 66px;
+      height: 8px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 20;
+      background: radial-gradient(ellipse 60% 100% at 50% 90%,
+          rgba(170, 224, 255, 0.95) 0%,
+          rgba(38, 132, 255, 0.65) 38%,
+          rgba(0, 82, 255, 0) 78%);
+      filter: blur(1.2px);
+      transition: transform 0.34s var(--smooth-ease), opacity 0.25s ease;
+      will-change: transform;
+    }
+
+    /* Subtle ambient glow underneath the dock chassis following the active blue keycap */
+    .dock-ambient-blue {
+      position: absolute;
+      bottom: -18px;
+      left: 0;
+      width: 110px;
+      height: 28px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: -1;
+      background: radial-gradient(ellipse at center,
+          rgba(0, 102, 255, 0.38) 0%,
+          rgba(0, 82, 255, 0) 72%);
+      filter: blur(10px);
+      transition: transform 0.34s var(--smooth-ease);
+    }
+
+    /* Subtle warm orange ambient spill under Button 7 (Actions/Components) */
+    .bezel-orange-spill {
+      position: absolute;
+      bottom: -1px;
+      right: 76px;
+      width: 64px;
+      height: 7px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 20;
+      background: radial-gradient(ellipse 60% 100% at 50% 90%,
+          rgba(255, 185, 110, 0.55) 0%,
+          rgba(235, 92, 16, 0.32) 45%,
+          rgba(235, 92, 16, 0) 80%);
+      filter: blur(1.5px);
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    /* Recessed Matte Black Keycap Tray */
+    .keycap-tray {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--key-gap);
+      padding: 6px;
+      border-radius: 19px;
+      background: #08080a;
+      box-shadow:
+        inset 0 4px 10px rgba(0, 0, 0, 0.95),
+        inset 0 1px 2px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* ============================================================
+       SCULPTED 3D MECHANICAL KEYCAPS
+       ============================================================ */
+    .keycap {
+      position: relative;
+      width: var(--key-size);
+      height: var(--key-size);
+      border-radius: var(--key-radius);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      background: transparent;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.11s var(--smooth-ease), filter 0.2s ease;
+      -webkit-appearance: none;
+    }
+
+    /* Subtle floating tooltip above keycaps & dev switch on hover */
+    .keycap-tooltip {
+      position: absolute;
+      bottom: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(5px);
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: rgba(18, 18, 22, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: #d4d4d8;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: opacity 0.18s ease, transform 0.2s var(--smooth-ease);
+    }
+
+    .keycap-tooltip kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #8c8c96;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .keycap:hover .keycap-tooltip,
+    .keycap:focus-visible .keycap-tooltip,
+    .dev-switch:hover .keycap-tooltip,
+    .dev-switch:focus-visible .keycap-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Sculpted outer keycap bevel skirt */
+    .keycap-skirt {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--key-radius);
+      background: linear-gradient(180deg, #323238 0%, #1d1d22 52%, #111114 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 1px solid rgba(255, 255, 255, 0.05);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.92);
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.78),
+        0 2px 3px rgba(0, 0, 0, 0.7),
+        inset 0 1px 1px rgba(255, 255, 255, 0.12),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.75);
+      transition: all 0.18s var(--smooth-ease);
+    }
+
+    /* Concave inner finger dish */
+    .keycap-dish {
+      position: relative;
+      z-index: 2;
+      width: calc(var(--key-size) - 18px);
+      height: calc(var(--key-size) - 18px);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%,
+          #1e1e23 0%,
+          #25252b 58%,
+          #2d2d34 100%);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.75),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.08),
+        0 1px 1px rgba(255, 255, 255, 0.06);
+      transition: all 0.18s var(--smooth-ease);
+    }
+
+    /* Crisp thin-stroke SVG icon */
+    .keycap-icon {
+      width: 24px;
+      height: 24px;
+      color: #8c8c96;
+      transition: color 0.2s ease, filter 0.2s ease, transform 0.14s var(--smooth-ease);
+    }
+
+    /* Subtle hover elevation and lighting */
+    .keycap:hover .keycap-skirt {
+      background: linear-gradient(180deg, #3a3a41 0%, #222228 52%, #141418 100%);
+      border-top-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .keycap:hover .keycap-icon {
+      color: #c6c6d0;
+    }
+
+    /* Subtle accent hover for the leftmost S portfolio link keycap */
+    .keycap-link:hover .keycap-dish {
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.72),
+        inset 0 0 12px rgba(147, 197, 253, 0.12),
+        0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .keycap-link:hover .keycap-icon {
+      color: #f4f4f5;
+      filter: drop-shadow(0 0 6px rgba(147, 197, 253, 0.45));
+    }
+
+    /* Physical mechanical key press (downstroke) */
+    .keycap.is-pressed {
+      transform: translateY(2.5px) scale(0.975);
+    }
+
+    .keycap.is-pressed .keycap-skirt {
+      box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.9),
+        inset 0 2px 4px rgba(0, 0, 0, 0.7),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .keycap.is-pressed .keycap-icon {
+      transform: scale(0.95);
+    }
+
+    /* ============================================================
+       ELECTRIC BLUE BACKLIT ACTIVE KEYCAP (Tools 1–6)
+       ============================================================ */
+    .keycap.is-blue .keycap-skirt {
+      background: linear-gradient(180deg, #3898ff 0%, #0b5ef5 48%, #04257a 100%);
+      border-top: 1px solid rgba(185, 228, 255, 0.85);
+      border-left: 1px solid rgba(90, 175, 255, 0.45);
+      border-right: 1px solid rgba(90, 175, 255, 0.45);
+      border-bottom: 1px solid rgba(2, 18, 66, 0.95);
+      box-shadow:
+        0 0 22px rgba(16, 114, 255, 0.62),
+        0 6px 14px rgba(0, 26, 94, 0.85),
+        inset 0 2px 4px rgba(190, 232, 255, 0.55),
+        inset 0 -4px 8px rgba(2, 20, 74, 0.85);
+    }
+
+    .keycap.is-blue .keycap-dish {
+      background: radial-gradient(circle at 50% 38%,
+          #1677ff 0%,
+          #0c57e8 60%,
+          #073db3 100%);
+      box-shadow:
+        inset 0 3px 8px rgba(2, 24, 96, 0.65),
+        inset 0 -1px 3px rgba(145, 212, 255, 0.45),
+        0 0 12px rgba(56, 152, 255, 0.45);
+    }
+
+    .keycap.is-blue .keycap-icon {
+      color: #e6f4ff;
+      filter: drop-shadow(0 0 8px rgba(145, 218, 255, 0.95));
+    }
+
+    /* ============================================================
+       SIGNATURE AMBER-ORANGE BACKLIT KEYCAP (Button 7: Actions)
+       ============================================================ */
+    .keycap.is-orange .keycap-skirt {
+      background: linear-gradient(180deg, #ffb44c 0%, #e45d0e 48%, #5e1804 100%);
+      border-top: 1px solid rgba(255, 224, 168, 0.85);
+      border-left: 1px solid rgba(255, 164, 78, 0.45);
+      border-right: 1px solid rgba(255, 164, 78, 0.45);
+      border-bottom: 1px solid rgba(46, 10, 2, 0.95);
+      box-shadow:
+        0 0 22px rgba(242, 102, 18, 0.52),
+        0 6px 14px rgba(74, 18, 3, 0.85),
+        inset 0 2px 4px rgba(255, 224, 165, 0.5),
+        inset 0 -4px 8px rgba(56, 12, 2, 0.85);
+    }
+
+    .keycap.is-orange .keycap-dish {
+      background: radial-gradient(circle at 50% 36%,
+          #eb6f1a 0%,
+          #c8490a 58%,
+          #8e2905 100%);
+      box-shadow:
+        inset 0 3px 8px rgba(68, 16, 2, 0.68),
+        inset 0 -1px 3px rgba(255, 198, 122, 0.4),
+        0 0 10px rgba(245, 118, 28, 0.38);
+    }
+
+    .keycap.is-orange .keycap-icon {
+      color: #fff2e0;
+      filter: drop-shadow(0 0 7px rgba(255, 208, 145, 0.85));
+    }
+
+    .keycap.is-orange.is-actions-open .keycap-skirt {
+      box-shadow:
+        0 0 30px rgba(255, 124, 30, 0.82),
+        0 6px 14px rgba(74, 18, 3, 0.85),
+        inset 0 2px 5px rgba(255, 236, 196, 0.72),
+        inset 0 -4px 8px rgba(56, 12, 2, 0.85);
+    }
+
+    @keyframes orangePulse {
+      0% {
+        filter: brightness(1);
+      }
+
+      45% {
+        filter: brightness(1.22);
+      }
+
+      100% {
+        filter: brightness(1);
+      }
+    }
+
+    .keycap.pulse-glow {
+      animation: orangePulse 0.34s ease-out;
+    }
+
+    /* ============================================================
+       FAR-RIGHT VERTICAL DEV MODE TOGGLE SWITCH
+       ============================================================ */
+    .dev-switch {
+      position: relative;
+      width: 46px;
+      height: 88px;
+      border-radius: 9999px;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      background: linear-gradient(180deg, #0b0b0d 0%, #131317 100%);
+      box-shadow:
+        inset 0 4px 10px rgba(0, 0, 0, 0.96),
+        inset 0 1px 2px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.25s ease;
+    }
+
+    .dev-track-glow {
+      position: absolute;
+      inset: 2px;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 82%,
+          rgba(38, 132, 255, 0.28) 0%,
+          rgba(38, 132, 255, 0) 65%);
+      transition: background 0.32s var(--smooth-ease);
+    }
+
+    .dev-switch.is-active .dev-track-glow {
+      background: radial-gradient(circle at 50% 18%,
+          rgba(16, 185, 129, 0.32) 0%,
+          rgba(16, 185, 129, 0) 65%);
+    }
+
+    /* Bottom LED (Active blue when Dev Mode is OFF) */
+    .dev-led {
+      position: absolute;
+      bottom: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #4da6ff;
+      box-shadow:
+        0 0 8px 2px rgba(38, 132, 255, 0.95),
+        0 0 14px 4px rgba(38, 132, 255, 0.45);
+      transition: all 0.28s var(--smooth-ease);
+    }
+
+    .dev-switch.is-active .dev-led {
+      opacity: 0.22;
+      background: #27272e;
+      box-shadow: none;
+    }
+
+    /* Top LED (Active emerald when Dev Mode is ON) */
+    .dev-led-top {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #27272e;
+      opacity: 0.22;
+      transition: all 0.28s var(--smooth-ease);
+    }
+
+    .dev-switch.is-active .dev-led-top {
+      opacity: 1;
+      background: #34d399;
+      box-shadow:
+        0 0 8px 2px rgba(16, 185, 129, 0.95),
+        0 0 14px 4px rgba(16, 185, 129, 0.45);
+    }
+
+    /* Sliding cylindrical hardware knob */
+    .dev-knob {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 36px;
+      height: 44px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #32323a 0%, #1c1c22 55%, #111115 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.9);
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(0);
+      transition: transform 0.34s var(--spring-ease), box-shadow 0.25s ease;
+      z-index: 2;
+    }
+
+    .dev-switch.is-active .dev-knob {
+      transform: translateY(34px);
+      box-shadow:
+        0 -4px 12px rgba(0, 0, 0, 0.85),
+        0 0 12px rgba(16, 185, 129, 0.22),
+        inset 0 1px 1px rgba(167, 243, 208, 0.22);
+    }
+
+    .dev-knob-icon {
+      width: 17px;
+      height: 17px;
+      color: #8c8c98;
+      transition: color 0.25s ease, filter 0.25s ease;
+    }
+
+    .dev-switch:hover .dev-knob-icon {
+      color: #d4d4dc;
+    }
+
+    .dev-switch.is-active .dev-knob-icon {
+      color: #6ee7b7;
+      filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.75));
+    }
+
+    /* Corner Audio Toggle Button & Shortcut Badge */
+    .sound-btn {
+      background: rgba(24, 24, 28, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .sound-btn:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #e4e4e7;
+    }
+
+    .kbd-badge {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Responsive scaling for narrow viewports without losing pixel-accurate proportions */
+    @media (max-width: 800px) {
+      .dock-chassis {
+        transform: scale(0.84);
+      }
+    }
+
+    @media (max-width: 660px) {
+      .dock-chassis {
+        transform: scale(0.68);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .dock-chassis {
+        transform: scale(0.54);
+      }
+    }
+
+    @media (max-width: 410px) {
+      .dock-chassis {
+        transform: scale(0.45);
+      }
+    }
+
+    /* Understated bottom-center attribution footer */
+    .attribution-footer {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: rgba(161, 161, 170, 0.55);
+      white-space: nowrap;
+      transition: color 0.25s ease;
+    }
+
+    .attribution-footer:hover {
+      color: rgba(212, 212, 216, 0.85);
+    }
+
+    .attribution-link {
+      color: rgba(212, 212, 216, 0.72);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 1px;
+      transition: color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .attribution-link:hover {
+      color: #f4f4f5;
+      border-bottom-color: rgba(255, 255, 255, 0.45);
+    }
+  </style>
+</head>
+
+<body class="relative flex flex-col items-center justify-center min-h-screen antialiased">
+  <!-- Matte Charcoal Vignette Backdrop -->
+  <div class="stage-bg" aria-hidden="true"></div>
+
+  <!-- Procedural SVG Fine Grain Overlay -->
+  <svg class="grain-overlay" aria-hidden="true">
+    <filter id="matteNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#matteNoise)" />
+  </svg>
+
+  <!-- Unobtrusive Corner Audio Control -->
+  <div class="fixed top-5 right-5 z-30">
+    <button id="soundToggleBtn" type="button" class="sound-btn flex items-center gap-2.5 px-3.5 py-2 rounded-full text-xs font-medium text-zinc-400 cursor-pointer" aria-pressed="true" title="Toggle synthesized mechanical sound feedback">
+      <span id="soundLed" class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_8px_#3b82f6] transition-all duration-200"></span>
+      <!-- Speaker Icon -->
+      <svg id="soundIconOn" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <!-- Muted Speaker Icon -->
+      <svg id="soundIconOff" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <span id="soundLabel">Sound On</span>
+    </button>
+  </div>
+
+  <!-- Main Centered Stage -->
+  <main class="relative z-10 flex flex-col items-center justify-center w-full px-4 py-12">
+    <!-- Subtle Recessed Header Pill -->
+    <div class="header-pill mb-10" aria-label="Figma Toolbar">Figma Toolbar</div>
+
+    <!-- Responsive Toolbar Dock Wrapper -->
+    <div class="dock-scaler">
+      <div class="dock-chassis" id="dockChassis" role="toolbar" aria-label="Figma Tools">
+        <!-- Dynamic Ambient & Bezel Spill Lighting -->
+        <div class="dock-ambient-blue" id="dockAmbientBlue" aria-hidden="true"></div>
+        <div class="bezel-blue-spill" id="bezelBlueSpill" aria-hidden="true"></div>
+        <div class="bezel-orange-spill" id="bezelOrangeSpill" aria-hidden="true"></div>
+
+        <!-- Recessed Matte Black Keycap Tray (8 Sculpted Keycaps) -->
+        <div class="keycap-tray" id="keycapTray">
+        
+
+          <!-- Button 1: Move / Cursor (Default Active Electric Blue) -->
+          <button type="button" class="keycap is-blue" data-tool="move" data-name="Move" data-shortcut="V" data-index="1" aria-label="Move tool (Shortcut V)" aria-pressed="true">
+            <span class="keycap-tooltip" aria-hidden="true">Move <kbd>V</kbd></span>
+            <span class="keycap-skirt" aria-hidden="true"></span>
+            <span class="keycap-dish">
+              <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5.5 4.5L19.5 10.6L13.1 13.1L10.6 19.5L5.5 4.5Z" />
+              </svg>
+            </span>
+          </button>
+
+          <!-- Button 2: Frame (#) -->
+          <button type="button" class="keycap" data-tool="frame" data-name="Frame" data-shortcut="F" data-index="2" aria-label="Frame tool (Shortcut F)" aria-pressed="false">
+            <span class="keycap-tooltip" aria-hidden="true">Frame <kbd>F</kbd></span>
+            <span class="keycap-skirt" aria-hidden="true"></span>
+            <span class="keycap-dish">
+              <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">
+                <line x1="8" y1="4.5" x2="8" y2="19.5" />
+                <line x1="16" y1="4.5" x2="16" y2="19.5" />
+                <line x1="4.5" y1="8" x2="19.5" y2="8" />
+                <line x1="4.5" y1="16" x2="19.5" y2="16" />
+              </svg>
+            </span>
+          </button>
+
+          <!-- Button 3: Rectangle -->
+          <button type="button" class="keycap" data-tool="rectangle" data-name="Rectangle" data-shortcut="R" data-index="3" aria-label="Rectangle tool (Shortcut R)" aria-pressed="false">
+            <span class="keycap-tooltip" aria-hidden="true">Rectangle <kbd>R</kbd></span>
+            <span class="keycap-skirt" aria-hidden="true"></span>
+            <span class="keycap-dish">
+              <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4.5" y="4.5" width="15" height="15" rx="2.4" />
+              </svg>
+            </span>
+          </button>
+
+          <!-- Button 4: Pen -->
+          <button type="button" class="keycap" data-tool="pen" data-name="Pen" data-shortcut="P" data-index="4" aria-label="Pen tool (Shortcut P)" aria-pressed="false">
+            <span class="keycap-tooltip" aria-hidden="true">Pen <kbd>P</kbd></span>
+            <span class="keycap-skirt" aria-hidden="true"></span>
+            <span class="keycap-dish">
+              <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 4.5L13.4 7.5L17.4 13.8L13.8 17.4L7.5 13.4L4.5 4.5Z" />
+                <path d="M14.2 17L17 19.8L19.8 17L17 14.2" />
+                <line x1="4.8" y1="4.8" x2="10.2" y2="10.2" />
+                <circle cx="11.4" cy="11.4" r="1.5" />
+              </svg>
+            </span>
+          </button>
+
+          <!-- Button 5: Text (T) -->
+          <button type="button" class="keycap" data-tool="text" data-name="Text" data-shortcut="T" data-index="5" aria-label="Text tool (Shortcut T)" aria-pressed="false">
+            <span class="keycap-tooltip" aria-hidden="true">Text <kbd>T</kbd></span>
+            <span class="keycap-skirt" aria-hidden="true"></span>
+            <span class="keycap-dish">
+              <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5.5 7.2V5.5H18.5V7.2" />
+                <line x1="12" y1="5.5" x2="12" y2="18.5" />
+                <line x1="9.2" y1="18.5" x2="14.8" y2="18.5" />
+              </svg>
+            </span>
+          </button>
+
+          <!-- Button 6: Comment -->
+          <button type="button" class="keycap" data-tool="comment" data-name="Comment" data-shortcut="C" data-index="6" aria-label="Comment tool (Shortcut C)" aria-pressed="false">
+            <span class="keycap-tooltip" aria-hidden="true">Comment <kbd>C</kbd></span>
+            <span class="keycap-skirt" aria-hidden="true"></span>
+            <span class="keycap-dish">
+              <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 4.5C16.14 4.5 19.5 7.86 19.5 12C19.5 16.14 16.14 19.5 12 19.5H6.2C5.26 19.5 4.5 18.74 4.5 17.8V12C4.5 7.86 7.86 4.5 12 4.5Z" />
+              </svg>
+            </span>
+          </button>
+  <!-- Button 0: Sohrab Portfolio Link (S) -->
+          <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer" class="keycap keycap-link" data-tool="sohrab" data-name="sohrabzia.github.io" data-shortcut="S" data-index="0" title="sohrabzia.github.io" aria-label="Open sohrabzia.github.io in a new tab (Shortcut S)">
+            <span class="keycap-tooltip" aria-hidden="true">sohrabzia.github.io</span>
+            <span class="keycap-skirt" aria-hidden="true"></span>
+            <span class="keycap-dish">
+              <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16.2 7.5C15.5 5.9 13.9 5 12 5C9.5 5 7.8 6.4 7.8 8.3C7.8 10.3 9.4 11.2 12.1 11.8C14.8 12.4 16.5 13.4 16.5 15.6C16.5 17.7 14.7 19 12 19C9.8 19 8.1 17.9 7.5 16.2" />
+              </svg>
+            </span>
+          </a>
+          <!-- Button 7: Actions / Components (Signature Glowing Amber-Orange) -->
+          <button type="button" class="keycap is-orange" data-tool="actions" data-name="Actions & Components" data-shortcut="K" data-index="7" aria-label="Actions and Components (Shortcut K)" aria-pressed="false">
+            <span class="keycap-tooltip" aria-hidden="true">Actions <kbd>K</kbd></span>
+            <span class="keycap-skirt" aria-hidden="true"></span>
+            <span class="keycap-dish">
+              <svg class="keycap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Top-left rotated diamond -->
+                <rect x="6.2" y="6.2" width="4.4" height="4.4" rx="0.8" transform="rotate(45 8.4 8.4)" />
+                <!-- Top-right circle -->
+                <circle cx="15.8" cy="8.4" r="2.6" />
+                <!-- Bottom-left rounded square -->
+                <rect x="5.8" y="13.4" width="5.2" height="5.2" rx="1.2" />
+                <!-- Bottom-right plus -->
+                <line x1="15.8" y1="13.4" x2="15.8" y2="18.6" />
+                <line x1="13.2" y1="16" x2="18.4" y2="16" />
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <!-- Far-Right Vertical Dev Mode Toggle Switch -->
+        <button type="button" class="dev-switch" id="devSwitch" data-name="Dev Mode" data-shortcut="D" role="switch" aria-checked="false" aria-label="Toggle Dev Mode (Shortcut D)">
+          <span class="keycap-tooltip" aria-hidden="true">Dev Mode <kbd>D</kbd></span>
+          <span class="dev-track-glow" aria-hidden="true"></span>
+          <span class="dev-led-top" aria-hidden="true"></span>
+          <span class="dev-knob">
+            <svg class="dev-knob-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="7 8 3 12 7 16" />
+              <polyline points="17 8 21 12 17 16" />
+              <line x1="13.8" y1="6.5" x2="10.2" y2="17.5" />
+            </svg>
+          </span>
+          <span class="dev-led" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Interactive Tool & Shortcut Readout -->
+    <div class="mt-10 flex items-center gap-3 text-xs text-zinc-500 tracking-wide transition-opacity duration-300" id="statusReadout">
+      <span class="flex items-center gap-2">
+        <span id="statusDot" class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6] transition-colors duration-200"></span>
+        <span id="statusToolName" class="text-zinc-300 font-medium">Move</span>
+      </span>
+      <kbd id="statusShortcut" class="kbd-badge px-1.5 py-0.5 rounded text-[11px] text-zinc-400">V</kbd>
+      <span class="text-zinc-700">•</span>
+      <span id="statusDevBadge" class="text-zinc-500 transition-colors duration-200">Dev Mode: Off</span>
+    </div>
+  </main>
+
+  <!-- Attribution Footer -->
+  <footer class="attribution-footer">
+    Inspired by
+    <a href="https://dribbble.com/shots/25049947-3D-Figma-Toolbar?utm_source=Pinterest&utm_medium=organic" target="_blank" rel="noopener noreferrer" class="attribution-link">3D Figma Toolbar</a>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. SYNTHESIZED WEB AUDIO API MECHANICAL SOUND ENGINE
+     *    100% procedural, zero external audio assets.
+     * =========================================================================
+     */
+    class MechanicalAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.noiseBuffer = null;
+        this.lastHoverTime = 0;
+        // Subtle pentatonic-inspired frequencies for silky left-to-right hover ripple
+        this.hoverPitches = [932, 1046, 1174, 1318, 1396, 1568, 1760, 1975, 1480];
+      }
+      /**
+       * Lazily create & resume AudioContext on first user interaction.
+       */
+      ensureContext() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+            this.noiseBuffer = this._createNoiseBuffer(this.ctx);
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (err) {
+          return null;
+        }
+      }
+      /**
+       * Pre-generate a short white noise buffer for tactile switch transients.
+       */
+      _createNoiseBuffer(ctx) {
+        const length = Math.floor(ctx.sampleRate * 0.12);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buffer;
+      }
+      /**
+       * Ultra-clean, refined tactile hover micro-tick.
+       * Gliding across keys produces a gentle pitched ripple without harshness.
+       */
+      playHover(index = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx || ctx.state !== 'running') return;
+        const now = ctx.currentTime;
+        // Rate-limit slightly so rapid mouse sweeps stay silky
+        if (now - this.lastHoverTime < 0.028) return;
+        this.lastHoverTime = now;
+        const pitch = this.hoverPitches[index % this.hoverPitches.length];
+        // 1. Soft muted sine micro-ping
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 0.88, now + 0.022);
+        oscGain.gain.setValueAtTime(0.0001, now);
+        oscGain.gain.linearRampToValueAtTime(0.018, now + 0.002);
+        oscGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.03);
+        // 2. Whisper-quiet filtered air tick
+        if (this.noiseBuffer) {
+          const noise = ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(3200 + index * 160, now);
+          filter.Q.setValueAtTime(3.0, now);
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.012, now);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.008);
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(ctx.destination);
+          noise.start(now);
+          noise.stop(now + 0.01);
+        }
+      }
+      /**
+       * Authentic "thocky" mechanical keyboard switch press (downstroke).
+       */
+      playKeyDown(index = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Slight organic micro-variation (+/- 3%)
+        const jitter = 0.97 + Math.random() * 0.06;
+        const baseFreq = (172 - index * 3.5) * jitter;
+        // Layer 1: Warm low-mid keycap housing "thock" resonance
+        const bodyOsc = ctx.createOscillator();
+        const bodyGain = ctx.createGain();
+        bodyOsc.type = 'triangle';
+        bodyOsc.frequency.setValueAtTime(baseFreq, now);
+        bodyOsc.frequency.exponentialRampToValueAtTime(58 * jitter, now + 0.048);
+        bodyGain.gain.setValueAtTime(0.0001, now);
+        bodyGain.gain.linearRampToValueAtTime(0.24, now + 0.0025);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.056);
+        bodyOsc.connect(bodyGain);
+        bodyGain.connect(ctx.destination);
+        bodyOsc.start(now);
+        bodyOsc.stop(now + 0.06);
+        if (this.noiseBuffer) {
+          // Layer 2: Crisp tactile switch stem snap
+          const snap = ctx.createBufferSource();
+          snap.buffer = this.noiseBuffer;
+          const snapFilter = ctx.createBiquadFilter();
+          snapFilter.type = 'bandpass';
+          snapFilter.frequency.setValueAtTime(1850 * jitter, now);
+          snapFilter.Q.setValueAtTime(2.0, now);
+          const snapGain = ctx.createGain();
+          snapGain.gain.setValueAtTime(0.18, now);
+          snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+          snap.connect(snapFilter);
+          snapFilter.connect(snapGain);
+          snapGain.connect(ctx.destination);
+          snap.start(now);
+          snap.stop(now + 0.02);
+          // Layer 3: Subtle high-frequency bottom-out transient
+          const click = ctx.createBufferSource();
+          click.buffer = this.noiseBuffer;
+          const clickFilter = ctx.createBiquadFilter();
+          clickFilter.type = 'highpass';
+          clickFilter.frequency.setValueAtTime(3400, now);
+          const clickGain = ctx.createGain();
+          clickGain.gain.setValueAtTime(0.065, now);
+          clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.006);
+          click.connect(clickFilter);
+          clickFilter.connect(clickGain);
+          clickGain.connect(ctx.destination);
+          click.start(now);
+          click.stop(now + 0.008);
+        }
+      }
+      /**
+       * Lighter, higher-pitched mechanical upstroke clack on key release.
+       */
+      playKeyUp(index = 0) {
+        const ctx = this.ensureContext();
+        if (!ctx || ctx.state !== 'running') return;
+        const now = ctx.currentTime;
+        const jitter = 0.97 + Math.random() * 0.06;
+        // Subtle higher-pitched return clack
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(255 * jitter, now);
+        osc.frequency.exponentialRampToValueAtTime(115 * jitter, now + 0.024);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.075, now + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.032);
+        if (this.noiseBuffer) {
+          const noise = ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(2650 * jitter, now);
+          filter.Q.setValueAtTime(2.6, now);
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.065, now);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.01);
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(ctx.destination);
+          noise.start(now);
+          noise.stop(now + 0.014);
+        }
+      }
+      /**
+       * Distinct heavier mechanical hardware toggle switch clack & spring detent.
+       */
+      playToggleSwitch(isTurningOn) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Stage 1: Heavy mechanical slider clunk
+        const body = ctx.createOscillator();
+        const bodyGain = ctx.createGain();
+        body.type = 'triangle';
+        const startF = isTurningOn ? 150 : 128;
+        const endF = isTurningOn ? 52 : 44;
+        body.frequency.setValueAtTime(startF, now);
+        body.frequency.exponentialRampToValueAtTime(endF, now + 0.055);
+        bodyGain.gain.setValueAtTime(0.0001, now);
+        bodyGain.gain.linearRampToValueAtTime(0.28, now + 0.003);
+        bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+        body.connect(bodyGain);
+        bodyGain.connect(ctx.destination);
+        body.start(now);
+        body.stop(now + 0.07);
+        // Stage 2: Crisp metallic detent lock 18ms later
+        const detentTime = now + 0.018;
+        const ping = ctx.createOscillator();
+        const pingGain = ctx.createGain();
+        ping.type = 'sine';
+        ping.frequency.setValueAtTime(isTurningOn ? 940 : 680, detentTime);
+        ping.frequency.exponentialRampToValueAtTime(isTurningOn ? 520 : 380, detentTime + 0.025);
+        pingGain.gain.setValueAtTime(0.0001, detentTime);
+        pingGain.gain.linearRampToValueAtTime(0.07, detentTime + 0.002);
+        pingGain.gain.exponentialRampToValueAtTime(0.0001, detentTime + 0.03);
+        ping.connect(pingGain);
+        pingGain.connect(ctx.destination);
+        ping.start(detentTime);
+        ping.stop(detentTime + 0.035);
+        if (this.noiseBuffer) {
+          const snap = ctx.createBufferSource();
+          snap.buffer = this.noiseBuffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(isTurningOn ? 2300 : 1750, detentTime);
+          filter.Q.setValueAtTime(1.8, detentTime);
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.16, detentTime);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, detentTime + 0.016);
+          snap.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(ctx.destination);
+          snap.start(detentTime);
+          snap.stop(detentTime + 0.02);
+        }
+      }
+    }
+    /**
+     * =========================================================================
+     * 2. TOOLBAR INTERACTION & VISUAL LIGHTING CONTROLLER
+     * =========================================================================
+     */
+    const audio = new MechanicalAudioEngine();
+    const dockChassis = document.getElementById('dockChassis');
+    const bezelBlueSpill = document.getElementById('bezelBlueSpill');
+    const dockAmbientBlue = document.getElementById('dockAmbientBlue');
+    const bezelOrangeSpill = document.getElementById('bezelOrangeSpill');
+    const keycaps = Array.from(document.querySelectorAll('.keycap'));
+    const sLinkKey = keycaps[0];
+    const selectableBlueKeys = keycaps.slice(1, 7);
+    const actionsKey = keycaps[7];
+    const devSwitch = document.getElementById('devSwitch');
+    // Status Readout elements
+    const statusDot = document.getElementById('statusDot');
+    const statusToolName = document.getElementById('statusToolName');
+    const statusShortcut = document.getElementById('statusShortcut');
+    const statusDevBadge = document.getElementById('statusDevBadge');
+    // Sound toggle UI
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundLed = document.getElementById('soundLed');
+    const soundIconOn = document.getElementById('soundIconOn');
+    const soundIconOff = document.getElementById('soundIconOff');
+    const soundLabel = document.getElementById('soundLabel');
+    let activeToolBtn = selectableBlueKeys[0];
+    let isActionsOpen = false;
+    let isDevMode = false;
+    /**
+     * Position the electric-blue bezel light spill and ambient under-glow
+     * directly beneath the active tool keycap.
+     */
+    function positionBlueSpill(btn, immediate = false) {
+      if (!btn || !dockChassis || !bezelBlueSpill || !dockAmbientBlue) return;
+      const chassisRect = dockChassis.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      // Account for CSS transform scaling on narrower viewports
+      const scale = chassisRect.width / dockChassis.offsetWidth || 1;
+      const centerX = (btnRect.left - chassisRect.left + btnRect.width / 2) / scale;
+      if (immediate) {
+        bezelBlueSpill.style.transition = 'none';
+        dockAmbientBlue.style.transition = 'none';
+      }
+      bezelBlueSpill.style.transform = `translateX(${centerX - bezelBlueSpill.offsetWidth / 2}px)`;
+      dockAmbientBlue.style.transform = `translateX(${centerX - dockAmbientBlue.offsetWidth / 2}px)`;
+      if (immediate) {
+        bezelBlueSpill.offsetHeight;
+        bezelBlueSpill.style.transition = '';
+        dockAmbientBlue.style.transition = '';
+      }
+    }
+    /**
+     * Update the subtle tool & shortcut status readout below the dock.
+     */
+    function updateStatusReadout(btn, accent = 'blue') {
+      if (!btn || !btn.dataset) return;
+      statusToolName.textContent = btn.dataset.name || '';
+      statusShortcut.textContent = btn.dataset.shortcut || '';
+      if (accent === 'orange') {
+        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316] transition-colors duration-200';
+      } else {
+        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_#3b82f6] transition-colors duration-200';
+      }
+    }
+    /**
+     * Activate one of the primary electric-blue tools (Buttons 1–6).
+     */
+    function selectBlueTool(btn) {
+      selectableBlueKeys.forEach((key) => {
+        const isTarget = key === btn;
+        key.classList.toggle('is-blue', isTarget);
+        key.setAttribute('aria-pressed', String(isTarget));
+      });
+      activeToolBtn = btn;
+      positionBlueSpill(btn);
+      updateStatusReadout(btn, 'blue');
+    }
+    /**
+     * Toggle the signature amber-orange Actions & Components keycap (Button 7).
+     */
+    function toggleActionsTool() {
+      isActionsOpen = !isActionsOpen;
+      actionsKey.classList.toggle('is-actions-open', isActionsOpen);
+      actionsKey.setAttribute('aria-pressed', String(isActionsOpen));
+      actionsKey.classList.remove('pulse-glow');
+      actionsKey.offsetHeight;
+      actionsKey.classList.add('pulse-glow');
+      if (bezelOrangeSpill) {
+        bezelOrangeSpill.style.opacity = isActionsOpen ? '1' : '0.75';
+        bezelOrangeSpill.style.filter = isActionsOpen ? 'blur(1px)' : 'blur(1.5px)';
+      }
+      if (isActionsOpen) {
+        updateStatusReadout(actionsKey, 'orange');
+      } else {
+        updateStatusReadout(activeToolBtn, 'blue');
+      }
+    }
+    /**
+     * Toggle the far-right vertical Dev Mode hardware switch.
+     */
+    function toggleDevMode() {
+      isDevMode = !isDevMode;
+      devSwitch.classList.toggle('is-active', isDevMode);
+      devSwitch.setAttribute('aria-checked', String(isDevMode));
+      audio.playToggleSwitch(isDevMode);
+      if (isDevMode) {
+        statusDevBadge.textContent = 'Dev Mode: On';
+        statusDevBadge.className = 'text-emerald-400 font-medium transition-colors duration-200';
+      } else {
+        statusDevBadge.textContent = 'Dev Mode: Off';
+        statusDevBadge.className = 'text-zinc-500 transition-colors duration-200';
+      }
+    }
+    /**
+     * Bind pointer & hover events to all 8 keycaps.
+     */
+    keycaps.forEach((btn) => {
+      const idx = Number(btn.dataset.index || 0);
+      let isPointerDown = false;
+      btn.addEventListener('pointerenter', () => {
+        audio.playHover(idx);
+      });
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        isPointerDown = true;
+        btn.classList.add('is-pressed');
+        audio.playKeyDown(idx);
+        if (btn === sLinkKey) {
+          // Anchor link handles navigation naturally; briefly reflect in status readout
+          updateStatusReadout(btn, 'blue');
+        } else if (btn === actionsKey) {
+          toggleActionsTool();
+        } else {
+          selectBlueTool(btn);
+        }
+      });
+      const handleRelease = () => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        btn.classList.remove('is-pressed');
+        audio.playKeyUp(idx);
+      };
+      btn.addEventListener('pointerup', handleRelease);
+      btn.addEventListener('pointerleave', () => {
+        if (isPointerDown) {
+          isPointerDown = false;
+          btn.classList.remove('is-pressed');
+        }
+      });
+      btn.addEventListener('pointercancel', () => {
+        isPointerDown = false;
+        btn.classList.remove('is-pressed');
+      });
+    });
+    /**
+     * Bind pointer & hover events to Dev Mode vertical toggle switch.
+     */
+    devSwitch.addEventListener('pointerenter', () => {
+      audio.playHover(8);
+    });
+    devSwitch.addEventListener('click', () => {
+      toggleDevMode();
+    });
+    /**
+     * Physical keyboard shortcut support (S, V, F, R, P, T, C, K, D).
+     */
+    const shortcutMap = new Map();
+    keycaps.forEach((btn) => {
+      shortcutMap.set(btn.dataset.shortcut.toLowerCase(), btn);
+    });
+    const heldKeys = new Set();
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      const key = e.key.toLowerCase();
+      if (key === 'd') {
+        toggleDevMode();
+        return;
+      }
+      const targetBtn = shortcutMap.get(key);
+      if (!targetBtn) return;
+      heldKeys.add(key);
+      const idx = Number(targetBtn.dataset.index || 0);
+      targetBtn.classList.add('is-pressed');
+      audio.playKeyDown(idx);
+      if (targetBtn === sLinkKey) {
+        updateStatusReadout(targetBtn, 'blue');
+        window.open(targetBtn.href, '_blank', 'noopener,noreferrer');
+      } else if (targetBtn === actionsKey) {
+        toggleActionsTool();
+      } else {
+        selectBlueTool(targetBtn);
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      const key = e.key.toLowerCase();
+      if (!heldKeys.has(key)) return;
+      heldKeys.delete(key);
+      const targetBtn = shortcutMap.get(key);
+      if (!targetBtn) return;
+      const idx = Number(targetBtn.dataset.index || 0);
+      targetBtn.classList.remove('is-pressed');
+      audio.playKeyUp(idx);
+    });
+    /**
+     * Audio Mute / Unmute toggle button.
+     */
+    soundToggleBtn.addEventListener('click', () => {
+      audio.enabled = !audio.enabled;
+      soundToggleBtn.setAttribute('aria-pressed', String(audio.enabled));
+      if (audio.enabled) {
+        if (soundLed) soundLed.className = 'w-1.5 h-1.5 rounded-full bg-blue-400 shadow-[0_0_8px_#3b82f6] transition-all duration-200';
+        if (soundIconOn) soundIconOn.classList.remove('hidden');
+        if (soundIconOff) soundIconOff.classList.add('hidden');
+        if (soundLabel) soundLabel.textContent = 'Sound On';
+        audio.playHover(3);
+      } else {
+        if (soundLed) soundLed.className = 'w-1.5 h-1.5 rounded-full bg-zinc-600 transition-all duration-200';
+        if (soundIconOn) soundIconOn.classList.add('hidden');
+        if (soundIconOff) soundIconOff.classList.remove('hidden');
+        if (soundLabel) soundLabel.textContent = 'Muted';
+      }
+    });
+    /**
+     * Unlock Web Audio silently on first user gesture anywhere on the page.
+     */
+    ['pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(
+        evt,
+        () => {
+          audio.ensureContext();
+        }, {
+          once: true,
+          passive: true
+        }
+      );
+    });
+    // Initial alignment of the electric-blue bezel light spill under Move tool
+    positionBlueSpill(activeToolBtn, true);
+    window.addEventListener('resize', () => positionBlueSpill(activeToolBtn, true));
+  </script>
+</body>
+
+</html>
+    
+  </body>
+  
+</html>
