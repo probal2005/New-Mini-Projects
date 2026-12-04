@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Retro Handheld Racing</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+<link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <main class="stage" aria-label="BR-01 Retro Handheld Racing Console">
+  <section class="handheld" role="application" aria-label="Retro Handheld Racing Device">
+    <!-- Precision Corner Screws -->
+    <span class="screw screw-tl" aria-hidden="true"></span>
+    <span class="screw screw-tr" aria-hidden="true"></span>
+    <span class="screw screw-bl" aria-hidden="true"></span>
+    <span class="screw screw-br" aria-hidden="true"></span>
+
+    <!-- Top Hardware Identification Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-badge">SOHARAB</span>
+        <span class="brand-title">// RACING</span>
+        <span class="brand-sub">9999-SERIES</span>
+      </div>
+      <div class="pwr-indicator" aria-label="Power On">
+        <span>PWR</span>
+        <span class="led" id="pwrLed"></span>
+      </div>
+    </header>
+
+    <!-- Recessed Monochrome LCD Display Module -->
+    <div class="bezel-outer">
+      <div class="lcd-frame">
+        <canvas id="gameCanvas" aria-label="Monochrome LCD Racing Game Screen"></canvas>
+        <div class="lcd-overlay" aria-hidden="true"></div>
+      </div>
+      <div class="bezel-footer">
+        <span><span class="bezel-accent-dot"></span>MONO-LCD 17×20</span>
+        <span>4-LANE MATRIX</span>
+      </div>
+    </div>
+
+    <!-- Precision Chassis Seam -->
+    <div class="chassis-seam" aria-hidden="true"></div>
+
+    <!-- Utility Deck: Speaker Perforations + Mechanical Utility Buttons -->
+    <div class="utility-deck">
+      <div class="speaker-area" aria-hidden="true">
+        <div class="speaker-grid" id="speakerGrid"></div>
+        <span class="micro-label">SPK // 8-BIT</span>
+      </div>
+
+      <div class="fn-controls">
+        <!-- START / PAUSE Button -->
+        <div class="btn-unit">
+          <div class="key-well round">
+            <button type="button" class="mech-btn fn-btn btn-orange" id="btnStart" aria-label="Start or Pause Game" title="Start / Pause (Space)">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M3 2.5L9.5 8L3 13.5V2.5Z" />
+                <rect x="10.8" y="3" width="1.8" height="10" rx="0.6" />
+                <rect x="13.5" y="3" width="1.8" height="10" rx="0.6" />
+              </svg>
+            </button>
+          </div>
+          <span class="micro-label">START</span>
+        </div>
+
+        <!-- RESET Button -->
+        <div class="btn-unit">
+          <div class="key-well round">
+            <button type="button" class="mech-btn fn-btn btn-dark" id="btnReset" aria-label="Reset Game" title="Reset (R)">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8a5 5 0 1 1 1.4 3.5" />
+                <polyline points="2.5 4.8 3 8.2 6.4 7.7" />
+              </svg>
+            </button>
+          </div>
+          <span class="micro-label">RESET</span>
+        </div>
+
+        <!-- SOUND / MUTE Button -->
+        <div class="btn-unit">
+          <div class="key-well round">
+            <button type="button" class="mech-btn fn-btn btn-grey" id="btnMute" aria-label="Toggle Sound" aria-pressed="false" title="Toggle Sound (M)">
+              <svg id="soundIconOn" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 6.2H5L8.5 3.3V12.7L5 9.8H2.5V6.2Z" fill="currentColor" stroke="none" />
+                <path d="M11 5.6a3.4 3.4 0 0 1 0 4.8" />
+                <path d="M13 3.8a5.8 5.8 0 0 1 0 8.4" />
+              </svg>
+              <svg id="soundIconOff" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;" aria-hidden="true">
+                <path d="M2.5 6.2H5L8.5 3.3V12.7L5 9.8H2.5V6.2Z" fill="currentColor" stroke="none" />
+                <line x1="10.8" y1="5.8" x2="14.2" y2="10.2" />
+                <line x1="14.2" y1="5.8" x2="10.8" y2="10.2" />
+              </svg>
+            </button>
+          </div>
+          <span class="micro-label"><span class="sound-led" id="soundLed"></span>VOL</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Directional Deck: Large Tactile LEFT & RIGHT Keys -->
+    <div class="dpad-deck">
+      <div class="dir-well">
+        <button type="button" class="mech-btn dir-btn dir-left" id="btnLeft" aria-label="Move Left" title="Move Left (ArrowLeft / A)">
+          <svg class="dir-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M15.8 5.4a1.2 1.2 0 0 1 0 1.7L10.9 12l4.9 4.9a1.2 1.2 0 1 1-1.7 1.7l-5.8-5.8a1.2 1.2 0 0 1 0-1.7l5.8-5.8a1.2 1.2 0 0 1 1.7 0z" />
+          </svg>
+          <span class="dir-key-hint">L / A</span>
+        </button>
+      </div>
+
+      <div class="dir-well">
+        <button type="button" class="mech-btn dir-btn dir-right" id="btnRight" aria-label="Move Right" title="Move Right (ArrowRight / D)">
+          <svg class="dir-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8.2 5.4a1.2 1.2 0 0 1 1.7 0l5.8 5.8a1.2 1.2 0 0 1 0 1.7l-5.8 5.8a1.2 1.2 0 1 1-1.7-1.7L13.1 12 8.2 7.1a1.2 1.2 0 0 1 0-1.7z" />
+          </svg>
+          <span class="dir-key-hint">R / D</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Minimal Hardware Serial & Keyboard Hint Footer -->
+    <footer class="chassis-footer">
+      <a class="chassis-credit" href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Credits to Soharab">BY SOHARAB ↗</a>
+      <div class="key-legend" aria-hidden="true">
+        <span>[A/D] STEER</span>
+        <span>[SPC] PLAY</span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- Understated Studio Surface Credit Line -->
+  <p class="studio-credit">
+    BR-01 RACING &middot; CREDITS:
+    <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer">SOHARAB ↗</a>
+  </p>
+</main>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>

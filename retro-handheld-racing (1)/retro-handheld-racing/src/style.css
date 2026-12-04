@@ -1,0 +1,856 @@
+/* ==========================================================================
+       DESIGN TOKENS & INDUSTRIAL PALETTE (Teenage Engineering Inspired)
+       ========================================================================== */
+:root {
+  --studio-bg-light: #efede8;
+  --studio-bg-edge: #dcd9d0;
+
+  /* Chassis materials */
+  --chassis-top: #f4f2ed;
+  --chassis-mid: #eae7e0;
+  --chassis-bot: #dedad2;
+  --chassis-border: rgba(34, 34, 32, 0.12);
+  --chassis-well: #cfcbb8;
+
+  /* Bezel & LCD */
+  --bezel-top: #282927;
+  --bezel-bot: #191a18;
+  --lcd-bg: #9ead86;
+  --lcd-bg-edge: #8b9b73;
+  --lcd-ink: #1d2417;
+
+  /* Accents & Typography */
+  --accent-orange: #f24e1e;
+  --accent-orange-dark: #c4360d;
+  --accent-orange-deep: #992708;
+  --ink-dark: #252624;
+  --ink-muted: #6c6b66;
+
+  /* Keycaps */
+  --key-light-top: #f6f4ef;
+  --key-light-bot: #e6e3db;
+  --key-light-wall: #bbb7ac;
+  --key-dark-top: #434542;
+  --key-dark-bot: #313330;
+  --key-dark-wall: #1d1e1c;
+  --key-mid-top: #dbd8cf;
+  --key-mid-bot: #cbc7bd;
+  --key-mid-wall: #a39f95;
+
+  /* Spring easing for tactile mechanical switches */
+  --spring-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: manipulation;
+  font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Menlo",
+    "Consolas", monospace;
+  color: var(--ink-dark);
+}
+
+/* ==========================================================================
+       STUDIO SURFACE & CENTERING
+       ========================================================================== */
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 16px;
+  background: radial-gradient(
+    circle at 50% 35%,
+    var(--studio-bg-light) 0%,
+    #e6e4de 55%,
+    var(--studio-bg-edge) 100%
+  );
+}
+
+/* Subtle stage wrapper for responsive scaling */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 392px;
+}
+
+/* ==========================================================================
+       HANDHELD CHASSIS
+       ========================================================================== */
+.handheld {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(
+    165deg,
+    var(--chassis-top) 0%,
+    var(--chassis-mid) 58%,
+    var(--chassis-bot) 100%
+  );
+  border-radius: 30px;
+  padding: 20px 20px 24px;
+  border: 1px solid var(--chassis-border);
+
+  /* Multi-layered physical lighting + soft desk contact shadow */
+  box-shadow:
+        /* Inner chamfer specular & underside bevel */ inset 0 2px
+      1.5px rgba(255, 255, 255, 0.92),
+    inset 1px 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.09), inset -1px 0 2px rgba(0, 0, 0, 0.05),
+    /* Physical bottom rim thickness */ 0 6px 0 #d0ccc2,
+    0 7px 1px rgba(0, 0, 0, 0.14),
+    /* Contact occlusion shadow */ 0 14px 20px -6px rgba(32, 30, 26, 0.24),
+    /* Soft studio ambient desk shadow */ 0 34px 64px -10px rgba(32, 30, 26, 0.22),
+    0 6px 12px rgba(32, 30, 26, 0.08);
+}
+
+/* Subtle tactile matte finish overlay (pure CSS micro-dot texture) */
+.handheld::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  pointer-events: none;
+  background-image: radial-gradient(
+    rgba(0, 0, 0, 0.03) 0.6px,
+    transparent 0.6px
+  );
+  background-size: 4px 4px;
+  opacity: 0.55;
+}
+
+/* ==========================================================================
+       CORNER INDUSTRIAL SCREWS
+       ========================================================================== */
+.screw {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    #e1ded7 0%,
+    #bfbbb1 65%,
+    #9d9990 100%
+  );
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1.5px rgba(0, 0, 0, 0.35), 0 0 0 1.5px rgba(0, 0, 0, 0.11),
+    0 1px 0 rgba(255, 255, 255, 0.8);
+  z-index: 2;
+}
+
+.screw::before,
+.screw::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: rgba(45, 45, 42, 0.58);
+  border-radius: 1px;
+}
+
+.screw::before {
+  width: 6px;
+  height: 1.2px;
+  transform: translate(-50%, -50%) rotate(28deg);
+}
+
+.screw::after {
+  width: 1.2px;
+  height: 6px;
+  transform: translate(-50%, -50%) rotate(28deg);
+}
+
+.screw-tl {
+  top: 11px;
+  left: 11px;
+}
+.screw-tr {
+  top: 11px;
+  right: 11px;
+  transform: rotate(45deg);
+}
+.screw-bl {
+  bottom: 11px;
+  left: 11px;
+  transform: rotate(-20deg);
+}
+.screw-br {
+  bottom: 11px;
+  right: 11px;
+  transform: rotate(75deg);
+}
+
+/* ==========================================================================
+       TOP HEADER / BRANDING BAR
+       ========================================================================== */
+.top-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 10px;
+  z-index: 2;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink-dark);
+  color: var(--chassis-top);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 2.5px 6px;
+  border-radius: 4px;
+}
+
+.brand-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-dark);
+}
+
+.brand-sub {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+.pwr-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+}
+
+.led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    #ffb48a 0%,
+    var(--accent-orange) 55%,
+    #b82f07 100%
+  );
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.15), 0 0 6px rgba(242, 78, 30, 0.7),
+    0 0 12px rgba(242, 78, 30, 0.35);
+  transition: opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ==========================================================================
+       RECESSED SCREEN BEZEL & MONOCHROME LCD
+       ========================================================================== */
+.bezel-outer {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    var(--bezel-top) 0%,
+    var(--bezel-bot) 100%
+  );
+  border-radius: 16px;
+  padding: 12px 12px 10px;
+  box-shadow:
+        /* Recessed into chassis */ 0 1.5px 0
+      rgba(255, 255, 255, 0.85),
+    0 -1px 1px rgba(0, 0, 0, 0.25), inset 0 2px 5px rgba(0, 0, 0, 0.65),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+  z-index: 2;
+}
+
+.lcd-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 316 / 232;
+  border-radius: 8px;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 45%,
+    var(--lcd-bg) 0%,
+    var(--lcd-bg-edge) 100%
+  );
+  box-shadow: inset 0 4px 10px rgba(15, 20, 12, 0.45),
+    inset 0 0 0 1.5px rgba(15, 20, 12, 0.35);
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Subtle LCD scanlines & matte glass glare */
+.lcd-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+        /* Fine scanlines */ repeating-linear-gradient(
+      0deg,
+      rgba(20, 26, 16, 0.04) 0px,
+      rgba(20, 26, 16, 0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    /* Diagonal studio glass glare */
+      linear-gradient(
+        128deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.06) 24%,
+        rgba(255, 255, 255, 0) 42%,
+        rgba(0, 0, 0, 0.04) 100%
+      );
+  box-shadow: inset 0 2px 6px rgba(18, 24, 14, 0.3);
+}
+
+.bezel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 3px 0;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(235, 232, 224, 0.52);
+}
+
+.bezel-accent-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-orange);
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* ==========================================================================
+       PRECISION SEAM DIVIDER
+       ========================================================================== */
+.chassis-seam {
+  height: 2px;
+  margin: 16px -4px 15px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.11) 12%,
+    rgba(0, 0, 0, 0.11) 88%,
+    transparent 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+/* ==========================================================================
+       UTILITY DECK: SPEAKER PERFORATIONS + FUNCTION KEYS
+       ========================================================================== */
+.utility-deck {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  z-index: 2;
+}
+
+/* Precision-drilled circular speaker matrix */
+.speaker-area {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 2px;
+}
+
+.speaker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 5px);
+  grid-template-rows: repeat(4, 5px);
+  gap: 4.5px;
+}
+
+.speaker-hole {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #232422;
+  box-shadow: inset 0 1.2px 1.5px rgba(0, 0, 0, 0.85),
+    0 0.8px 0 rgba(255, 255, 255, 0.85);
+}
+
+.micro-label {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+/* Function buttons row (START/PAUSE, RESET, SOUND) */
+.fn-controls {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.btn-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Recessed switch well for mechanical keycaps */
+.key-well {
+  position: relative;
+  padding: 3.5px;
+  border-radius: 14px;
+  background: #cac6bc;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+.key-well.round {
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+       MECHANICAL SWITCHES & HAPTIC-INSPIRED FEEDBACK
+       ========================================================================== */
+.mech-btn {
+  position: relative;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  touch-action: manipulation;
+  will-change: transform, box-shadow;
+  transition: transform 185ms var(--spring-ease),
+    box-shadow 185ms var(--spring-ease), filter 120ms ease;
+}
+
+/* Micro visual click-ripple ring */
+.mech-btn::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 2px solid rgba(242, 78, 30, 0.55);
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+.mech-btn.click-pulse::after {
+  animation: tactilePulse 280ms ease-out forwards;
+}
+
+@keyframes tactilePulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.13);
+  }
+}
+
+.mech-btn:hover {
+  filter: brightness(1.025);
+}
+
+.mech-btn:focus-visible {
+  outline: 2px solid var(--accent-orange);
+  outline-offset: 3px;
+}
+
+/* --- Utility Round Mechanical Buttons --- */
+.fn-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--chassis-top);
+  transform: translateY(0) scale(1);
+}
+
+/* Subtle concave keycap dish */
+.fn-btn::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 32%,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(0, 0, 0, 0.08) 100%
+  );
+  pointer-events: none;
+}
+
+/* Signature Orange START/PAUSE Keycap */
+.fn-btn.btn-orange {
+  background: linear-gradient(
+    160deg,
+    #ff6434 0%,
+    var(--accent-orange) 58%,
+    #df4215 100%
+  );
+  box-shadow: inset 0 1.5px 1.5px rgba(255, 210, 190, 0.55),
+    inset 0 -1.5px 2px rgba(120, 25, 0, 0.3), 0 5px 0 var(--accent-orange-dark),
+    0 6px 0 var(--accent-orange-deep), 0 8px 10px rgba(24, 20, 16, 0.28);
+}
+
+.fn-btn.btn-orange.is-pressed {
+  transition: transform 45ms var(--press-ease),
+    box-shadow 45ms var(--press-ease);
+  transform: translateY(4px) scale(0.96);
+  box-shadow: inset 0 2px 4px rgba(120, 25, 0, 0.35),
+    0 1px 0 var(--accent-orange-dark), 0 2px 3px rgba(24, 20, 16, 0.25);
+}
+
+/* Charcoal Matte RESET Keycap */
+.fn-btn.btn-dark {
+  background: linear-gradient(
+    160deg,
+    var(--key-dark-top) 0%,
+    var(--key-dark-bot) 100%
+  );
+  box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.16),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.4), 0 5px 0 var(--key-dark-wall),
+    0 8px 10px rgba(24, 20, 16, 0.3);
+}
+
+.fn-btn.btn-dark.is-pressed {
+  transition: transform 45ms var(--press-ease),
+    box-shadow 45ms var(--press-ease);
+  transform: translateY(4px) scale(0.96);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 1px 0 var(--key-dark-wall),
+    0 2px 3px rgba(24, 20, 16, 0.25);
+}
+
+/* Muted Grey SOUND/MUTE Keycap */
+.fn-btn.btn-grey {
+  color: var(--ink-dark);
+  background: linear-gradient(
+    160deg,
+    var(--key-mid-top) 0%,
+    var(--key-mid-bot) 100%
+  );
+  box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.12), 0 5px 0 var(--key-mid-wall),
+    0 8px 10px rgba(24, 20, 16, 0.22);
+}
+
+.fn-btn.btn-grey.is-pressed {
+  transition: transform 45ms var(--press-ease),
+    box-shadow 45ms var(--press-ease);
+  transform: translateY(4px) scale(0.96);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18), 0 1px 0 var(--key-mid-wall),
+    0 2px 3px rgba(24, 20, 16, 0.18);
+}
+
+/* Tiny sound LED inside or above sound label */
+.sound-led {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  margin-right: 3px;
+  vertical-align: middle;
+  background: var(--accent-orange);
+  box-shadow: 0 0 5px rgba(242, 78, 30, 0.7);
+  transition: background 150ms ease, box-shadow 150ms ease;
+}
+
+.sound-led.muted {
+  background: #9f9c94;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+       PRIMARY DIRECTIONAL DECK (LARGE LEFT / RIGHT MECHANICAL SWITCHES)
+       ========================================================================== */
+.dpad-deck {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  z-index: 2;
+}
+
+.dir-well {
+  padding: 4.5px;
+  border-radius: 20px;
+  background: #cac6bc;
+  box-shadow: inset 0 2.5px 5px rgba(0, 0, 0, 0.24),
+    0 1.5px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dir-btn {
+  width: 100%;
+  height: 82px;
+  border-radius: 16px;
+  color: var(--ink-dark);
+  background: linear-gradient(
+    170deg,
+    var(--key-light-top) 0%,
+    var(--key-light-bot) 100%
+  );
+  box-shadow: inset 0 2px 1.5px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.08), 0 7px 0 var(--key-light-wall),
+    0 8px 0 #a39f95, 0 12px 16px rgba(28, 25, 20, 0.22);
+  transform: translateY(0) scale(1);
+}
+
+/* Sculpted concave thumb dish on directional keys */
+.dir-btn::before {
+  content: "";
+  position: absolute;
+  inset: 9px 14px;
+  border-radius: 11px;
+  background: radial-gradient(
+    ellipse at 50% 56%,
+    rgba(0, 0, 0, 0.045) 0%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.06);
+  pointer-events: none;
+}
+
+.dir-btn.is-pressed {
+  transition: transform 42ms var(--press-ease),
+    box-shadow 42ms var(--press-ease);
+  transform: translateY(5.5px) scale(0.975);
+  background: linear-gradient(170deg, #eeece6 0%, #e1ded6 100%);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.13),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.5), 0 1.5px 0 var(--key-light-wall),
+    0 3px 5px rgba(28, 25, 20, 0.18);
+}
+
+.dir-icon {
+  position: relative;
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  transition: transform 80ms ease;
+}
+
+.dir-btn.is-pressed .dir-icon {
+  transform: scale(0.94);
+}
+
+.dir-key-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 11px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  opacity: 0.72;
+  z-index: 1;
+}
+
+.dir-btn.dir-left .dir-key-hint {
+  right: auto;
+  left: 11px;
+}
+
+/* ==========================================================================
+       BOTTOM HARDWARE SERIAL FOOTER
+       ========================================================================== */
+.chassis-footer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 0 4px;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  opacity: 0.82;
+  z-index: 2;
+}
+
+.chassis-credit {
+  color: inherit;
+  text-decoration: none;
+  transition: color 140ms ease, opacity 140ms ease;
+}
+
+.chassis-credit:hover,
+.chassis-credit:focus-visible {
+  color: var(--accent-orange);
+  opacity: 1;
+  outline: none;
+}
+
+.key-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Understated studio-surface credit beneath the handheld */
+.studio-credit {
+  margin-top: 14px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+  opacity: 0.72;
+  text-align: center;
+  transition: opacity 150ms ease;
+}
+
+.studio-credit:hover {
+  opacity: 1;
+}
+
+.studio-credit a {
+  color: var(--ink-dark);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(37, 38, 36, 0.25);
+  padding-bottom: 1px;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.studio-credit a:hover,
+.studio-credit a:focus-visible {
+  color: var(--accent-orange);
+  border-bottom-color: var(--accent-orange);
+  outline: none;
+}
+
+/* ==========================================================================
+       RESPONSIVE ADAPTATION (MOBILE & COMPACT VIEWPORTS)
+       ========================================================================== */
+@media (max-height: 700px) {
+  body {
+    padding: 10px;
+  }
+  .handheld {
+    padding: 15px 16px 18px;
+    border-radius: 26px;
+  }
+  .top-bar {
+    padding-bottom: 7px;
+  }
+  .chassis-seam {
+    margin: 12px -4px 11px;
+  }
+  .utility-deck {
+    margin-bottom: 14px;
+  }
+  .fn-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .dir-btn {
+    height: 70px;
+  }
+  .chassis-footer {
+    margin-top: 12px;
+  }
+  .studio-credit {
+    margin-top: 8px;
+    font-size: 8px;
+  }
+}
+
+.key-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+       RESPONSIVE ADAPTATION (MOBILE & COMPACT VIEWPORTS)
+       ========================================================================== */
+@media (max-height: 700px) {
+  body {
+    padding: 10px;
+  }
+  .handheld {
+    padding: 15px 16px 18px;
+    border-radius: 26px;
+  }
+  .top-bar {
+    padding-bottom: 7px;
+  }
+  .chassis-seam {
+    margin: 12px -4px 11px;
+  }
+  .utility-deck {
+    margin-bottom: 14px;
+  }
+  .fn-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .dir-btn {
+    height: 70px;
+  }
+  .chassis-footer {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 375px) {
+  body {
+    padding: 8px;
+  }
+  .handheld {
+    padding: 15px 14px 18px;
+  }
+  .fn-controls {
+    gap: 8px;
+  }
+  .fn-btn {
+    width: 39px;
+    height: 39px;
+  }
+  .speaker-grid {
+    gap: 3.5px;
+  }
+  .dpad-deck {
+    gap: 12px;
+  }
+  .dir-btn {
+    height: 74px;
+  }
+}

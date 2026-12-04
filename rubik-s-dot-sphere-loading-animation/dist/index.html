@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Rubik&#39;s Dot-Sphere Loading Animation</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rubik's Dot-Sphere Loader</title>
+  <style>
+    /* =========================================================
+       Design Tokens & Base Reset
+       ========================================================= */
+    :root {
+      --bg-core: #14141b;
+      --bg-edge: #060609;
+      --surface-glass: rgba(18, 18, 24, 0.76);
+      --surface-glass-strong: rgba(22, 22, 30, 0.88);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --surface-active: rgba(255, 255, 255, 0.14);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-highlight: rgba(255, 255, 255, 0.22);
+      --text-primary: #f4f4f7;
+      --text-secondary: #9ca0b0;
+      --text-muted: #686d80;
+      --accent: #e4e4ec;
+      --accent-glow: rgba(255, 255, 255, 0.25);
+      --radius-pill: 9999px;
+      --radius-panel: 20px;
+      --radius-item: 12px;
+      --shadow-float: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-edge);
+      background-image: radial-gradient(circle at 50% 48%, var(--bg-core) 0%, #0b0b10 48%, var(--bg-edge) 100%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    /* =========================================================
+       Full-Viewport Stage & Canvas
+       ========================================================= */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #loaderCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #loaderCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Subtle Loading Status Text beneath the sphere */
+    .loading-label {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, 0);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      text-indent: 0.34em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      opacity: 0.85;
+      transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+      animation: labelPulse 2.4s ease-in-out infinite;
+    }
+
+    .loading-label.hidden {
+      opacity: 0 !important;
+      animation: none;
+    }
+
+    @keyframes labelPulse {
+      0%, 100% { opacity: 0.38; }
+      50% { opacity: 0.92; }
+    }
+
+    /* Subtle Toast Feedback */
+    .toast {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-glass-strong);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease-out), transform 0.3s var(--ease-out);
+      z-index: 40;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       Right-Side Floating Control Panel (Dock)
+       ========================================================= */
+    .right-dock {
+      position: fixed;
+      top: 50%;
+      right: max(20px, env(safe-area-inset-right, 20px));
+      transform: translateY(-50%) translateX(0);
+      z-index: 30;
+      width: 316px;
+      max-height: min(calc(100vh - 40px), 680px);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--shadow-float);
+      overflow: hidden;
+      transition: transform 0.34s var(--ease-out), opacity 0.28s var(--ease-out);
+    }
+
+    .right-dock.collapsed {
+      transform: translateY(-50%) translateX(calc(100% + 28px));
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Quick Action Top Bar inside Right Panel */
+    .dock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      flex-shrink: 0;
+    }
+
+    .dock-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .dock-brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.65);
+    }
+
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .bar-btn.icon-only {
+      width: 34px;
+      padding: 0;
+    }
+
+    .bar-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .bar-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .bar-btn:active {
+      transform: scale(0.94);
+    }
+
+    .bar-btn.primary {
+      background: rgba(255, 255, 255, 0.13);
+      color: #ffffff;
+    }
+
+    .bar-btn.primary:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Segmented Tab Bar (Animation / Circle) */
+    .dock-tabs-wrap {
+      padding: 12px 16px 0;
+      flex-shrink: 0;
+    }
+
+    .dock-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-item);
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tab-btn svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.85;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Scrollable Panel Body */
+    .dock-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFade 0.22s var(--ease-out);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Subtle Shortcut Footer */
+    .dock-footer {
+      padding: 10px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+    }
+
+    .kbd-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kbd-hint kbd {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+    }
+
+    /* Compact Vertical Action Strip when Panel is Collapsed */
+    .collapsed-strip {
+      position: fixed;
+      top: 50%;
+      right: max(16px, env(safe-area-inset-right, 16px));
+      transform: translateY(-50%) translateX(24px);
+      z-index: 29;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s var(--ease-out), transform 0.3s var(--ease-out);
+    }
+
+    .collapsed-strip.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .strip-divider {
+      width: 20px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 2px 0;
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-row.inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 0;
+    }
+
+    .control-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .control-value {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    input[type="range"]:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(255, 255, 255, 0.22);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: none;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    /* Segmented Pill Selectors */
+    .segmented-group {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-item);
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Theme Swatch Selector */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .theme-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+    }
+
+    .theme-btn.active {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .theme-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.22s ease;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      transition: transform 0.22s var(--ease-out);
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: #ffffff;
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      background: #0d0d12;
+      transform: translateX(18px);
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.07);
+      margin: 2px 0;
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 560px) {
+      .right-dock {
+        right: 12px;
+        width: min(calc(100vw - 24px), 310px);
+        max-height: calc(100vh - 24px);
+      }
+      .collapsed-strip {
+        right: 12px;
+      }
+      .dock-body {
+        padding: 14px;
+      }
+      .theme-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+      }
+      .theme-btn {
+        font-size: 9.5px;
+        padding: 7px 2px;
+      }
+      .dock-footer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport Interactive Stage -->
+  <main class="stage">
+    <canvas id="loaderCanvas" aria-label="3D Rubik's cube dot-circle loading animation"></canvas>
+    <div id="loadingLabel" class="loading-label">LOADING</div>
+  </main>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Compact Vertical Action Strip (Shown on Right Edge when Panel is Collapsed) -->
+  <aside id="collapsedStrip" class="collapsed-strip" aria-label="Compact Quick Controls">
+    <button id="expandDockBtn" class="bar-btn icon-only primary" title="Expand Controls (H)" aria-label="Expand control panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <div class="strip-divider"></div>
+    <button id="stripPlayPauseBtn" class="bar-btn icon-only" title="Pause / Play (Space)" aria-label="Pause animation">
+      <svg id="stripIconPause" viewBox="0 0 24 24" fill="currentColor">
+        <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+        <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+      </svg>
+      <svg id="stripIconPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+        <path d="M8 5.14v14l11-7-11-7z"></path>
+      </svg>
+    </button>
+    <button id="stripStepBtn" class="bar-btn icon-only" title="Step Twist (T)" aria-label="Trigger single Rubik's twist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5 4 15 12 5 20 5 4"></polygon>
+        <line x1="19" y1="5" x2="19" y2="19"></line>
+      </svg>
+    </button>
+  </aside>
+
+  <!-- Right-Side Floating Glassmorphic Control Panel -->
+  <aside id="rightDock" class="right-dock" aria-label="Loading Animation Controls">
+    <!-- Top Quick Action Bar -->
+    <header class="dock-header">
+      <div class="dock-brand">
+        <span class="dock-brand-dot"></span>
+        <span>Controls</span>
+      </div>
+      <div class="quick-actions">
+        <!-- Play / Pause -->
+        <button id="playPauseBtn" class="bar-btn icon-only primary" title="Pause / Play (Space)" aria-label="Pause animation">
+          <svg id="iconPause" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+          </svg>
+          <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M8 5.14v14l11-7-11-7z"></path>
+          </svg>
+        </button>
+
+        <!-- Step / Trigger Single Twist -->
+        <button id="stepBtn" class="bar-btn icon-only" title="Step Twist (T)" aria-label="Trigger single Rubik's twist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 4 15 12 5 20 5 4"></polygon>
+            <line x1="19" y1="5" x2="19" y2="19"></line>
+          </svg>
+        </button>
+
+        <!-- Reset Button -->
+        <button id="resetBtn" class="bar-btn icon-only" title="Reset Cube &amp; Settings (R)" aria-label="Reset cube and settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+
+        <!-- Collapse to Right Edge -->
+        <button id="collapseDockBtn" class="bar-btn icon-only" title="Hide Controls (H)" aria-label="Collapse control panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Segmented Tabs: Animation & Circle -->
+    <div class="dock-tabs-wrap">
+      <div class="dock-tabs" role="tablist" aria-label="Settings Categories">
+        <button id="tabAnimBtn" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelAnimation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span>Animation</span>
+        </button>
+        <button id="tabCircleBtn" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelCircle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="2.5"></circle>
+          </svg>
+          <span>Circle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Settings Body -->
+    <div class="dock-body">
+      <!-- Animation Settings Tab Panel -->
+      <section id="panelAnimation" class="tab-panel active" role="tabpanel" aria-labelledby="tabAnimBtn">
+        <div class="controls-grid">
+          <!-- Twist Speed -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="twistSpeedSlider">Twist Speed</label>
+              <span id="twistSpeedVal" class="control-value">420ms</span>
+            </div>
+            <input id="twistSpeedSlider" type="range" min="140" max="1200" step="20" value="420" />
+          </div>
+
+          <!-- Pause Duration -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="twistPauseSlider">Pause Duration</label>
+              <span id="twistPauseVal" class="control-value">160ms</span>
+            </div>
+            <input id="twistPauseSlider" type="range" min="0" max="1000" step="20" value="160" />
+          </div>
+
+          <!-- Slice Mode -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <span>Slice Mode</span>
+            </div>
+            <div class="segmented-group" id="sliceModeGroup" role="group" aria-label="Slice Mode">
+              <button class="seg-btn active" data-value="single">Single</button>
+              <button class="seg-btn" data-value="dual">Dual Counter</button>
+              <button class="seg-btn" data-value="scramble">Scramble</button>
+            </div>
+          </div>
+
+          <!-- Easing Style -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <span>Easing Style</span>
+            </div>
+            <div class="segmented-group" id="easingGroup" role="group" aria-label="Easing Style">
+              <button class="seg-btn active" data-value="snappy">Snappy</button>
+              <button class="seg-btn" data-value="smooth">Smooth</button>
+              <button class="seg-btn" data-value="elastic">Elastic</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Auto-Orbit Toggle -->
+          <div class="control-row inline">
+            <label for="autoOrbitToggle" style="font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;">Auto-Orbit Camera</label>
+            <label class="toggle-switch">
+              <input id="autoOrbitToggle" type="checkbox" checked />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+          <!-- Orbit Speed -->
+          <div class="control-row" id="orbitSpeedRow">
+            <div class="control-label-row">
+              <label for="orbitSpeedSlider">Orbit Speed</label>
+              <span id="orbitSpeedVal" class="control-value">1.0×</span>
+            </div>
+            <input id="orbitSpeedSlider" type="range" min="0.1" max="3.0" step="0.1" value="1.0" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Circle Settings Tab Panel -->
+      <section id="panelCircle" class="tab-panel" role="tabpanel" aria-labelledby="tabCircleBtn">
+        <div class="controls-grid">
+          <!-- Circle Size -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="radiusSlider">Circle Size</label>
+              <span id="radiusVal" class="control-value">145px</span>
+            </div>
+            <input id="radiusSlider" type="range" min="75" max="240" step="5" value="145" />
+          </div>
+
+          <!-- Dot Size -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="dotSizeSlider">Dot Size</label>
+              <span id="dotSizeVal" class="control-value">4.2px</span>
+            </div>
+            <input id="dotSizeSlider" type="range" min="1.6" max="8.5" step="0.2" value="4.2" />
+          </div>
+
+          <!-- Dot Density -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <label for="densitySlider">Dot Density</label>
+              <span id="densityVal" class="control-value">9×9×9</span>
+            </div>
+            <input id="densitySlider" type="range" min="5" max="13" step="1" value="9" />
+          </div>
+
+          <!-- Rubik's Grid / Slices -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <span>Rubik's Grid</span>
+            </div>
+            <div class="segmented-group" id="slicesGroup" role="group" aria-label="Rubik's Slices">
+              <button class="seg-btn" data-value="2">2×2</button>
+              <button class="seg-btn active" data-value="3">3×3</button>
+              <button class="seg-btn" data-value="4">4×4</button>
+              <button class="seg-btn" data-value="5">5×5</button>
+            </div>
+          </div>
+
+          <!-- Color Theme Swatches -->
+          <div class="control-row">
+            <div class="control-label-row">
+              <span>Color Theme</span>
+            </div>
+            <div class="theme-grid" id="themeGroup" role="group" aria-label="Color Theme">
+              <button class="theme-btn" data-value="rubiks">
+                <span class="theme-swatch" style="background: conic-gradient(#ef4444 0 60deg, #f97316 60deg 120deg, #facc15 120deg 180deg, #22c55e 180deg 240deg, #3b82f6 240deg 300deg, #f8fafc 300deg 360deg);"></span>
+                <span>Rubik's</span>
+              </button>
+              <button class="theme-btn" data-value="cobalt">
+                <span class="theme-swatch" style="background: linear-gradient(135deg, #93c5fd 0%, #3b82f6 50%, #1d4ed8 100%);"></span>
+                <span>Cobalt</span>
+              </button>
+              <button class="theme-btn active" data-value="mono">
+                <span class="theme-swatch" style="background: linear-gradient(135deg, #ffffff 0%, #8a8f9e 100%);"></span>
+                <span>Mono</span>
+              </button>
+              <button class="theme-btn" data-value="neon">
+                <span class="theme-swatch" style="background: linear-gradient(135deg, #22d3ee 0%, #a855f7 50%, #ec4899 100%);"></span>
+                <span>Neon</span>
+              </button>
+              <button class="theme-btn" data-value="sunset">
+                <span class="theme-swatch" style="background: linear-gradient(135deg, #fde047 0%, #fb923c 50%, #f43f5e 100%);"></span>
+                <span>Sunset</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Dot Glow Toggle -->
+          <div class="control-row inline">
+            <label for="glowToggle" style="font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;">Dot Glow</label>
+            <label class="toggle-switch">
+              <input id="glowToggle" type="checkbox" checked />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+
+          <!-- Loading Label Toggle -->
+          <div class="control-row inline">
+            <label for="labelToggle" style="font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;">Loading Label</label>
+            <label class="toggle-switch">
+              <input id="labelToggle" type="checkbox" checked />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Subtle Keyboard Shortcut Bar -->
+    <footer class="dock-footer" aria-hidden="true">
+      <span class="kbd-hint"><kbd>Space</kbd> Play</span>
+      <span class="kbd-hint"><kbd>T</kbd> Twist</span>
+      <span class="kbd-hint"><kbd>R</kbd> Reset</span>
+      <span class="kbd-hint"><kbd>H</kbd> Hide</span>
+    </footer>
+  </aside>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         Configuration & Default State
+         ========================================================= */
+      const DEFAULTS = {
+        playing: true,
+        twistDuration: 420,     // ms per slice rotation
+        twistPause: 160,        // ms pause between moves
+        sliceMode: "single",    // "single" | "dual" | "scramble"
+        easing: "snappy",       // "snappy" | "smooth" | "elastic"
+        autoOrbit: true,
+        orbitSpeed: 1.0,
+        radius: 145,            // logical px radius of sphere
+        dotSize: 4.2,           // base dot radius in px
+        density: 9,             // lattice resolution per axis (5..13)
+        slices: 3,              // Rubik's slices per axis (2..5)
+        theme: "mono",          // "rubiks" | "cobalt" | "mono" | "neon" | "sunset"
+        glow: true,
+        showLabel: true
+      };
+
+      const state = { ...DEFAULTS };
+
+      /* =========================================================
+         Canvas & High-DPI Setup
+         ========================================================= */
+      const canvas = document.getElementById("loaderCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      const loadingLabel = document.getElementById("loadingLabel");
+      let viewWidth = window.innerWidth;
+      let viewHeight = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      function resizeCanvas() {
+        viewWidth = window.innerWidth;
+        viewHeight = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.floor(viewWidth * dpr);
+        canvas.height = Math.floor(viewHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        updateLabelPosition();
+      }
+
+      function updateLabelPosition() {
+        // Dynamically position the LOADING text neatly below the sphere
+        const effectiveRadius = getEffectiveRadius();
+        const offsetY = Math.round(effectiveRadius + 38);
+        loadingLabel.style.transform = `translate(-50%, ${offsetY}px)`;
+      }
+
+      function getEffectiveRadius() {
+        // Keep the sphere comfortably inside mobile/small viewports
+        const maxFit = Math.min(viewWidth, viewHeight) * 0.36;
+        return Math.min(state.radius, maxFit);
+      }
+
+      /* =========================================================
+         3D Dot-Sphere Lattice Construction (Exact Integer Grid)
+         ========================================================= */
+      // Each dot stores exact integer coordinates (gx, gy, gz) in [-M, M]
+      // stepping by 2, so 90-degree rotations around X, Y, Z are exact
+      // integer permutations with ZERO floating-point drift.
+      let dots = [];
+      let gridMax = 8; // M = density - 1
+
+      function computeDotColor(nx, ny, nz, theme) {
+        const ax = Math.abs(nx);
+        const ay = Math.abs(ny);
+        const az = Math.abs(nz);
+
+        if (theme === "rubiks") {
+          // Classic 6-face Rubik's palette based on dominant initial axis
+          if (ax >= ay && ax >= az) {
+            return nx >= 0 ? [239, 68, 68] : [249, 115, 22]; // +X Red, -X Orange
+          } else if (ay >= ax && ay >= az) {
+            return ny >= 0 ? [248, 250, 252] : [250, 204, 21]; // +Y White, -Y Yellow
+          } else {
+            return nz >= 0 ? [59, 130, 246] : [34, 197, 94]; // +Z Blue, -Z Green
+          }
+        }
+
+        if (theme === "neon") {
+          // Smooth 3D blend from Cyan -> Violet -> Magenta
+          const t = (nx * 0.5 + ny * 0.35 + nz * 0.15 + 1) * 0.5;
+          const clamped = Math.max(0, Math.min(1, t));
+          if (clamped < 0.5) {
+            const k = clamped * 2;
+            return [
+              Math.round(34 + (168 - 34) * k),
+              Math.round(211 + (85 - 211) * k),
+              Math.round(238 + (247 - 238) * k)
+            ];
+          } else {
+            const k = (clamped - 0.5) * 2;
+            return [
+              Math.round(168 + (244 - 168) * k),
+              Math.round(85 + (63 - 85) * k),
+              Math.round(247 + (158 - 247) * k)
+            ];
+          }
+        }
+
+        if (theme === "sunset") {
+          // Golden Yellow -> Warm Orange -> Coral Rose
+          const t = (ny * 0.6 + nx * 0.4 + 1) * 0.5;
+          const clamped = Math.max(0, Math.min(1, t));
+          if (clamped < 0.5) {
+            const k = clamped * 2;
+            return [
+              Math.round(244 + (251 - 244) * k),
+              Math.round(63 + (146 - 63) * k),
+              Math.round(94 + (60 - 94) * k)
+            ];
+          } else {
+            const k = (clamped - 0.5) * 2;
+            return [
+              Math.round(251 + (253 - 251) * k),
+              Math.round(146 + (224 - 146) * k),
+              Math.round(60 + (71 - 60) * k)
+            ];
+          }
+        }
+
+        if (theme === "cobalt") {
+          // Deep cobalt blue to luminous ice sky
+          const r = Math.min(1, Math.hypot(nx, ny, nz));
+          const wave = (ny * 0.55 + nx * 0.45 + 1) * 0.5;
+          const k = Math.max(0, Math.min(1, 0.2 + 0.6 * wave + 0.2 * r));
+          return [
+            Math.round(37 + (156 - 37) * k),
+            Math.round(99 + (210 - 99) * k),
+            Math.round(235 + (255 - 235) * k)
+          ];
+        }
+
+        // Default: Monochrome White with subtle cool-silver luminance variation
+        // so individual Rubik's slices remain visually legible as they twist
+        const lum = Math.round(212 + 43 * ((nx * 0.35 + ny * 0.45 + nz * 0.2 + 1) * 0.5));
+        return [lum, lum, Math.min(255, lum + 6)];
+      }
+
+      function rebuildSphere() {
+        const D = state.density;
+        gridMax = D - 1;
+        dots = [];
+
+        // Spherical clipping tolerance so the outer boundary reads cleanly as a circle
+        const radiusSqLimit = 1.045;
+
+        for (let ix = 0; ix < D; ix++) {
+          const gx = ix * 2 - gridMax;
+          const nx = gridMax === 0 ? 0 : gx / gridMax;
+
+          for (let iy = 0; iy < D; iy++) {
+            const gy = iy * 2 - gridMax;
+            const ny = gridMax === 0 ? 0 : gy / gridMax;
+
+            for (let iz = 0; iz < D; iz++) {
+              const gz = iz * 2 - gridMax;
+              const nz = gridMax === 0 ? 0 : gz / gridMax;
+
+              const distSq = nx * nx + ny * ny + nz * nz;
+              if (distSq <= radiusSqLimit) {
+                dots.push({
+                  gx, gy, gz,
+                  // Store initial normalized coordinates so changing theme preserves
+                  // each dot's identity even mid-scramble
+                  ix: nx, iy: ny, iz: nz,
+                  rgb: computeDotColor(nx, ny, nz, state.theme)
+                });
+              }
+            }
+          }
+        }
+      }
+
+      function refreshThemeColors() {
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          d.rgb = computeDotColor(d.ix, d.iy, d.iz, state.theme);
+        }
+      }
+
+      /* =========================================================
+         Rubik's Cube Slice Mapping & Exact Integer Rotation
+         ========================================================= */
+      function getSliceIndex(coord) {
+        const N = state.slices;
+        if (gridMax === 0) return 0;
+        const t = (coord + gridMax) / (2 * gridMax); // [0, 1]
+        return Math.min(N - 1, Math.floor(t * N));
+      }
+
+      function getCoordByAxis(dot, axis) {
+        return axis === "x" ? dot.gx : axis === "y" ? dot.gy : dot.gz;
+      }
+
+      // Snap integer coordinates by exact 90° * turns (turns ∈ {-2, -1, 1, 2})
+      function applyDiscreteRotation(dot, axis, turns) {
+        const steps = ((turns % 4) + 4) % 4; // 0, 1, 2, or 3 quarter-turns (+90°)
+        let { gx, gy, gz } = dot;
+        for (let s = 0; s < steps; s++) {
+          if (axis === "x") {
+            const ny = -gz;
+            const nz = gy;
+            gy = ny;
+            gz = nz;
+          } else if (axis === "y") {
+            const nx = gz;
+            const nz = -gx;
+            gx = nx;
+            gz = nz;
+          } else {
+            const nx = -gy;
+            const ny = gx;
+            gx = nx;
+            gy = ny;
+          }
+        }
+        dot.gx = gx;
+        dot.gy = gy;
+        dot.gz = gz;
+      }
+
+      /* =========================================================
+         Easing Functions
+         ========================================================= */
+      function easeValue(t, style) {
+        if (style === "smooth") {
+          // easeInOutCubic
+          return t < 0.5
+            ? 4 * t * t * t
+            : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        if (style === "elastic") {
+          // easeInOutBack (subtle magnetic detent overshoot)
+          const c1 = 1.55;
+          const c2 = c1 * 1.45;
+          return t < 0.5
+            ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
+            : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2;
+        }
+        // Default: "snappy" (easeInOutQuart — crisp mechanical cube feel)
+        return t < 0.5
+          ? 8 * t * t * t * t
+          : 1 - Math.pow(-2 * t + 2, 4) / 2;
+      }
+
+      /* =========================================================
+         Active Twist Engine
+         ========================================================= */
+      // activeMove holds one axis and an array of slice turns:
+      // { axis: 'x'|'y'|'z', sliceTurns: [{ slice, turns }], elapsed, duration }
+      let activeMove = null;
+      let pauseTimer = 180;
+      let lastAxis = null;
+      let lastSlice = -1;
+
+      function createNextMove() {
+        const axes = ["x", "y", "z"];
+        // Prefer switching axis so consecutive twists visibly interlock like a real Rubik's cube
+        const candidateAxes = axes.filter(a => a !== lastAxis);
+        const axis = candidateAxes[Math.floor(Math.random() * candidateAxes.length)];
+        const N = state.slices;
+        const sliceTurns = [];
+
+        if (state.sliceMode === "dual" && N >= 2) {
+          // Counter-rotate two distinct slices simultaneously (often outer pair for dramatic effect)
+          let s1 = 0;
+          let s2 = N - 1;
+          if (N >= 3 && Math.random() < 0.4) {
+            s1 = Math.floor(Math.random() * N);
+            do {
+              s2 = Math.floor(Math.random() * N);
+            } while (s2 === s1);
+          }
+          const dir = Math.random() < 0.5 ? 1 : -1;
+          sliceTurns.push({ slice: s1, turns: dir });
+          sliceTurns.push({ slice: s2, turns: -dir });
+          lastSlice = s1;
+        } else if (state.sliceMode === "scramble") {
+          // Energetic scramble: occasional 180° turns or multi-slice turns
+          const multi = N >= 3 && Math.random() < 0.35;
+          const s1 = Math.floor(Math.random() * N);
+          const turns1 = Math.random() < 0.28 ? 2 : (Math.random() < 0.5 ? 1 : -1);
+          sliceTurns.push({ slice: s1, turns: turns1 });
+          if (multi) {
+            let s2;
+            do {
+              s2 = Math.floor(Math.random() * N);
+            } while (s2 === s1);
+            const turns2 = Math.random() < 0.5 ? 1 : -1;
+            sliceTurns.push({ slice: s2, turns: turns2 });
+          }
+          lastSlice = s1;
+        } else {
+          // Classic Single Slice Rubik's turn (mostly 90°, occasional 180°)
+          let slice = Math.floor(Math.random() * N);
+          if (N > 1 && slice === lastSlice && Math.random() < 0.5) {
+            slice = (slice + 1) % N;
+          }
+          const turns = Math.random() < 0.14 ? 2 : (Math.random() < 0.5 ? 1 : -1);
+          sliceTurns.push({ slice, turns });
+          lastSlice = slice;
+        }
+
+        lastAxis = axis;
+
+        const durationScale = state.sliceMode === "scramble" ? 0.72 : 1.0;
+        const duration = Math.max(100, state.twistDuration * durationScale);
+
+        activeMove = {
+          axis,
+          sliceTurns,
+          elapsed: 0,
+          duration
+        };
+      }
+
+      function commitActiveMove() {
+        if (!activeMove) return;
+        const { axis, sliceTurns } = activeMove;
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          const s = getSliceIndex(getCoordByAxis(d, axis));
+          for (let j = 0; j < sliceTurns.length; j++) {
+            if (sliceTurns[j].slice === s) {
+              applyDiscreteRotation(d, axis, sliceTurns[j].turns);
+              break;
+            }
+          }
+        }
+        activeMove = null;
+      }
+
+      function triggerManualTwist() {
+        if (activeMove) {
+          commitActiveMove();
+        }
+        createNextMove();
+        pauseTimer = 0;
+      }
+
+      /* =========================================================
+         3D Camera Orbit & Pointer Drag Interaction
+         ========================================================= */
+      const camera = {
+        yaw: 0.62,
+        pitch: 0.42,
+        velYaw: 0,
+        velPitch: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        wobbleTime: 0
+      };
+
+      canvas.addEventListener("pointerdown", (e) => {
+        camera.dragging = true;
+        camera.lastX = e.clientX;
+        camera.lastY = e.clientY;
+        camera.velYaw = 0;
+        camera.velPitch = 0;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!camera.dragging) return;
+        const dx = e.clientX - camera.lastX;
+        const dy = e.clientY - camera.lastY;
+        camera.lastX = e.clientX;
+        camera.lastY = e.clientY;
+
+        const sensitivity = 0.0072;
+        camera.yaw += dx * sensitivity;
+        camera.pitch = Math.max(-1.35, Math.min(1.35, camera.pitch + dy * sensitivity));
+        camera.velYaw = dx * sensitivity;
+        camera.velPitch = dy * sensitivity;
+      });
+
+      function endDrag() {
+        camera.dragging = false;
+      }
+
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+
+      /* =========================================================
+         Render Pipeline (60fps High-DPI Canvas)
+         ========================================================= */
+      const projected = [];
+
+      function update(dt) {
+        // Camera orbit update
+        if (!camera.dragging) {
+          // Inertial damping after manual drag
+          camera.yaw += camera.velYaw;
+          camera.pitch = Math.max(-1.35, Math.min(1.35, camera.pitch + camera.velPitch));
+          camera.velYaw *= 0.92;
+          camera.velPitch *= 0.92;
+
+          if (state.autoOrbit) {
+            const dtSec = dt * 0.001;
+            camera.wobbleTime += dtSec * state.orbitSpeed;
+            camera.yaw += 0.42 * state.orbitSpeed * dtSec;
+            // Subtle breathing pitch oscillation around an isometric viewing angle
+            const targetPitch = 0.36 + Math.sin(camera.wobbleTime * 0.65) * 0.18;
+            camera.pitch += (targetPitch - camera.pitch) * Math.min(1, dtSec * 1.4);
+          }
+        }
+
+        // Rubik's twist animation update
+        if (activeMove) {
+          activeMove.elapsed += dt;
+          if (activeMove.elapsed >= activeMove.duration) {
+            commitActiveMove();
+            const pauseScale = state.sliceMode === "scramble" ? 0.35 : 1.0;
+            pauseTimer = state.twistPause * pauseScale;
+          }
+        } else if (state.playing) {
+          pauseTimer -= dt;
+          if (pauseTimer <= 0) {
+            createNextMove();
+          }
+        }
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, viewWidth, viewHeight);
+
+        const cx = viewWidth * 0.5;
+        const cy = viewHeight * 0.5;
+        const R = getEffectiveRadius();
+        const fov = R * 4.4;
+        const camDist = R * 3.85;
+        const invMax = gridMax === 0 ? 1 : 1 / gridMax;
+
+        // Precompute camera rotation trig
+        const cosY = Math.cos(camera.yaw);
+        const sinY = Math.sin(camera.yaw);
+        const cosP = Math.cos(camera.pitch);
+        const sinP = Math.sin(camera.pitch);
+
+        // Precompute active slice rotation angles if a move is in progress
+        let moveAxis = null;
+        const sliceAngleMap = new Map();
+        if (activeMove) {
+          moveAxis = activeMove.axis;
+          const rawT = Math.min(1, activeMove.elapsed / activeMove.duration);
+          const easedT = easeValue(rawT, state.easing);
+          for (let j = 0; j < activeMove.sliceTurns.length; j++) {
+            const st = activeMove.sliceTurns[j];
+            const angle = easedT * st.turns * (Math.PI * 0.5);
+            sliceAngleMap.set(st.slice, { cos: Math.cos(angle), sin: Math.sin(angle) });
+          }
+        }
+
+        // Transform all dots into camera space
+        projected.length = dots.length;
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          let x = d.gx * invMax;
+          let y = d.gy * invMax;
+          let z = d.gz * invMax;
+
+          // Apply active Rubik's slice rotation
+          if (moveAxis !== null) {
+            const sliceIdx = getSliceIndex(getCoordByAxis(d, moveAxis));
+            const rot = sliceAngleMap.get(sliceIdx);
+            if (rot) {
+              const c = rot.cos;
+              const s = rot.sin;
+              if (moveAxis === "x") {
+                const ny = y * c - z * s;
+                const nz = y * s + z * c;
+                y = ny;
+                z = nz;
+              } else if (moveAxis === "y") {
+                const nx = x * c + z * s;
+                const nz = -x * s + z * c;
+                x = nx;
+                z = nz;
+              } else {
+                const nx = x * c - y * s;
+                const ny = x * s + y * c;
+                x = nx;
+                y = ny;
+              }
+            }
+          }
+
+          // Scale to logical radius
+          x *= R;
+          y *= R;
+          z *= R;
+
+          // Apply Camera Yaw (around Y)
+          const x1 = x * cosY + z * sinY;
+          const z1 = -x * sinY + z * cosY;
+
+          // Apply Camera Pitch (around X)
+          const y2 = y * cosP - z1 * sinP;
+          const z2 = y * sinP + z1 * cosP;
+
+          // Perspective projection
+          const persp = fov / (camDist - z2);
+          const sx = cx + x1 * persp;
+          const sy = cy - y2 * persp;
+
+          // Depth factor in [0, 1] (0 = back, 1 = front)
+          const depth = Math.max(0, Math.min(1, (z2 / R + 1.05) / 2.1));
+
+          projected[i] = {
+            sx,
+            sy,
+            z: z2,
+            persp,
+            depth,
+            rgb: d.rgb
+          };
+        }
+
+        // Back-to-front painter's sort
+        projected.sort((a, b) => a.z - b.z);
+
+        const baseDotRadius = state.dotSize * (R / 145);
+
+        // Draw subtle ambient core glow behind the sphere when glow is enabled
+        if (state.glow) {
+          const glowGrad = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 1.45);
+          if (state.theme === "neon") {
+            glowGrad.addColorStop(0, "rgba(139, 92, 246, 0.11)");
+            glowGrad.addColorStop(0.55, "rgba(34, 211, 238, 0.04)");
+          } else if (state.theme === "sunset") {
+            glowGrad.addColorStop(0, "rgba(251, 146, 60, 0.10)");
+            glowGrad.addColorStop(0.55, "rgba(244, 63, 94, 0.035)");
+          } else if (state.theme === "cobalt") {
+            glowGrad.addColorStop(0, "rgba(59, 130, 246, 0.13)");
+            glowGrad.addColorStop(0.55, "rgba(37, 99, 235, 0.04)");
+          } else {
+            glowGrad.addColorStop(0, "rgba(255, 255, 255, 0.06)");
+            glowGrad.addColorStop(0.55, "rgba(180, 190, 220, 0.02)");
+          }
+          glowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = glowGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Render sorted dots
+        for (let i = 0; i < projected.length; i++) {
+          const p = projected[i];
+          const [r, g, b] = p.rgb;
+
+          // Depth-driven size and opacity for strong 3D legibility
+          const dotRadius = Math.max(0.8, baseDotRadius * p.persp * (0.58 + 0.58 * p.depth));
+          const alpha = 0.14 + 0.86 * Math.pow(p.depth, 1.35);
+
+          // Fast soft halo for front-hemisphere dots when Glow Effect is active
+          if (state.glow && p.depth > 0.45) {
+            const haloAlpha = (p.depth - 0.45) * 0.24;
+            ctx.fillStyle = `rgba(${r},${g},${b},${haloAlpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, dotRadius * 2.25, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Crisp core dot
+          ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, dotRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /* =========================================================
+         Main 60fps Loop
+         ========================================================= */
+      let lastTime = 0;
+
+      function animate(now) {
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(50, Math.max(0, now - lastTime));
+        lastTime = now;
+
+        update(dt);
+        render();
+        requestAnimationFrame(animate);
+      }
+
+      /* =========================================================
+         UI Controller & Event Bindings
+         ========================================================= */
+      const rightDock = document.getElementById("rightDock");
+      const collapsedStrip = document.getElementById("collapsedStrip");
+      const expandDockBtn = document.getElementById("expandDockBtn");
+      const collapseDockBtn = document.getElementById("collapseDockBtn");
+      const panelAnimation = document.getElementById("panelAnimation");
+      const panelCircle = document.getElementById("panelCircle");
+      const tabAnimBtn = document.getElementById("tabAnimBtn");
+      const tabCircleBtn = document.getElementById("tabCircleBtn");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const stripPlayPauseBtn = document.getElementById("stripPlayPauseBtn");
+      const iconPause = document.getElementById("iconPause");
+      const iconPlay = document.getElementById("iconPlay");
+      const stripIconPause = document.getElementById("stripIconPause");
+      const stripIconPlay = document.getElementById("stripIconPlay");
+      const stepBtn = document.getElementById("stepBtn");
+      const stripStepBtn = document.getElementById("stripStepBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("visible"), 1500);
+      }
+
+      function switchTab(which) {
+        const isAnim = which === "animation";
+        tabAnimBtn.classList.toggle("active", isAnim);
+        tabCircleBtn.classList.toggle("active", !isAnim);
+        tabAnimBtn.setAttribute("aria-selected", String(isAnim));
+        tabCircleBtn.setAttribute("aria-selected", String(!isAnim));
+        panelAnimation.classList.toggle("active", isAnim);
+        panelCircle.classList.toggle("active", !isAnim);
+      }
+
+      function updatePlayPauseUI() {
+        const showPause = state.playing ? "block" : "none";
+        const showPlay = state.playing ? "none" : "block";
+        iconPause.style.display = showPause;
+        iconPlay.style.display = showPlay;
+        stripIconPause.style.display = showPause;
+        stripIconPlay.style.display = showPlay;
+
+        const label = state.playing ? "Pause animation" : "Play animation";
+        playPauseBtn.setAttribute("aria-label", label);
+        stripPlayPauseBtn.setAttribute("aria-label", label);
+      }
+
+      function setCollapsed(collapsed) {
+        rightDock.classList.toggle("collapsed", collapsed);
+        collapsedStrip.classList.toggle("visible", collapsed);
+      }
+
+      function togglePlayPause() {
+        state.playing = !state.playing;
+        updatePlayPauseUI();
+      }
+
+      // Quick Action & Dock Controls
+      playPauseBtn.addEventListener("click", togglePlayPause);
+      stripPlayPauseBtn.addEventListener("click", togglePlayPause);
+      stepBtn.addEventListener("click", triggerManualTwist);
+      stripStepBtn.addEventListener("click", triggerManualTwist);
+
+      tabAnimBtn.addEventListener("click", () => switchTab("animation"));
+      tabCircleBtn.addEventListener("click", () => switchTab("circle"));
+
+      collapseDockBtn.addEventListener("click", () => setCollapsed(true));
+      expandDockBtn.addEventListener("click", () => setCollapsed(false));
+
+      // Animation Controls
+      const twistSpeedSlider = document.getElementById("twistSpeedSlider");
+      const twistSpeedVal = document.getElementById("twistSpeedVal");
+      const twistPauseSlider = document.getElementById("twistPauseSlider");
+      const twistPauseVal = document.getElementById("twistPauseVal");
+      const autoOrbitToggle = document.getElementById("autoOrbitToggle");
+      const orbitSpeedSlider = document.getElementById("orbitSpeedSlider");
+      const orbitSpeedVal = document.getElementById("orbitSpeedVal");
+      const orbitSpeedRow = document.getElementById("orbitSpeedRow");
+
+      twistSpeedSlider.addEventListener("input", () => {
+        state.twistDuration = Number(twistSpeedSlider.value);
+        twistSpeedVal.textContent = `${state.twistDuration}ms`;
+      });
+
+      twistPauseSlider.addEventListener("input", () => {
+        state.twistPause = Number(twistPauseSlider.value);
+        twistPauseVal.textContent = `${state.twistPause}ms`;
+      });
+
+      autoOrbitToggle.addEventListener("change", () => {
+        state.autoOrbit = autoOrbitToggle.checked;
+        orbitSpeedRow.style.opacity = state.autoOrbit ? "1" : "0.4";
+        orbitSpeedSlider.disabled = !state.autoOrbit;
+      });
+
+      orbitSpeedSlider.addEventListener("input", () => {
+        state.orbitSpeed = Number(orbitSpeedSlider.value);
+        orbitSpeedVal.textContent = `${state.orbitSpeed.toFixed(1)}×`;
+      });
+
+      function bindSegmented(groupId, onSelect) {
+        const group = document.getElementById(groupId);
+        group.addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-value]");
+          if (!btn) return;
+          group.querySelectorAll("button[data-value]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          onSelect(btn.dataset.value);
+        });
+      }
+
+      bindSegmented("sliceModeGroup", (val) => {
+        state.sliceMode = val;
+      });
+
+      bindSegmented("easingGroup", (val) => {
+        state.easing = val;
+      });
+
+      // Circle Controls
+      const radiusSlider = document.getElementById("radiusSlider");
+      const radiusVal = document.getElementById("radiusVal");
+      const dotSizeSlider = document.getElementById("dotSizeSlider");
+      const dotSizeVal = document.getElementById("dotSizeVal");
+      const densitySlider = document.getElementById("densitySlider");
+      const densityVal = document.getElementById("densityVal");
+      const glowToggle = document.getElementById("glowToggle");
+      const labelToggle = document.getElementById("labelToggle");
+
+      radiusSlider.addEventListener("input", () => {
+        state.radius = Number(radiusSlider.value);
+        radiusVal.textContent = `${state.radius}px`;
+        updateLabelPosition();
+      });
+
+      dotSizeSlider.addEventListener("input", () => {
+        state.dotSize = Number(dotSizeSlider.value);
+        dotSizeVal.textContent = `${state.dotSize.toFixed(1)}px`;
+      });
+
+      densitySlider.addEventListener("input", () => {
+        state.density = Number(densitySlider.value);
+        densityVal.textContent = `${state.density}×${state.density}×${state.density}`;
+        activeMove = null;
+        rebuildSphere();
+      });
+
+      bindSegmented("slicesGroup", (val) => {
+        if (activeMove) commitActiveMove();
+        state.slices = Number(val);
+      });
+
+      bindSegmented("themeGroup", (val) => {
+        state.theme = val;
+        refreshThemeColors();
+      });
+
+      glowToggle.addEventListener("change", () => {
+        state.glow = glowToggle.checked;
+      });
+
+      labelToggle.addEventListener("change", () => {
+        state.showLabel = labelToggle.checked;
+        loadingLabel.classList.toggle("hidden", !state.showLabel);
+      });
+
+      // Reset All Settings & Solved Sphere
+      function syncUIFromState() {
+        updatePlayPauseUI();
+        twistSpeedSlider.value = state.twistDuration;
+        twistSpeedVal.textContent = `${state.twistDuration}ms`;
+        twistPauseSlider.value = state.twistPause;
+        twistPauseVal.textContent = `${state.twistPause}ms`;
+        autoOrbitToggle.checked = state.autoOrbit;
+        orbitSpeedRow.style.opacity = state.autoOrbit ? "1" : "0.4";
+        orbitSpeedSlider.disabled = !state.autoOrbit;
+        orbitSpeedSlider.value = state.orbitSpeed;
+        orbitSpeedVal.textContent = `${state.orbitSpeed.toFixed(1)}×`;
+
+        radiusSlider.value = state.radius;
+        radiusVal.textContent = `${state.radius}px`;
+        dotSizeSlider.value = state.dotSize;
+        dotSizeVal.textContent = `${state.dotSize.toFixed(1)}px`;
+        densitySlider.value = state.density;
+        densityVal.textContent = `${state.density}×${state.density}×${state.density}`;
+        glowToggle.checked = state.glow;
+        labelToggle.checked = state.showLabel;
+        loadingLabel.classList.toggle("hidden", !state.showLabel);
+
+        const syncGroup = (id, val) => {
+          document.querySelectorAll(`#${id} button[data-value]`).forEach((b) => {
+            b.classList.toggle("active", b.dataset.value === String(val));
+          });
+        };
+        syncGroup("sliceModeGroup", state.sliceMode);
+        syncGroup("easingGroup", state.easing);
+        syncGroup("slicesGroup", state.slices);
+        syncGroup("themeGroup", state.theme);
+      }
+
+      function resetAll() {
+        Object.assign(state, DEFAULTS);
+        activeMove = null;
+        pauseTimer = 180;
+        lastAxis = null;
+        lastSlice = -1;
+        camera.yaw = 0.62;
+        camera.pitch = 0.42;
+        camera.velYaw = 0;
+        camera.velPitch = 0;
+        camera.wobbleTime = 0;
+        rebuildSphere();
+        syncUIFromState();
+        updateLabelPosition();
+        showToast("Reset to default state");
+      }
+
+      resetBtn.addEventListener("click", resetAll);
+
+      // Keyboard Shortcuts for convenience
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.key === "t" || e.key === "T") {
+          triggerManualTwist();
+        } else if (e.key === "r" || e.key === "R") {
+          resetAll();
+        } else if (e.key === "h" || e.key === "H") {
+          setCollapsed(!rightDock.classList.contains("collapsed"));
+        } else if (e.key === "Escape") {
+          setCollapsed(true);
+        }
+      });
+
+      /* =========================================================
+         Initialization
+         ========================================================= */
+      window.addEventListener("resize", resizeCanvas);
+      window.onload = function () {
+        resizeCanvas();
+        rebuildSphere();
+        syncUIFromState();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>

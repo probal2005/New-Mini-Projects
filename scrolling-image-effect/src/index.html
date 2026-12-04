@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Premium Three.js Spiral Gallery With dat.GUI</title>
+
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      overscroll-behavior: none;
+      touch-action: none;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background:
+        radial-gradient(circle at center, rgba(0,0,0,0) 38%, rgba(0,0,0,0.35) 72%, rgba(0,0,0,0.86) 100%),
+        linear-gradient(to bottom, rgba(0,0,0,0.42), rgba(0,0,0,0) 24%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.48));
+      mix-blend-mode: multiply;
+    }
+
+    .hint {
+      position: fixed;
+      left: 24px;
+      bottom: 22px;
+      z-index: 10;
+      color: rgba(255,255,255,0.68);
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .dg.ac {
+      z-index: 50 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="vignette"></div>
+  <div class="hint">Scroll / Swipe / Arrow Keys</div>
+
+  <!-- Correct Three.js global build -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+
+  <!-- dat.GUI -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      if (!window.THREE) {
+        alert("Three.js failed to load. Check internet/CDN access.");
+        return;
+      }
+
+      if (!window.dat) {
+        alert("dat.GUI failed to load. Check internet/CDN access.");
+        return;
+      }
+
+      const IMAGE_URLS = [
+        "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1479839672679-a46483c0e7c8?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1524758631624-e2822e304c36?auto=format&fit=crop&w=2200&q=90",
+        "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=2200&q=90"
+      ];
+
+      const IMAGE_COUNT = IMAGE_URLS.length;
+
+      const PLANE_WIDTH = 3.2;
+      const PLANE_HEIGHT = 2.05;
+
+      const settings = {
+        animationType: "Spiral Cylinder",
+        easing: "Cubic",
+        transitionDuration: 1.85,
+        lockDelay: 0.17,
+
+        radius: 5.65,
+        angleStep: 0.86,
+        verticalStep: 1.46,
+        spiralCenterZ: -1.15,
+        frontZ: 3.0,
+
+        coverScaleBoost: 1.2,
+        sideMinScale: 0.54,
+        sideMaxScale: 1.05,
+
+        waveStrength: 1.0,
+        curveStrength: 1.0,
+        rotationStrength: 1.0,
+
+        sideMinOpacity: 0.18,
+        sideMaxOpacity: 1.0,
+
+        fov: 38,
+        wheelSensitivity: 8,
+        autoRotateIdle: false,
+        idleRotateSpeed: 0.12,
+
+        reset: () => {
+          Object.assign(settings, defaults);
+          updateGuiDisplay();
+          camera.fov = settings.fov;
+          camera.updateProjectionMatrix();
+          snapToActiveIndex();
+        }
+      };
+
+      const defaults = JSON.parse(JSON.stringify({
+        animationType: settings.animationType,
+        easing: settings.easing,
+        transitionDuration: settings.transitionDuration,
+        lockDelay: settings.lockDelay,
+        radius: settings.radius,
+        angleStep: settings.angleStep,
+        verticalStep: settings.verticalStep,
+        spiralCenterZ: settings.spiralCenterZ,
+        frontZ: settings.frontZ,
+        coverScaleBoost: settings.coverScaleBoost,
+        sideMinScale: settings.sideMinScale,
+        sideMaxScale: settings.sideMaxScale,
+        waveStrength: settings.waveStrength,
+        curveStrength: settings.curveStrength,
+        rotationStrength: settings.rotationStrength,
+        sideMinOpacity: settings.sideMinOpacity,
+        sideMaxOpacity: settings.sideMaxOpacity,
+        fov: settings.fov,
+        wheelSensitivity: settings.wheelSensitivity,
+        autoRotateIdle: settings.autoRotateIdle,
+        idleRotateSpeed: settings.idleRotateSpeed
+      }));
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x000000);
+
+      const camera = new THREE.PerspectiveCamera(
+        settings.fov,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        100
+      );
+
+      camera.position.set(0, 0, 10);
+      camera.lookAt(0, 0, 0);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance"
+      });
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.setClearColor(0x000000, 1);
+      document.body.appendChild(renderer.domElement);
+
+      const clock = new THREE.Clock();
+
+      const geometry = new THREE.PlaneGeometry(
+        PLANE_WIDTH,
+        PLANE_HEIGHT,
+        100,
+        64
+      );
+
+      const vertexShader = `
+        varying vec2 vUv;
+
+        uniform float uVelocity;
+        uniform float uCenterFocus;
+        uniform float uTime;
+        uniform float uOffset;
+        uniform float uWaveStrength;
+        uniform float uCurveStrength;
+        uniform float uAnimMode;
+
+        void main() {
+          vUv = uv;
+
+          vec3 p = position;
+
+          float transitionWave = smoothstep(0.0, 1.0, uVelocity);
+          float nonCenter = 1.0 - uCenterFocus;
+
+          float ribbon =
+            sin((p.y * 3.4) + (uOffset * 1.75) + (uTime * 3.2)) *
+            cos((p.x * 2.2) - (uTime * 2.4));
+
+          float softBend =
+            sin((uv.y * 3.14159) + (uOffset * 0.85) + (uTime * 2.0));
+
+          float liquid =
+            sin((uv.x * 6.2831) + (uTime * 2.0) + uOffset) *
+            sin((uv.y * 3.14159) + (uTime * 1.35));
+
+          float glitch =
+            step(0.96, sin((uv.y * 55.0) + (uTime * 18.0) + uOffset)) *
+            sin((uTime * 24.0) + uOffset);
+
+          float waveMix = ribbon;
+
+          if (uAnimMode > 0.5 && uAnimMode < 1.5) {
+            waveMix = liquid;
+          }
+
+          if (uAnimMode > 1.5 && uAnimMode < 2.5) {
+            waveMix = softBend;
+          }
+
+          if (uAnimMode > 2.5 && uAnimMode < 3.5) {
+            waveMix = ribbon + glitch * 0.8;
+          }
+
+          p.z += waveMix * 0.11 * transitionWave * nonCenter * uWaveStrength;
+          p.x += softBend * 0.07 * transitionWave * nonCenter * uCurveStrength;
+          p.y += sin((uv.x * 3.14159) + uTime * 1.4) * 0.038 * transitionWave * nonCenter * uCurveStrength;
+
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `;
+
+      const fragmentShader = `
+        varying vec2 vUv;
+
+        uniform sampler2D uTexture;
+        uniform float uOpacity;
+        uniform float uFocus;
+        uniform float uCenterFocus;
+        uniform float uTextureAspect;
+        uniform float uPlaneAspect;
+
+        vec2 coverUv(vec2 uv, float imageAspect, float planeAspect) {
+          vec2 newUv = uv;
+
+          if (imageAspect > planeAspect) {
+            float scale = planeAspect / imageAspect;
+            newUv.x = (uv.x - 0.5) * scale + 0.5;
+          } else {
+            float scale = imageAspect / planeAspect;
+            newUv.y = (uv.y - 0.5) * scale + 0.5;
+          }
+
+          return newUv;
+        }
+
+        void main() {
+          vec2 uv = coverUv(vUv, uTextureAspect, uPlaneAspect);
+          vec4 tex = texture2D(uTexture, uv);
+
+          float edgeFadeX = smoothstep(0.0, 0.028, vUv.x) * smoothstep(1.0, 0.972, vUv.x);
+          float edgeFadeY = smoothstep(0.0, 0.028, vUv.y) * smoothstep(1.0, 0.972, vUv.y);
+          float edgeFade = mix(edgeFadeX * edgeFadeY, 1.0, uCenterFocus);
+
+          float brightness = mix(0.46, 1.08, uFocus);
+          float contrast = mix(0.86, 1.06, uFocus);
+
+          vec3 color = (tex.rgb - 0.5) * contrast + 0.5;
+          color *= brightness;
+
+          float cinematicLift = smoothstep(0.0, 1.0, uCenterFocus) * 0.035;
+          color += cinematicLift;
+
+          gl_FragColor = vec4(color, tex.a * uOpacity * edgeFade);
+        }
+      `;
+
+      const textureLoader = new THREE.TextureLoader();
+      textureLoader.crossOrigin = "anonymous";
+
+      const gallery = [];
+
+      function createTexture(url, material) {
+        const texture = textureLoader.load(
+          url,
+          loadedTexture => {
+            loadedTexture.colorSpace = THREE.SRGBColorSpace;
+            loadedTexture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+            loadedTexture.needsUpdate = true;
+
+            if (loadedTexture.image && loadedTexture.image.width && loadedTexture.image.height) {
+              material.uniforms.uTextureAspect.value =
+                loadedTexture.image.width / loadedTexture.image.height;
+            }
+          },
+          undefined,
+          err => {
+            console.warn("Texture failed:", url, err);
+          }
+        );
+
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.wrapS = THREE.ClampToEdgeWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+
+        return texture;
+      }
+
+      function getAnimMode() {
+        switch (settings.animationType) {
+          case "Liquid Flow":
+            return 1;
+          case "Soft Wave":
+            return 2;
+          case "Cyber Glitch":
+            return 3;
+          default:
+            return 0;
+        }
+      }
+
+      IMAGE_URLS.forEach((url, index) => {
+        const material = new THREE.ShaderMaterial({
+          vertexShader,
+          fragmentShader,
+          uniforms: {
+            uTexture: { value: null },
+            uOpacity: { value: 0 },
+            uFocus: { value: 0 },
+            uCenterFocus: { value: 0 },
+            uVelocity: { value: 0 },
+            uTime: { value: 0 },
+            uOffset: { value: index },
+            uTextureAspect: { value: 1.5 },
+            uPlaneAspect: { value: PLANE_WIDTH / PLANE_HEIGHT },
+            uWaveStrength: { value: settings.waveStrength },
+            uCurveStrength: { value: settings.curveStrength },
+            uAnimMode: { value: getAnimMode() }
+          },
+          transparent: true,
+          depthWrite: false,
+          depthTest: true,
+          side: THREE.DoubleSide
+        });
+
+        const texture = createTexture(url, material);
+        material.uniforms.uTexture.value = texture;
+
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.frustumCulled = false;
+        mesh.renderOrder = index;
+
+        scene.add(mesh);
+
+        gallery.push({
+          mesh,
+          material,
+          texture,
+          index
+        });
+      });
+
+      let activeIndex = 0;
+      let targetIndex = 0;
+      let startIndex = 0;
+      let direction = 0;
+
+      let transitionProgress = 1;
+      let transitionStartTime = 0;
+      let isTransitioning = false;
+      let inputLockedUntil = 0;
+
+      const tmpVector = new THREE.Vector3();
+
+      function mod(value, length) {
+        return ((value % length) + length) % length;
+      }
+
+      function clamp01(value) {
+        return Math.max(0, Math.min(1, value));
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp01((x - edge0) / (edge1 - edge0));
+        return t * t * (3 - 2 * t);
+      }
+
+      function easeLinear(t) {
+        return t;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5
+          ? 4 * t * t * t
+          : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function easeOutExpo(t) {
+        if (t >= 1) return 1;
+        return 1 - Math.pow(2, -10 * t);
+      }
+
+      function easeInOutQuint(t) {
+        return t < 0.5
+          ? 16 * t * t * t * t * t
+          : 1 - Math.pow(-2 * t + 2, 5) / 2;
+      }
+
+      function easeBack(t) {
+        const c1 = 1.70158;
+        const c2 = c1 * 1.525;
+
+        return t < 0.5
+          ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2
+          : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (t * 2 - 2) + c2) + 2) / 2;
+      }
+
+      function getEase(t) {
+        switch (settings.easing) {
+          case "Linear":
+            return easeLinear(t);
+          case "Expo":
+            return easeOutExpo(t);
+          case "Quint":
+            return easeInOutQuint(t);
+          case "Back":
+            return clamp01(easeBack(t));
+          default:
+            return easeInOutCubic(t);
+        }
+      }
+
+      function shortestCircularDistance(index, center) {
+        let diff = index - center;
+        diff =
+          ((diff + IMAGE_COUNT / 2) % IMAGE_COUNT + IMAGE_COUNT) % IMAGE_COUNT -
+          IMAGE_COUNT / 2;
+        return diff;
+      }
+
+      function getViewportCoverScale(distance) {
+        const verticalFovRadians = THREE.MathUtils.degToRad(camera.fov);
+        const viewportHeight = 2 * Math.tan(verticalFovRadians / 2) * distance;
+        const viewportWidth = viewportHeight * camera.aspect;
+
+        const scaleX = viewportWidth / PLANE_WIDTH;
+        const scaleY = viewportHeight / PLANE_HEIGHT;
+
+        return Math.max(scaleX, scaleY) * settings.coverScaleBoost;
+      }
+
+      function getGalleryPosition(offset, time) {
+        const angle = offset * settings.angleStep;
+        const radius = settings.radius;
+        const yBase = -offset * settings.verticalStep;
+
+        if (settings.animationType === "Vertical Stack") {
+          return tmpVector.set(
+            Math.sin(offset * 0.35) * 1.2,
+            yBase,
+            settings.spiralCenterZ + Math.abs(offset) * -0.65
+          );
+        }
+
+        if (settings.animationType === "Carousel") {
+          return tmpVector.set(
+            Math.sin(angle) * radius,
+            yBase * 0.18,
+            settings.spiralCenterZ + Math.cos(angle) * radius
+          );
+        }
+
+        if (settings.animationType === "Liquid Flow") {
+          return tmpVector.set(
+            Math.sin(angle) * radius + Math.sin(time * 0.8 + offset) * 0.32,
+            yBase + Math.sin(time * 0.55 + offset * 0.8) * 0.22,
+            settings.spiralCenterZ + Math.cos(angle) * radius
+          );
+        }
+
+        if (settings.animationType === "Soft Wave") {
+          return tmpVector.set(
+            Math.sin(offset * 0.8) * radius * 0.38,
+            yBase,
+            settings.spiralCenterZ + Math.cos(offset * 0.65) * radius * 0.65
+          );
+        }
+
+        if (settings.animationType === "Cyber Glitch") {
+          const glitchX = Math.sin(time * 12 + offset * 4.0) * 0.12;
+          return tmpVector.set(
+            Math.sin(angle) * radius + glitchX,
+            yBase,
+            settings.spiralCenterZ + Math.cos(angle) * radius
+          );
+        }
+
+        return tmpVector.set(
+          Math.sin(angle) * radius,
+          yBase,
+          settings.spiralCenterZ + Math.cos(angle) * radius
+        );
+      }
+
+      function startTransition(step) {
+        const now = performance.now();
+
+        if (now < inputLockedUntil || isTransitioning) return;
+
+        direction = step > 0 ? 1 : -1;
+        startIndex = activeIndex;
+        targetIndex = mod(activeIndex + direction, IMAGE_COUNT);
+
+        transitionProgress = 0;
+        transitionStartTime = now;
+        isTransitioning = true;
+
+        inputLockedUntil =
+          now +
+          settings.transitionDuration * 1000 +
+          settings.lockDelay * 1000;
+      }
+
+      function snapToActiveIndex() {
+        activeIndex = mod(targetIndex, IMAGE_COUNT);
+        startIndex = activeIndex;
+        targetIndex = activeIndex;
+        direction = 0;
+        transitionProgress = 1;
+        isTransitioning = false;
+
+        const activeDistance = camera.position.z - settings.frontZ;
+        const activeCoverScale = getViewportCoverScale(activeDistance);
+        const time = clock.getElapsedTime();
+
+        gallery.forEach(item => {
+          const { mesh, material, index } = item;
+          const offset = shortestCircularDistance(index, activeIndex);
+
+          material.uniforms.uWaveStrength.value = settings.waveStrength;
+          material.uniforms.uCurveStrength.value = settings.curveStrength;
+          material.uniforms.uAnimMode.value = getAnimMode();
+
+          if (index === activeIndex) {
+            mesh.position.set(0, 0, settings.frontZ);
+            mesh.quaternion.copy(camera.quaternion);
+            mesh.scale.setScalar(activeCoverScale);
+            mesh.renderOrder = 1000;
+
+            material.uniforms.uOpacity.value = 1;
+            material.uniforms.uFocus.value = 1;
+            material.uniforms.uCenterFocus.value = 1;
+            material.uniforms.uVelocity.value = 0;
+          } else {
+            const p = getGalleryPosition(offset, time).clone();
+            mesh.position.copy(p);
+
+            const distanceAbs = Math.abs(offset);
+            const focus = 1 - smoothstep(0, 3.2, distanceAbs);
+            const smallScale = THREE.MathUtils.lerp(
+              settings.sideMinScale,
+              settings.sideMaxScale,
+              focus
+            );
+
+            mesh.scale.setScalar(smallScale);
+            mesh.renderOrder = Math.round(100 - distanceAbs);
+
+            mesh.lookAt(camera.position);
+            mesh.rotation.z += Math.sin(offset * 0.55) * 0.03 * settings.rotationStrength;
+
+            material.uniforms.uOpacity.value = THREE.MathUtils.lerp(
+              settings.sideMinOpacity,
+              0.72,
+              focus
+            );
+            material.uniforms.uFocus.value = focus;
+            material.uniforms.uCenterFocus.value = 0;
+            material.uniforms.uVelocity.value = 0;
+          }
+        });
+      }
+
+      function updateGallery() {
+        const time = clock.getElapsedTime();
+        const now = performance.now();
+
+        if (settings.autoRotateIdle && !isTransitioning) {
+          const idleAngle = time * settings.idleRotateSpeed;
+          scene.rotation.y = Math.sin(idleAngle) * 0.035;
+        } else {
+          scene.rotation.y *= 0.92;
+        }
+
+        if (isTransitioning) {
+          transitionProgress = clamp01(
+            (now - transitionStartTime) / (settings.transitionDuration * 1000)
+          );
+
+          if (transitionProgress >= 1) {
+            snapToActiveIndex();
+            return;
+          }
+        }
+
+        const easedProgress = isTransitioning
+          ? getEase(transitionProgress)
+          : 1;
+
+        const velocity = isTransitioning
+          ? Math.sin(clamp01(transitionProgress) * Math.PI)
+          : 0;
+
+        const virtualCenter = isTransitioning
+          ? startIndex + direction * easedProgress
+          : activeIndex;
+
+        const activeDistance = camera.position.z - settings.frontZ;
+        const coverScale = getViewportCoverScale(activeDistance);
+
+        gallery.forEach(item => {
+          const { mesh, material, index } = item;
+
+          const offset = shortestCircularDistance(index, virtualCenter);
+          const absOffset = Math.abs(offset);
+
+          const centerFocus = 1 - smoothstep(0, 1, absOffset);
+          const strongCenterFocus = smoothstep(0.84, 1.0, centerFocus);
+
+          const scaleFocus = smoothstep(0.94, 1.0, centerFocus);
+          const imageFocus = 1 - smoothstep(0, 3.25, absOffset);
+
+          material.uniforms.uTime.value = time;
+          material.uniforms.uOffset.value = offset;
+          material.uniforms.uVelocity.value = velocity;
+          material.uniforms.uCenterFocus.value = strongCenterFocus;
+          material.uniforms.uFocus.value = imageFocus;
+          material.uniforms.uWaveStrength.value = settings.waveStrength;
+          material.uniforms.uCurveStrength.value = settings.curveStrength;
+          material.uniforms.uAnimMode.value = getAnimMode();
+
+          let targetPosition;
+          let targetScale;
+          let targetOpacity;
+          let targetQuaternion;
+
+          if (!isTransitioning && index === activeIndex) {
+            targetPosition = new THREE.Vector3(0, 0, settings.frontZ);
+            targetScale = coverScale;
+            targetOpacity = 1;
+            targetQuaternion = camera.quaternion.clone();
+            mesh.renderOrder = 1000;
+          } else {
+            const galleryPosition = getGalleryPosition(offset, time).clone();
+            const centerPosition = new THREE.Vector3(0, 0, settings.frontZ);
+
+            const centerLock = smoothstep(0.72, 1.0, centerFocus);
+            const centeredPosition = galleryPosition.lerp(centerPosition, centerLock);
+
+            targetPosition = centeredPosition;
+
+            const nonActiveBaseScale = THREE.MathUtils.lerp(
+              settings.sideMinScale,
+              settings.sideMaxScale,
+              imageFocus
+            );
+
+            const preFullScale = THREE.MathUtils.lerp(
+              nonActiveBaseScale,
+              1.22,
+              centerLock
+            );
+
+            targetScale = THREE.MathUtils.lerp(preFullScale, coverScale, scaleFocus);
+
+            targetOpacity = THREE.MathUtils.lerp(
+              settings.sideMinOpacity,
+              settings.sideMaxOpacity,
+              smoothstep(0, 1, imageFocus)
+            );
+
+            targetOpacity = THREE.MathUtils.lerp(
+              targetOpacity,
+              1.0,
+              strongCenterFocus
+            );
+
+            mesh.lookAt(camera.position);
+
+            const angle = offset * settings.angleStep;
+            const tiltAmount = 1 - strongCenterFocus;
+
+            let xTilt = THREE.MathUtils.clamp(offset * -0.07, -0.28, 0.28);
+            let yTilt = Math.sin(angle) * 0.24;
+            let zTilt = Math.sin(angle * 0.7) * 0.04;
+
+            if (settings.animationType === "Vertical Stack") {
+              xTilt = offset * -0.03;
+              yTilt = 0;
+              zTilt = Math.sin(offset) * 0.025;
+            }
+
+            if (settings.animationType === "Carousel") {
+              xTilt = 0;
+              yTilt = Math.sin(angle) * 0.42;
+              zTilt = 0;
+            }
+
+            if (settings.animationType === "Cyber Glitch") {
+              zTilt += Math.sin(time * 20 + offset) * 0.018;
+            }
+
+            const nonActiveEuler = new THREE.Euler(
+              xTilt * tiltAmount * settings.rotationStrength,
+              yTilt * tiltAmount * settings.rotationStrength,
+              zTilt * tiltAmount * settings.rotationStrength,
+              "XYZ"
+            );
+
+            const nonActiveQuaternion = mesh.quaternion.clone().multiply(
+              new THREE.Quaternion().setFromEuler(nonActiveEuler)
+            );
+
+            targetQuaternion = nonActiveQuaternion.slerp(
+              camera.quaternion.clone(),
+              strongCenterFocus
+            );
+
+            mesh.renderOrder = Math.round(
+              100 + strongCenterFocus * 800 - absOffset * 20
+            );
+          }
+
+          if (strongCenterFocus > 0.998 && !isTransitioning) {
+            mesh.position.set(0, 0, settings.frontZ);
+            mesh.quaternion.copy(camera.quaternion);
+            mesh.scale.setScalar(coverScale);
+          } else {
+            mesh.position.copy(targetPosition);
+            mesh.quaternion.copy(targetQuaternion);
+            mesh.scale.setScalar(targetScale);
+          }
+
+          material.uniforms.uOpacity.value = targetOpacity;
+        });
+      }
+
+      function onWheel(event) {
+        event.preventDefault();
+
+        if (Math.abs(event.deltaY) < settings.wheelSensitivity) return;
+
+        if (event.deltaY > 0) {
+          startTransition(1);
+        } else if (event.deltaY < 0) {
+          startTransition(-1);
+        }
+      }
+
+      let touchStartY = 0;
+      let touchStartX = 0;
+      let touchActive = false;
+
+      function onTouchStart(event) {
+        if (!event.touches || event.touches.length === 0) return;
+
+        touchActive = true;
+        touchStartY = event.touches[0].clientY;
+        touchStartX = event.touches[0].clientX;
+      }
+
+      function onTouchMove(event) {
+        event.preventDefault();
+      }
+
+      function onTouchEnd(event) {
+        if (!touchActive || !event.changedTouches || event.changedTouches.length === 0) return;
+
+        const endY = event.changedTouches[0].clientY;
+        const endX = event.changedTouches[0].clientX;
+
+        const deltaY = touchStartY - endY;
+        const deltaX = touchStartX - endX;
+
+        const minSwipe = 44;
+
+        if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaY) > minSwipe) {
+          if (deltaY > 0) {
+            startTransition(1);
+          } else {
+            startTransition(-1);
+          }
+        }
+
+        touchActive = false;
+      }
+
+      function onKeyDown(event) {
+        if (event.key === "ArrowDown" || event.key === "PageDown") {
+          event.preventDefault();
+          startTransition(1);
+        }
+
+        if (event.key === "ArrowUp" || event.key === "PageUp") {
+          event.preventDefault();
+          startTransition(-1);
+        }
+      }
+
+      function onResize() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        camera.aspect = width / height;
+        camera.fov = settings.fov;
+        camera.updateProjectionMatrix();
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+
+        snapToActiveIndex();
+      }
+
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("touchstart", onTouchStart, { passive: false });
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("touchend", onTouchEnd, { passive: false });
+      window.addEventListener("keydown", onKeyDown);
+      window.addEventListener("resize", onResize);
+
+      const gui = new dat.GUI({
+        name: "Gallery Controls",
+        width: 330
+      });
+
+      const controllers = [];
+
+      function addController(folder, property, min, max, step) {
+        const controller = folder.add(settings, property, min, max, step);
+        controllers.push(controller);
+        return controller;
+      }
+
+      function updateGuiDisplay() {
+        controllers.forEach(controller => controller.updateDisplay());
+      }
+
+      const effectFolder = gui.addFolder("Slide Effect");
+      controllers.push(
+        effectFolder
+          .add(settings, "animationType", [
+            "Spiral Cylinder",
+            "Liquid Flow",
+            "Soft Wave",
+            "Carousel",
+            "Vertical Stack",
+            "Cyber Glitch"
+          ])
+          .onChange(() => snapToActiveIndex())
+      );
+
+      controllers.push(
+        effectFolder
+          .add(settings, "easing", [
+            "Cubic",
+            "Expo",
+            "Quint",
+            "Back",
+            "Linear"
+          ])
+      );
+
+      addController(effectFolder, "transitionDuration", 0.6, 4.0, 0.05);
+      addController(effectFolder, "lockDelay", 0, 0.7, 0.01);
+      addController(effectFolder, "wheelSensitivity", 1, 80, 1);
+
+      const shapeFolder = gui.addFolder("Shape / Layout");
+      addController(shapeFolder, "radius", 2.5, 10, 0.05).onChange(() => snapToActiveIndex());
+      addController(shapeFolder, "angleStep", 0.1, 2.2, 0.01).onChange(() => snapToActiveIndex());
+      addController(shapeFolder, "verticalStep", 0.2, 3.2, 0.01).onChange(() => snapToActiveIndex());
+      addController(shapeFolder, "spiralCenterZ", -8, 4, 0.05).onChange(() => snapToActiveIndex());
+      addController(shapeFolder, "frontZ", 0.5, 6, 0.05).onChange(() => snapToActiveIndex());
+
+      const imageFolder = gui.addFolder("Image Scale / Focus");
+      addController(imageFolder, "coverScaleBoost", 1.0, 1.8, 0.01).onChange(() => snapToActiveIndex());
+      addController(imageFolder, "sideMinScale", 0.1, 1.2, 0.01).onChange(() => snapToActiveIndex());
+      addController(imageFolder, "sideMaxScale", 0.2, 2.0, 0.01).onChange(() => snapToActiveIndex());
+      addController(imageFolder, "sideMinOpacity", 0.02, 1.0, 0.01).onChange(() => snapToActiveIndex());
+      addController(imageFolder, "sideMaxOpacity", 0.1, 1.0, 0.01).onChange(() => snapToActiveIndex());
+
+      const motionFolder = gui.addFolder("Motion Distortion");
+      addController(motionFolder, "waveStrength", 0, 3, 0.01);
+      addController(motionFolder, "curveStrength", 0, 3, 0.01);
+      addController(motionFolder, "rotationStrength", 0, 3, 0.01);
+      controllers.push(motionFolder.add(settings, "autoRotateIdle"));
+      addController(motionFolder, "idleRotateSpeed", 0, 1.5, 0.01);
+
+      const cameraFolder = gui.addFolder("Camera");
+      addController(cameraFolder, "fov", 22, 70, 1).onChange(() => {
+        camera.fov = settings.fov;
+        camera.updateProjectionMatrix();
+        snapToActiveIndex();
+      });
+
+      gui.add(settings, "reset");
+
+      effectFolder.open();
+      shapeFolder.open();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        updateGallery();
+        renderer.render(scene, camera);
+      }
+
+      snapToActiveIndex();
+      animate();
+    })();
+  </script>
+</body>
+</html>

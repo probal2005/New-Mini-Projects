@@ -1,0 +1,173 @@
+<canvas id="fx-canvas"></canvas>
+
+<div class="app-shell">
+  <!-- =================================================================
+         1. SUPER MINIMAL TOP NAVIGATION BAR
+         ================================================================= -->
+  <nav class="min-nav" aria-label="Primary Navigation">
+    <div class="nav-left">
+      <div class="wordmark">PLASTIC 65</div>
+      <div id="focus-badge" class="focus-indicator" title="Click anywhere to focus physical keyboard">
+        <span class="status-dot"></span>
+        <span id="focus-text">LIVE</span>
+      </div>
+    </div>
+
+    <div class="nav-center">
+      <div class="nav-group" role="tablist" aria-label="Typing Mode">
+        <button id="tab-story" class="nav-tab active" role="tab" aria-selected="true">Story</button>
+        <button id="tab-free" class="nav-tab" role="tab" aria-selected="false">Free</button>
+      </div>
+
+      <span id="chapter-divider" class="nav-divider">/</span>
+
+      <div id="chapter-tabs" class="chapter-tabs" role="tablist" aria-label="Story Chapters">
+        <button class="nav-tab active" data-chapter="0">Ch.01</button>
+        <button class="nav-tab" data-chapter="1">Ch.02</button>
+        <button class="nav-tab" data-chapter="2">Ch.03</button>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button id="btn-timer" class="nav-action" title="Cycle countdown duration">Time: <strong id="val-timer-opt">60s</strong></button>
+      <span class="nav-divider">/</span>
+      <button id="btn-audio" class="nav-action" title="Cycle switch acoustic profile">SFX: <strong id="val-audio-opt">Thock</strong></button>
+      <span class="nav-divider">/</span>
+      <button id="btn-led" class="nav-action" title="Cycle keyboard LED mode">LED: <strong id="val-led-opt">Reactive</strong></button>
+      <span class="nav-divider">/</span>
+      <button id="btn-reset" class="nav-action reset-link" title="Reset session">Rset</button>
+    </div>
+  </nav>
+
+  <!-- =================================================================
+         2. MATTE DARK TELEMETRY TERMINAL
+         ================================================================= -->
+  <section id="terminal-card" class="terminal-card" aria-label="Typing Terminal">
+    <div class="telemetry-strip">
+      <div class="telemetry-chapter">
+        <span>&#9656;</span>
+        <span id="terminal-chapter-label">PROTOCOL: NEON HORIZON // CH.01 ORBITAL AWAKENING</span>
+      </div>
+      <div class="telemetry-metrics">
+        <span class="metric-item"><span class="metric-label">SCORE</span><span id="stat-score" class="metric-val cyan">0</span></span>
+        <span class="metric-item"><span class="metric-label">COMBO</span><span id="stat-combo" class="metric-val orange">0</span></span>
+        <span class="metric-item"><span class="metric-label">WPM</span><span id="stat-wpm" class="metric-val">0</span></span>
+        <span class="metric-item"><span class="metric-label">ACC</span><span id="stat-acc" class="metric-val">100%</span></span>
+        <span class="metric-item"><span class="metric-label">TIME</span><span id="stat-timer" class="metric-val">60s</span></span>
+      </div>
+    </div>
+
+    <div id="terminal-body" class="terminal-body"></div>
+
+    <div class="progress-hairline">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+         3. 65% TRANSLUCENT POLYCARBONATE MECHANICAL KEYBOARD
+         ================================================================= -->
+  <main class="keyboard-stage">
+    <div class="kb-chassis" aria-label="65 Percent Translucent Mechanical Keyboard">
+      <div class="kb-stencil">"THIS IS PLASTIC" // REV.04</div>
+
+      <!-- 6 Safety-Orange Silicone Gasket Mounts -->
+      <div class="gasket gasket-top-l"></div>
+      <div class="gasket gasket-top-r"></div>
+      <div class="gasket gasket-bot-l"></div>
+      <div class="gasket gasket-bot-r"></div>
+      <div class="gasket gasket-left"></div>
+      <div class="gasket gasket-right"></div>
+
+      <!-- 4 Corner Hex Screws -->
+      <div class="screw screw-tl"></div>
+      <div class="screw screw-tr"></div>
+      <div class="screw screw-bl"></div>
+      <div class="screw screw-br"></div>
+
+      <!-- Bottom-Left Vertical RGB Status LED Strip -->
+      <div class="led-strip" title="RGB Status Strip"></div>
+
+      <!-- Inner Plate + Exact 64-Column Grid -->
+      <div class="kb-plate">
+        <div id="kb-grid" class="kb-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =================================================================
+         4. SCI-FI MICROGRAPHICS FOOTER
+         ================================================================= -->
+  <footer class="scifi-footer">
+    <div class="footer-meta">
+      <!-- Precision Crosshair SVG -->
+      <span class="footer-chip">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.2" stroke="#ff5a1f" stroke-width="1.1" />
+          <line x1="7" y1="0" x2="7" y2="3.2" stroke="#ff5a1f" stroke-width="1.1" />
+          <line x1="7" y1="10.8" x2="7" y2="14" stroke="#ff5a1f" stroke-width="1.1" />
+          <line x1="0" y1="7" x2="3.2" y2="7" stroke="#ff5a1f" stroke-width="1.1" />
+          <line x1="10.8" y1="7" x2="14" y2="7" stroke="#ff5a1f" stroke-width="1.1" />
+        </svg>
+        <span>UNIT_ID: SOHRAB-65-REV4</span>
+      </span>
+
+
+      <!-- Micro Barcode Glyph -->
+      <span class="footer-chip" aria-hidden="true">
+        <svg width="42" height="12" viewBox="0 0 42 12" fill="currentColor">
+          <rect x="0" y="1" width="2" height="10" />
+          <rect x="4" y="1" width="1" height="10" />
+          <rect x="7" y="1" width="3" height="10" />
+          <rect x="12" y="1" width="1" height="10" />
+          <rect x="15" y="1" width="2" height="10" />
+          <rect x="19" y="1" width="3" height="10" />
+          <rect x="24" y="1" width="1" height="10" />
+          <rect x="27" y="1" width="2" height="10" />
+          <rect x="31" y="1" width="3" height="10" />
+          <rect x="36" y="1" width="1" height="10" />
+          <rect x="39" y="1" width="3" height="10" />
+        </svg>
+      </span>
+    </div>
+
+    <a class="footer-link" href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer">
+      <span>SOHRABZIA.GITHUB.IO</span>
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M2.5 9.5L9.5 2.5M9.5 2.5H4M9.5 2.5V8" stroke-width="1.5" stroke-linecap="square" />
+      </svg>
+    </a>
+  </footer>
+</div>
+
+<!-- ===================================================================
+       5. END-OF-ROUND SUMMARY MODAL
+       =================================================================== -->
+<div id="result-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div id="modal-tag" class="modal-tag">TRANSMISSION COMPLETE</div>
+    <h2 id="modal-title" class="modal-title">CHAPTER SYNCHRONIZED</h2>
+    <div class="modal-grid">
+      <div class="modal-stat">
+        <div class="modal-stat-label">FINAL SCORE</div>
+        <div id="res-score" class="modal-stat-val" style="color: var(--accent-cyan);">0</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">NET WPM</div>
+        <div id="res-wpm" class="modal-stat-val">0</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">ACCURACY</div>
+        <div id="res-acc" class="modal-stat-val">100%</div>
+      </div>
+      <div class="modal-stat">
+        <div class="modal-stat-label">MAX COMBO</div>
+        <div id="res-combo" class="modal-stat-val" style="color: var(--accent-orange);">0</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-replay" class="btn-secondary">REPLAY</button>
+      <button id="btn-next-chapter" class="btn-primary">NEXT CHAPTER</button>
+    </div>
+  </div>
+</div>

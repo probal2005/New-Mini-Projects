@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aero | Minimalist Travel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Lenis Base CSS */
+        html.lenis { height: auto; }
+        .lenis-smooth { scroll-behavior: auto !important; }
+        .lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis-stopped { overflow: hidden; }
+
+        :root {
+            --bg: #f9f5f0;
+            --accent: #8d6e63;
+            --accent-light: #d7ccc8;
+            --text: #3e2723;
+            --white: #ffffff;
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        nav {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            z-index: 100;
+            mix-blend-mode: multiply;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { 
+            text-decoration: none; 
+            color: var(--text); 
+            font-size: 0.85rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        /* Hero */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 12vw, 8rem);
+            font-weight: 400;
+            line-height: 0.9;
+        }
+
+        .hero p {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: var(--accent);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        /* THE PLANE */
+        .plane-container {
+            position: fixed;
+            bottom: -600px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            z-index: 1;
+            pointer-events: none;
+            will-change: transform;
+            filter: drop-shadow(0 60px 40px rgba(0,0,0,0.12));
+        }
+
+        .plane-container img { width: 100%; height: auto; }
+
+        /* Sections General */
+        section { position: relative; z-index: 10; padding: 100px 10%; }
+
+        /* Booking Card */
+        .booking-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            padding: 4rem;
+            border-radius: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 40px 100px rgba(78, 52, 46, 0.04);
+        }
+
+        .input-group { display: flex; flex-direction: column; }
+        .input-group label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .input-group input, .input-group select {
+            padding: 16px;
+            border: 1px solid var(--accent-light);
+            border-radius: 15px;
+            background: var(--white);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .btn-main {
+            background: var(--text);
+            color: var(--white);
+            border: none;
+            padding: 20px;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            grid-column: 1 / -1;
+            transition: var(--transition);
+        }
+
+        .btn-main:hover { transform: translateY(-3px); opacity: 0.9; }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 60px;
+            margin-top: 80px;
+        }
+
+        .feature-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-item p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #6d4c41;
+        }
+
+        /* Destinations */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        .destination-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .dest-card {
+            height: 500px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 40px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .dest-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.4), transparent);
+        }
+
+        .dest-card div { position: relative; z-index: 2; }
+
+        /* Footer */
+        footer {
+            background: #f1ebe4;
+            padding: 100px 10% 50px;
+            border-top: 1px solid var(--accent-light);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 50px;
+            margin-bottom: 80px;
+        }
+
+        .footer-logo { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 20px; }
+        .footer-col h4 { margin-bottom: 25px; font-size: 0.8rem; text-transform: uppercase; color: var(--accent); }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul li a { text-decoration: none; color: var(--text); font-size: 0.9rem; opacity: 0.7; }
+
+        .footer-bottom {
+            padding-top: 40px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 900px) {
+            .features-grid, .destination-grid, .footer-grid { grid-template-columns: 1fr; }
+            .plane-container { width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">AERO</div>
+        <div class="nav-links">
+            <a href="#">Fleet</a>
+            <a href="#">Lounges</a>
+            <a href="#">Support</a>
+        </div>
+    </nav>
+
+    <div class="plane-container" id="plane">
+        <img src="https://png.pngtree.com/png-vector/20240705/ourmid/pngtree-passenger-plane-top-view-png-image_12946756.png" alt="Plane">
+    </div>
+
+    <main>
+        <section class="hero">
+            <h1>Beyond.</h1>
+            <p>Experience the art of flight</p>
+        </section>
+
+        <section class="booking">
+            <div class="booking-card">
+                <div class="input-group">
+                    <label>From</label>
+                    <input type="text" placeholder="London LHR">
+                </div>
+                <div class="input-group">
+                    <label>To</label>
+                    <input type="text" placeholder="Male MLE">
+                </div>
+                <div class="input-group">
+                    <label>Depart</label>
+                    <input type="date">
+                </div>
+                <div class="input-group">
+                    <label>Cabin</label>
+                    <select>
+                        <option>First Class</option>
+                        <option>Business</option>
+                    </select>
+                </div>
+                <button class="btn-main">View Availability</button>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="features-grid">
+                <div class="feature-item">
+                    <h3>Curated Luxury</h3>
+                    <p>Every detail of your journey is hand-selected to provide the ultimate in comfort and aesthetic pleasure.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>Sustainable Sky</h3>
+                    <p>Leading the industry in carbon-neutral fuel initiatives without compromising on performance.</p>
+                </div>
+                <div class="feature-item">
+                    <h3>Global Access</h3>
+                    <p>Seamless connections to over 150 exclusive private terminals around the globe.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="destinations">
+            <h2 class="section-title">Seasonal Escapes</h2>
+            <div class="destination-grid">
+                <a href="#" class="dest-card" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80')">
+                    <div>
+                        <h3>Maldives</h3>
+                        <p>Starting from $12,400</p>
+                    </div>
+                </a>
+                <a href="#" class="dest-card" style="background-image: url('https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=800&q=80')">
+                    <div>
+                        <h3>Venice</h3>
+                        <p>Starting from $8,200</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="footer-logo">AERO</div>
+                <p style="opacity: 0.6; line-height: 1.6;">Defining the future of private aviation through minimalism and efficiency.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                    <li><a href="#">Careers</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Help</h4>
+                <ul>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Refund Policy</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Social</h4>
+                <ul>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">LinkedIn</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Aero Aviation. All rights reserved.</p>
+            <p>Privacy Policy | Terms of Service</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+
+    <script>
+        // Initialize Lenis Smooth Scroll
+        const lenis = new Lenis({
+            duration: 1.4,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true
+        })
+
+        function raf(time) {
+            lenis.raf(time)
+            requestAnimationFrame(raf)
+        }
+        requestAnimationFrame(raf)
+
+        // Parallax Plane Logic
+        const plane = document.getElementById('plane');
+
+        lenis.on('scroll', (e) => {
+            let scroll = e.animatedScroll;
+            
+            // Plane Speed: 2.2x faster than page scroll
+            let moveUp = scroll * 2.2; 
+            
+            // Scaling: Shrinks from 1.0 to 0.25 as it "climbs"
+            let scale = 1 - (scroll / 1500);
+            if (scale < 0.25) scale = 0.25;
+
+            // Opacity: Appears as you leave hero, disappears as you hit footer
+            let opacity = scroll / 400;
+            if (scroll > 2000) opacity = 1 - ((scroll - 2000) / 800);
+
+            // Apply transformation (No Rotation)
+            plane.style.transform = `translateX(-50%) translateY(-${moveUp}px) scale(${scale})`;
+            plane.style.opacity = opacity;
+        });
+    </script>
+</body>
+</html>
