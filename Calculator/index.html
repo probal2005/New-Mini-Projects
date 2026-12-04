@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculator · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-one.js"></script>
+</head>
+<body>
+  <main data-project="calc">
+    <a href="../index.html">← All tools</a>
+    <h1>Calculator</h1>
+    <p class="intro">Enter an arithmetic expression or build one with the keypad.</p>
+    <section class="panel">
+      <form>
+        <label>Expression<input name="expression" maxlength="180" inputmode="decimal" required></label>
+        <div class="keypad" aria-label="Calculator keys"><button type="button" class="secondary" data-key="7">7</button>
+        <button type="button" class="secondary" data-key="8">8</button>
+        <button type="button" class="secondary" data-key="9">9</button>
+        <button type="button" class="secondary" data-key="/">/</button>
+        <button type="button" class="secondary" data-key="4">4</button>
+        <button type="button" class="secondary" data-key="5">5</button>
+        <button type="button" class="secondary" data-key="6">6</button>
+        <button type="button" class="secondary" data-key="*">*</button>
+        <button type="button" class="secondary" data-key="1">1</button>
+        <button type="button" class="secondary" data-key="2">2</button>
+        <button type="button" class="secondary" data-key="3">3</button>
+        <button type="button" class="secondary" data-key="-">-</button>
+        <button type="button" class="secondary" data-key="0">0</button>
+        <button type="button" class="secondary" data-key=".">.</button>
+        <button type="button" class="secondary" data-key="(">(</button>
+        <button type="button" class="secondary" data-key=")">)</button>
+        <button type="button" class="secondary" data-key="+">+</button>
+        <button type="button" class="secondary" data-key="⌫">⌫</button>
+        <button type="button" class="secondary" data-key="Clear">Clear</button></div>
+        <button>Calculate</button>
+      </form>
+      <output aria-live="polite"></output>
+    </section>
+  </main>
+  <footer class="site-footer"><a href="https://github.com/probal2005">Made by Probal Dhali ❤️</a></footer>
+</body>
+</html>

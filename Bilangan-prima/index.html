@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prime Numbers · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-one.js"></script>
+</head>
+<body>
+  <main data-project="prime">
+    <a href="../index.html">← All tools</a>
+    <h1>Prime Numbers</h1>
+    <p class="intro">Test a single integer or find every prime in an inclusive range.</p>
+    <section class="panel">
+      <form>
+        <label>Mode<select name="mode"><option value="single">Single number</option><option value="range">Inclusive range</option></select></label>
+        <div class="grid"><label>Start<input type="number" name="start" required step="1" value="1" min="-1000000000" max="1000000000"></label>
+        <label>End<input type="number" name="end" required step="1" value="30" min="-1000000000" max="1000000000"></label></div>
+        <button>Check primes</button>
+      </form>
+      <output aria-live="polite"></output>
+    </section>
+  </main>
+  <footer class="site-footer"><a href="https://github.com/probal2005">Made by Probal Dhali ❤️</a></footer>
+</body>
+</html>

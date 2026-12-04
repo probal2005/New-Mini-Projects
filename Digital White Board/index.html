@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Whiteboard · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-one.js"></script>
+</head>
+<body>
+  <main data-project="board">
+    <a href="../index.html">← All tools</a>
+    <h1>Digital Whiteboard</h1>
+    <p class="intro">Draw with a mouse, pen, or touch, then save the canvas as a PNG.</p>
+    <section class="panel">
+      <form>
+        <canvas id="board" width="800" height="600" aria-label="Drawing canvas"></canvas>
+        <div class="grid"><label>Brush color<select name="brush"><option value="black">Black</option><option value="red">Red</option><option value="green">Green</option><option value="blue">Blue</option><option value="yellow">Yellow</option><option value="purple">Purple</option><option value="brown">Brown</option><option value="orange">Orange</option></select></label>
+        <label>Brush size<select name="size"><option value="2">2</option><option value="5">5</option><option value="8">8</option><option value="11">11</option></select></label></div>
+        <div class="actions"><button type="button" class="secondary" id="clear-board">Clear board</button>
+        <button type="button" id="save-board">Save PNG</button></div>
+      </form>
+      <output aria-live="polite"></output>
+    </section>
+  </main>
+  <footer class="site-footer"><a href="https://github.com/probal2005">Made by Probal Dhali ❤️</a></footer>
+</body>
+</html>

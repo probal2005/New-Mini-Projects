@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fernet Encryption Demo · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-one.js"></script>
+</head>
+<body>
+  <main data-project="fernet">
+    <a href="../index.html">← All tools</a>
+    <h1>Fernet Encryption Demo</h1>
+    <p class="intro">Create a key and encrypt or decrypt Fernet tokens locally.</p>
+    <section class="panel">
+      <form>
+        <label>Operation<select name="operation"><option value="encrypt">Encrypt</option><option value="decrypt">Decrypt</option></select></label>
+        <label>Fernet key<input name="key" autocomplete="off" spellcheck="false" maxlength="44"></label>
+        <button type="button" class="secondary" id="new-key">Generate key</button>
+        <label>Plaintext or token<textarea name="message" required maxlength="100000"></textarea></label>
+        <button>Run encryption tool</button>
+      </form>
+      <output aria-live="polite"></output>
+    </section>
+  </main>
+  <footer class="site-footer"><a href="https://github.com/probal2005">Made by Probal Dhali ❤️</a></footer>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caesar Cipher · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-one.js"></script>
+</head>
+<body>
+  <main data-project="caesar">
+    <a href="../index.html">← All tools</a>
+    <h1>Caesar Cipher</h1>
+    <p class="intro">Shift Latin letters for a classroom cipher exercise.</p>
+    <section class="panel">
+      <form>
+        <label>Message<textarea name="message" required maxlength="4000"></textarea></label>
+        <div class="grid"><label>Shift<input type="number" name="shift" required step="1" value="-3" min="-1000000" max="1000000"></label>
+        <label>Direction<select name="direction"><option value="encode">Encode</option><option value="decode">Decode</option></select></label></div>
+        <button>Transform</button>
+      </form>
+      <output aria-live="polite"></output>
+    </section>
+  </main>
+  <footer class="site-footer"><a href="https://github.com/probal2005">Made by Probal Dhali ❤️</a></footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@noble/curves": "^2.0.1",
+    "@noble/hashes": "^2.0.1",
+    "esbuild": "^0.25.12",
+    "fflate": "^0.8.2"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild source.js --bundle --minify --format=esm --legal-comments=inline --outfile=../phase-one-dependencies.js"
+  }
+}

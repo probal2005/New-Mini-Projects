@@ -52,3 +52,8 @@ summary { width: fit-content; cursor: pointer; color: var(--accent); }
 .table-scroll { overflow: auto; margin-top: .6rem; }
 table { width: 100%; border-collapse: collapse; text-align: end; font-variant-numeric: tabular-nums; }
 th, td { padding: .45rem .75rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.keypad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+.keypad button { width: 100%; padding-inline: .25rem; }
+#board { width: 100%; background: white; border-radius: .65rem; touch-action: none; }
+[data-project="color"] output:not(:empty) { padding: .8rem; border-radius: .65rem; }
+label[hidden] { display: none; }

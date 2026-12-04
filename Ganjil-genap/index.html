@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odd and Even · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <script type="module" src="../assets/phase-one.js"></script>
+</head>
+<body>
+  <main data-project="parity">
+    <a href="../index.html">← All tools</a>
+    <h1>Odd and Even</h1>
+    <p class="intro">Classify a number or list odd or even values in a range.</p>
+    <section class="panel">
+      <form>
+        <label>Mode<select name="mode"><option value="single">Single number</option><option value="odd">Odd values in range</option><option value="even">Even values in range</option></select></label>
+        <div class="grid"><label>Start<input type="number" name="start" required step="1" value="1" min="-1000000000" max="1000000000"></label>
+        <label>End<input type="number" name="end" required step="1" value="30" min="-1000000000" max="1000000000"></label></div>
+        <button>Check numbers</button>
+      </form>
+      <output aria-live="polite"></output>
+    </section>
+  </main>
+  <footer class="site-footer"><a href="https://github.com/probal2005">Made by Probal Dhali ❤️</a></footer>
+</body>
+</html>
