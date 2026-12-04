@@ -1,0 +1,16 @@
+.error-screen { display: grid; justify-items: center; text-align: center; padding: 1rem; }
+.error-code { font-size: clamp(5rem, 20vw, 12rem); font-weight: 900; line-height: 1; color: var(--accent); letter-spacing: -.08em; }
+.tool-button { display: inline-block; background: var(--accent); color: #10241f; border-radius: .65rem; padding: .6rem .85rem; font-weight: 750; }
+.path-grid { display: grid; gap: .2rem; overflow: auto; }
+.path-grid span { min-width: 2.1rem; padding: .3rem; text-align: center; border-radius: .3rem; background: #202638; }
+.path-grid .path-cell { background: #285047; color: #effffa; }
+.workspace-panel dialog { max-width: calc(100% - 2rem); background: #161c27; color: inherit; border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
+.workspace-panel dialog::backdrop { background: #05070cbc; }
+.book-page { min-height: 15rem; padding: clamp(1rem, 5vw, 2.5rem); border: 1px solid var(--border); border-radius: .5rem 1.2rem 1.2rem .5rem; border-left: .6rem solid #344e59; background: linear-gradient(95deg, #17242c, #111621 22%, #18202e); transform-origin: left center; }
+.book-page p { max-width: 55ch; }
+.book-controls { justify-content: space-between; align-items: center; }
+.book-page a { display: block; width: fit-content; margin-block: .5rem; }
+.auth-tabs button[aria-pressed=true] { background: var(--accent); color: #10241f; }
+.auth-enter, .page-turn { animation: reveal .28s ease-out both; }
+@keyframes reveal { from { opacity: .35; transform: perspective(700px) rotateY(-12deg) translateY(.25rem); } }
+@media (prefers-reduced-motion: reduce) { .auth-enter, .page-turn { animation: none; } }

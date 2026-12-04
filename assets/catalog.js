@@ -15,6 +15,7 @@ let currentPage = 1;
 const live = [...directory.querySelectorAll('a')].map((card) => ({
   card,
   folder: decodeURIComponent(card.getAttribute('href').split('/')[0]),
+  originalPath: card.dataset.originalPath,
   title: card.querySelector('h2').textContent,
   live: true,
 }));
@@ -86,7 +87,7 @@ async function loadDirectory() {
     for (const project of inventory) {
       if (project.status === 'Verified') {
         const folder = project.unit === 'Root script' ? project.path.replace(/\.py$/, '') : project.path;
-        Object.assign(live.find((entry) => entry.folder === folder) ?? {}, project);
+        Object.assign(live.find((entry) => entry.folder === folder || entry.originalPath === project.path) ?? {}, project);
       } else {
         entries.push({ ...project, title: project.path, card: pendingCard(project), live: false });
       }

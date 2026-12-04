@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polymorphism Payments · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-five.css">
+  <script type="module" src="../assets/phase-five.js"></script>
+</head>
+<body>
+  <main data-project="payments">
+    <a href="../index.html">← All tools</a>
+    <h1>Polymorphism Payments</h1>
+    <p class="intro">Compare invoice totals and engineering salary using separate pay rules.</p>
+    <section class="panel workspace-panel">
+      <form data-form="invoice">
+  <h2>Invoice</h2>
+  <div class="grid">
+<label>Part number<input name="part" type="text" required maxlength="120"></label>
+<label>Description<input name="description" type="text" required maxlength="120"></label>
+<label>Quantity<input name="quantity" type="number" required step="1" value="2" min="1" max="100000"></label>
+<label>Unit price (USD)<input name="price" type="number" required step="0.01" value="30" min="0" max="1000000000.0"></label>
+</div>
+  <button disabled>Calculate invoice</button>
+</form><form data-form="salary">
+  <h2>Engineering salary</h2>
+  <div class="grid">
+<label>Staff code<input name="code" type="text" required maxlength="120"></label>
+<label>Staff name<input name="name" type="text" required maxlength="120"></label>
+<label>Salary (USD)<input name="salary" type="number" required step="0.01" value="1000" min="0" max="1000000000.0"></label>
+<label>Years of experience<input name="experience" type="number" required step="1" value="3" min="0" max="90"></label>
+</div>
+  <button disabled>Calculate salary</button>
+</form>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Structure Lab · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-five.css">
+  <script type="module" src="../assets/phase-five.js"></script>
+</head>
+<body>
+  <main data-project="structures">
+    <a href="../index.html">← All tools</a>
+    <h1>Data Structure Lab</h1>
+    <p class="intro">Explore tree, heap, stack, list, dictionary, and bracket-checking operations.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+  <h2>Structure</h2>
+  <div class="grid">
+<label>Structure<select name="mode"><option value="binary-search-tree">Binary Search Tree</option><option value="min-heap">Min Heap</option><option value="max-heap">Max Heap</option><option value="stack">Stack</option><option value="doubly-linked-list">Doubly Linked List</option><option value="dictionary">Dictionary</option><option value="bracket-checker">Bracket Checker</option></select></label>
+<label>Operation<select name="operation"></select></label>
+<label>Value or key<input name="value" type="text" maxlength="120"></label>
+<label>Meaning<input name="meaning" type="text" maxlength="120"></label>
+<label>Zero-based position<input name="position" type="number" step="1" min="0" max="999"></label>
+</div>
+  <button disabled>Apply operation</button>
+</form>
+      <output role="status"></output>
+      <section class="records"><h2>Structure contents</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

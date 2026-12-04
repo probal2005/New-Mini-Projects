@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Image Prompt Builder · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-five.css">
+  <script type="module" src="../assets/phase-five.js"></script>
+</head>
+<body>
+  <main data-project="prompt">
+    <a href="../index.html">← All tools</a>
+    <h1>AI Image Prompt Builder</h1>
+    <p class="intro">Build a reusable image prompt from a subject and visual choices.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+  <h2>Prompt details</h2>
+  <label>Describe your subject<textarea name="subject" required maxlength="2000"></textarea></label><div class="grid">
+<label>Theme<select name="theme"><option value="">Any</option><option value="person">Person</option><option value="animal">Animal</option><option value="landscape">Landscape</option><option value="object">Object</option><option value="architecture">Architecture</option><option value="character">Character</option></select></label>
+<label>Medium<select name="medium"><option value="">Any</option><option value="photography">Photography</option><option value="digital-painting">Digital painting</option><option value="watercolor">Watercolor</option><option value="oil-painting">Oil painting</option><option value="3d-render">3D render</option><option value="illustration">Illustration</option></select></label>
+<label>Camera or lens<select name="camera"><option value="">Any</option><option value="35mm-lens">35mm lens</option><option value="50mm-prime">50mm prime</option><option value="85mm-portrait-lens">85mm portrait lens</option><option value="macro-lens">Macro lens</option><option value="wide-angle-lens">Wide-angle lens</option><option value="film-camera">Film camera</option></select></label>
+<label>Shot<select name="shot"><option value="">Any</option><option value="close-up">Close-up</option><option value="medium-shot">Medium shot</option><option value="wide-shot">Wide shot</option><option value="low-angle">Low angle</option><option value="aerial-view">Aerial view</option></select></label>
+<label>Lighting<select name="lighting"><option value="">Any</option><option value="golden-hour">Golden hour</option><option value="natural-lighting">Natural lighting</option><option value="soft-lighting">Soft lighting</option><option value="studio-lighting">Studio lighting</option><option value="neon-lighting">Neon lighting</option></select></label>
+<label>Setting<select name="setting"><option value="">Any</option><option value="natural-environment">Natural environment</option><option value="urban-setting">Urban setting</option><option value="studio-background">Studio background</option></select></label>
+<label>Quality<select name="quality"><option value="">Any</option><option value="high-resolution">High resolution</option><option value="sharp-focus">Sharp focus</option><option value="detailed">Detailed</option><option value="photorealistic">Photorealistic</option></select></label>
+<label>Mood<select name="mood"><option value="">Any</option><option value="calm">Calm</option><option value="dramatic">Dramatic</option><option value="playful">Playful</option><option value="mysterious">Mysterious</option></select></label>
+<label>Aspect ratio<input name="ratio" type="text" placeholder="16:9" maxlength="15"></label>
+<label>Avoid<input name="avoid" type="text" placeholder="Watermarks, text" maxlength="200"></label>
+</div>
+  <button disabled>Build prompt</button>
+</form><button type="button" data-action="copy" class="secondary">Copy prompt</button>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

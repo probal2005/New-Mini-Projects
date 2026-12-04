@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bounded Queue Lab · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-five.css">
+  <script type="module" src="../assets/phase-five.js"></script>
+</head>
+<body>
+  <main data-project="queue">
+    <a href="../index.html">← All tools</a>
+    <h1>Bounded Queue Lab</h1>
+    <p class="intro">Enqueue, dequeue, and inspect a first-in, first-out queue with a fixed capacity.</p>
+    <section class="panel workspace-panel">
+      <form data-form="setup">
+  <h2>Queue capacity</h2>
+  <label>Capacity<input name="capacity" type="number" required step="1" value="5" min="1" max="100"></label>
+  <button disabled>Set capacity</button>
+</form><form data-form="main">
+  <h2>Queue operations</h2>
+  <label>Value to enqueue<input name="value" type="text" maxlength="120"></label><label>Operation<select name="operation"><option value="enqueue">Enqueue</option><option value="dequeue">Dequeue</option><option value="peek">Peek</option><option value="clear">Clear</option></select></label>
+  <button disabled>Apply operation</button>
+</form>
+      <output role="status"></output>
+      <section class="records"><h2>Queue contents</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

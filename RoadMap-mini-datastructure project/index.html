@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Road Map Address Book · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-five.css">
+  <script type="module" src="../assets/phase-five.js"></script>
+</head>
+<body>
+  <main data-project="roadmap">
+    <a href="../index.html">← All tools</a>
+    <h1>Road Map Address Book</h1>
+    <p class="intro">Save, find, update, or remove sample addresses by building and ZIP code.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+  <h2>Address</h2>
+  <div class="grid">
+<label>Building number<input name="building" type="text" required maxlength="120"></label>
+<label>ZIP or area code<input name="zip" type="text" required maxlength="120"></label>
+<label>Street<input name="street" type="text" maxlength="120"></label>
+<label>City<input name="city" type="text" maxlength="120"></label>
+<label>Operation<select name="operation"><option value="save">Save</option><option value="find">Find</option><option value="remove">Remove</option></select></label>
+</div>
+  <button disabled>Apply operation</button>
+</form>
+      <output role="status"></output>
+      <section class="records"><h2>Saved addresses</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>
