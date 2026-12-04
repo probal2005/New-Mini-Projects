@@ -10,7 +10,17 @@ const calculators = {
     const metric = value('units') === 'metric';
     const kilograms = number('weight') * (metric ? 1 : 0.45359237);
     const meters = number('height') * (metric ? 0.01 : 0.0254);
-    return `BMI: ${format.format(kilograms / meters ** 2)}`;
+    const bmi = kilograms / meters ** 2;
+    const categories = [
+      [18.5, 'Underweight'],
+      [25, 'Healthy weight'],
+      [30, 'Overweight'],
+      [35, 'Obesity class 1'],
+      [40, 'Obesity class 2'],
+      [Infinity, 'Obesity class 3'],
+    ];
+    const category = categories.find(([limit]) => bmi < limit)?.[1] ?? 'Out of range';
+    return `BMI: ${format.format(bmi)}\nAdult category: ${category}`;
   },
   binary() {
     const binary = value('direction') === 'binary';
