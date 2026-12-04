@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loan EMI Calculator · Mini Projects</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="tools.js" defer></script>
+</head>
+<body>
+  <main data-tool="loan">
+    <a href="index.html">← All tools</a>
+    <h1>Loan EMI Calculator</h1>
+    <p class="intro">Estimate your fixed monthly loan payment and total interest.</p>
+    <section class="panel">
+      <form>
+        <label>Loan amount <input id="principal" type="number" required min="0.01" step="any"></label>
+        <div class="grid">
+          <label>Annual interest (%) <input id="interest" type="number" required min="0" max="1000" step="any"></label>
+          <label>Term (months) <input id="months" type="number" required min="1" max="1200" step="1"></label>
+        </div>
+        <button>Calculate payment</button>
+      </form>
+      <output aria-live="polite"></output>
+      <details id="schedule" hidden>
+        <summary>Monthly repayment schedule</summary>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Repayment schedule">
+          <table>
+            <thead><tr><th scope="col">Month</th><th scope="col">Principal</th><th scope="col">Interest</th><th scope="col">Balance</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer class="site-footer"><a href="https://github.com/probal2005">Made by Probal Dhali ❤️</a></footer>
+</body>
+</html>
