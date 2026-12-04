@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Nederburg Stories - Interactive 3D Hero Section</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+<link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nederburg Stories — Giving Back to Communities</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif), Montserrat (Geometric Display), Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+</head>
+
+<body>
+  <!-- Ambient Studio Paper Lighting & Grain -->
+  <div class="paper-lighting"></div>
+  <div class="paper-grain"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="fixed top-0 left-0 right-0 z-40 flex items-start justify-between px-6 sm:px-12 pt-7 sm:pt-9 pointer-events-none">
+    <!-- Top-Left: Nederburg Heraldic Crest & Script Logo -->
+    <a href="https://sohrabzia.github.io/" id="brand-reset" class="pointer-events-auto group flex flex-col items-center focus:outline-none" title="Reset to Story 03 / 07">
+      <!-- Gold & Crimson Heraldic Crest SVG -->
+      <svg width="34" height="24" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="mb-0.5 transition-transform duration-300 group-hover:scale-105">
+        <!-- Gold Laurel / Scrollwork -->
+        <path d="M16 32C11 29 9 22 12 16C14 12 18 11 21 12" stroke="#C59B27" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M48 32C53 29 55 22 52 16C50 12 46 11 43 12" stroke="#C59B27" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M13 24H18M46 24H51M15 18H19M45 18H49" stroke="#D4AF37" stroke-width="1.8" stroke-linecap="round" />
+        <!-- Crown Top -->
+        <path d="M25 10L28 5L32 9L36 5L39 10H25Z" fill="#C59B27" />
+        <!-- Crimson & Gold Shield -->
+        <path d="M22 12H42V23C42 30.5 32 36 32 36C32 36 22 30.5 22 23V12Z" fill="#9E1B32" stroke="#C59B27" stroke-width="2.2" />
+        <!-- Inner Shield Emblem -->
+        <path d="M27 17H37M32 15V29M28 23H36" stroke="#F4D06F" stroke-width="1.6" stroke-linecap="round" />
+        <!-- Ribbon Base -->
+        <path d="M18 35C23 38 41 38 46 35" stroke="#C59B27" stroke-width="2" stroke-linecap="round" />
+      </svg>
+
+      <!-- Classic Tilted Script/Serif Brand Wordmark -->
+      <div class="relative -rotate-6 flex flex-col items-center">
+        <span class="font-editorial font-bold italic text-[22px] sm:text-[25px] tracking-tight text-[#1E1E1E] leading-none">
+          Soharab
+        </span>
+        <span class="text-[6.5px] font-semibold tracking-[0.26em] text-[#B38728] uppercase mt-0.5 ml-6">
+          SINCE 1993
+        </span>
+      </div>
+    </a>
+
+    <!-- Top-Right: Minimalist 3-Line Staggered Hamburger Button -->
+    <button id="menu-toggle-btn" aria-label="Open Stories Index" class="pointer-events-auto group p-2.5 -mr-2.5 flex flex-col items-end justify-center gap-[4.5px] focus:outline-none">
+      <span class="w-5 h-[1.8px] bg-[#222222] transition-all duration-300 group-hover:w-6"></span>
+      <span class="w-3.5 h-[1.8px] bg-[#222222] transition-all duration-300 group-hover:w-6"></span>
+      <span class="w-5 h-[1.8px] bg-[#222222] transition-all duration-300 group-hover:w-4"></span>
+    </button>
+  </header>
+
+  <!-- Three.js 3D Bicycle Wheel Canvas Container -->
+  <div id="wheel-canvas-container" aria-label="Interactive 3D Bicycle Wheel — Scroll or drag to navigate stories"></div>
+
+  <!-- Synchronized Orbiting Story Cards Container -->
+  <div id="cards-orbit-stage"></div>
+
+  <!-- Active Story Quote & Vertical Counter Overlay (Positioned relative to the Active 12 o'clock Card) -->
+  <div id="active-meta-layer" class="fixed inset-0 z-30 pointer-events-none">
+    <!-- Top Quote Block above Active Card -->
+    <div id="active-quote-box" class="absolute transition-opacity duration-200" style="width: 220px;">
+      <div class="w-4 h-[1.5px] bg-[#222222] mb-2.5"></div>
+      <p id="active-quote-text" class="font-editorial italic text-[14px] sm:text-[15px] leading-[1.35] text-[#2B2B2B] font-medium">
+        “Lorem Ipsum unc tem, turpis a auctor.”
+      </p>
+    </div>
+
+    <!-- Vertical Counter Indicator (e.g., 03 / 07) to the Left of Active Card -->
+    <div id="active-counter-box" class="absolute flex items-center justify-center">
+      <span id="active-counter-text" class="vertical-counter font-editorial font-semibold text-[11px] sm:text-[12px] text-[#333333]">
+        03 / 07
+      </span>
+    </div>
+  </div>
+
+  <!-- Right-Side Editorial Title Block ("NEDERBURG STORIES") -->
+  <aside id="editorial-title-block" class="fixed z-30 pointer-events-none select-none transition-all duration-300">
+    <div class="w-7 h-[2px] bg-[#222222] mb-3.5"></div>
+    <h1 class="font-display font-bold uppercase text-[#222222] text-[30px] sm:text-[42px] lg:text-[48px] leading-[1.03] tracking-[0.06em]">
+      NEDERBURG<br />STORIES
+    </h1>
+    <p class="font-editorial italic text-[15px] sm:text-[18px] tracking-[0.14em] text-[#3A3A3A] mt-3 font-medium">
+      “Giving back to communities.”
+    </p>
+  </aside>
+
+  <!-- Inside-Wheel Subtle Drag Helper Prompt -->
+  <div id="wheel-drag-prompt" class="fixed left-1/2 -translate-x-1/2 bottom-5 sm:bottom-8 z-30 pointer-events-none flex flex-col items-center text-center">
+    <p class="font-editorial italic text-[12px] sm:text-[13.5px] leading-[1.35] text-[#555553] mb-2">
+      Drag the Cog to navigate<br />the Nederburg Stories
+    </p>
+    <!-- Minimalist < [mouse] > SVG icon -->
+    <div class="mouse-nudge flex items-center gap-1.5 text-[#555553]">
+      <svg width="28" height="18" viewBox="0 0 36 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left Chevron -->
+        <path d="M6 7L2.5 11L6 15" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+        <!-- Mouse Body -->
+        <rect x="12" y="2" width="12" height="18" rx="6" stroke="currentColor" stroke-width="1.2" />
+        <!-- Scroll Wheel -->
+        <line x1="18" y1="6" x2="18" y2="9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+        <!-- Right Chevron -->
+        <path d="M30 7L33.5 11L30 15" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Corner Minimalist Bicycle Line Icon -->
+  <div class="fixed bottom-6 right-7 sm:bottom-8 sm:right-12 z-30 pointer-events-none opacity-65">
+    <svg width="34" height="22" viewBox="0 0 46 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Rear Wheel -->
+      <circle cx="9.5" cy="19" r="7.5" stroke="#444444" stroke-width="1.2" />
+      <circle cx="9.5" cy="19" r="1.2" fill="#444444" />
+      <!-- Front Wheel -->
+      <circle cx="36.5" cy="19" r="7.5" stroke="#444444" stroke-width="1.2" />
+      <circle cx="36.5" cy="19" r="1.2" fill="#444444" />
+      <!-- Frame -->
+      <path d="M9.5 19L18.5 9.5H30.5L36.5 19" stroke="#444444" stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M18.5 9.5L21.5 19H9.5" stroke="#444444" stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M21.5 19L30.5 9.5" stroke="#444444" stroke-width="1.2" />
+      <!-- Seatpost & Saddle -->
+      <path d="M18.5 9.5L17 6.5H14.5" stroke="#444444" stroke-width="1.2" stroke-linecap="round" />
+      <!-- Handlebar -->
+      <path d="M30.5 9.5L29.5 5.5H32.5" stroke="#444444" stroke-width="1.2" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <!-- Slide-Out Stories Index Drawer (Triggered by Top-Right Hamburger) -->
+  <div id="menu-overlay" class="menu-overlay fixed inset-0 z-50 bg-black/30 backdrop-blur-[2px] opacity-0 invisible flex justify-end">
+    <div id="menu-panel" class="menu-panel w-full max-w-md bg-[#F5F5F3] h-full shadow-2xl p-8 sm:p-10 flex flex-col justify-between translate-x-full">
+      <div>
+        <div class="flex items-center justify-between border-b border-black/10 pb-5">
+          <div>
+            <span class="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#888]">Nederburg Archive</span>
+            <h2 class="font-display font-bold text-xl tracking-wider uppercase text-[#222] mt-0.5">All 07 Stories</h2>
+          </div>
+          <button id="menu-close-btn" aria-label="Close Menu" class="p-2 text-[#222] hover:opacity-60 transition-opacity">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <ul id="drawer-story-list" class="mt-6 space-y-2.5 max-h-[65vh] overflow-y-auto pr-1">
+          <!-- Populated dynamically via JS -->
+        </ul>
+      </div>
+
+      <div class="pt-5 border-t border-black/10 flex items-center justify-between text-xs text-[#666]">
+        <span class="font-editorial italic text-sm">“Giving back to communities.”</span>
+        <span class="tracking-widest uppercase text-[10px]">Paarl, South Africa</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+  </script>
+</body>
+
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>

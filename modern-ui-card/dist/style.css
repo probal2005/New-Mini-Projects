@@ -1,0 +1,28 @@
+body{
+  background-color:#EFEFEF;
+}
+.image-container {
+    position: relative;
+    width: 800px;
+    margin: 40px auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.layered-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    transition: opacity 0.5s;
+  max-width:100%;
+}
+.layered-img:hover{
+  cursor:pointer;
+}
+.layered-img.visible {
+    opacity: 1;
+}

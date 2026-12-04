@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Modern POS System using tailwinidcss</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'><link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Products Section -->
+        <div class="w-2/3 p-6 overflow-y-auto no-print">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">POS System</h1>
+                <div class="relative">
+                    <input type="text" id="search" placeholder="Search products..." 
+                           class="pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-400 focus:border-transparent">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+            </div>
+
+            <!-- Categories Section -->
+            <div class="flex space-x-4 mb-6 overflow-x-auto py-2">
+                <button class="category-btn active px-4 py-2 rounded-full border transition-colors" data-category="all">
+                    All Items
+                </button>
+                <button class="category-btn px-4 py-2 rounded-full border transition-colors" data-category="main">
+                    Main Course
+                </button>
+                <button class="category-btn px-4 py-2 rounded-full border transition-colors" data-category="drinks">
+                    Drinks
+                </button>
+                <button class="category-btn px-4 py-2 rounded-full border transition-colors" data-category="desserts">
+                    Desserts
+                </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-6" id="products">
+                <!-- Product cards will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Cart Section -->
+        <div class="w-1/3 bg-white shadow-lg p-6 flex flex-col">
+            <div class="flex-1 overflow-y-auto mb-4">
+                <h2 class="text-2xl font-bold mb-4 text-gray-800">Current Order</h2>
+                <div id="cart-items" class="space-y-4">
+                    <!-- Cart items will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <div class="border-t pt-4">
+                <div class="flex justify-between text-lg mb-2">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div class="flex justify-between text-lg mb-2">
+                    <span>Tax (10%):</span>
+                    <span id="tax">$0.00</span>
+                </div>
+                <div class="flex justify-between text-xl font-bold">
+                    <span>Total:</span>
+                    <span id="total">$0.00</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-6">
+                    <button onclick="clearCart()" class="bg-red-500 text-white py-3 px-4 rounded-lg hover:bg-red-600 transition-colors">
+                        <i class="fas fa-trash mr-2"></i>Clear
+                    </button>
+                    <button onclick="checkout()" class="bg-green-500 text-white py-3 px-4 rounded-lg hover:bg-green-600 transition-colors">
+                        <i class="fas fa-check mr-2"></i>Checkout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Template (Hidden by default) -->
+    <div id="receipt" class="receipt hidden fixed inset-0 bg-white p-8" style="width: 300px; margin: auto;">
+        <!-- Receipt content will be dynamically inserted here -->
+    </div>
+    <script src='https://cdn.tailwindcss.com'></script><script  src="./script.js"></script>
+
+  </body>
+  
+</html>

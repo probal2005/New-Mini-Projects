@@ -1,0 +1,68 @@
+<!-- ============ ATLAS · THE WEB DESIGN TIME MACHINE ============ -->
+<!-- Paste this into the HTML pane of CodePen -->
+
+<a class="skip" href="#stage">Skip to content</a>
+
+<!-- ambient era effects (purely decorative, never interactive) -->
+<div class="fx fx-tile" aria-hidden="true"></div>
+<div class="fx fx-glow" aria-hidden="true"></div>
+<div class="fx fx-scan" aria-hidden="true"></div>
+<div class="fx fx-grain" aria-hidden="true"></div>
+<div class="fx fx-vignette" aria-hidden="true"></div>
+
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
+
+<!-- the site itself. layers are swapped + crossfaded on era change -->
+<main id="stage" class="stage"></main>
+
+<!-- intro hint -->
+<div class="hint" id="hint" role="note">
+  <span class="hint-key">Drag the timeline to travel through 45 years of web design.</span>
+</div>
+
+<!-- toast host -->
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<!-- Y2K easter egg -->
+<div class="y2k" id="y2k" aria-hidden="true">
+  <div class="y2k-box">
+    <div class="y2k-head" id="y2kHead"></div>
+    <p class="y2k-body">System clock has rolled over to <b>00</b>. Atlas cannot verify whether your itinerary departs in 2000 or 1900.</p>
+    <p class="y2k-foot">Remain calm. Do not board.</p>
+  </div>
+</div>
+
+<!-- ============ TIMELINE CONTROLLER ============ -->
+<div class="timeline" id="timeline">
+  <div class="timeline-inner">
+
+    <div class="tl-readout">
+      <span class="tl-year" id="tlYear">2026</span>
+      <span class="tl-era" id="tlEra">Spatial era</span>
+    </div>
+
+    <div class="tl-track-wrap">
+      <div class="tl-bubble" id="tlBubble" aria-hidden="true">2026</div>
+      <div class="tl-fill" id="tlFill"></div>
+      <div class="tl-ticks" id="tlTicks"></div>
+      <input class="tl-range" id="tlRange" type="range" min="1981" max="2026" step="1" value="2026"
+             aria-label="Year of web design, 1981 to 2026" aria-describedby="tlEra" />
+    </div>
+
+    <div class="tl-actions">
+      <button class="tl-btn" id="btnPrev" type="button" aria-label="Jump to previous era"></button>
+      <button class="tl-btn" id="btnNext" type="button" aria-label="Jump to next era"></button>
+      <button class="tl-btn tl-btn-sound" id="btnSound" type="button" aria-pressed="false" aria-label="Turn era sounds on"></button>
+    </div>
+
+  </div>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</div>
+
+<!-- displacement filter used by the 2026 hold-to-warp interaction -->
+<svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <filter id="atlas-warp" x="-12%" y="-12%" width="124%" height="124%">
+    <feTurbulence id="warpNoise" type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="9" result="noise"/>
+    <feDisplacementMap id="warpMap" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>

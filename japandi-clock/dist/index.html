@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Japandi clock</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuwait City — Minimalist Oak Desk Clock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #3d3b38;
+      --ink-soft: #57544f;
+      --ink-muted: #8b8882;
+      --screen-top: #eceae3;
+      --screen-bottom: #dedbd3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #e9e4dc;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Studio wall + stone desk scene */
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(105deg, #f5f2ec 0%, #ebe6de 55%, #ded8ce 100%);
+    }
+
+    /* Subtle plaster wall grain */
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.25;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(80, 72, 60, 0.06) 1px, transparent 0);
+      background-size: 4px 4px;
+    }
+
+    /* Concrete / stone tabletop */
+    .desk {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 34vh;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.02) 6%, transparent 20%),
+        linear-gradient(100deg, #b2aca3 0%, #a59f96 48%, #938d84 100%);
+      border-top: 1px solid rgba(120, 113, 103, 0.28);
+      z-index: 1;
+    }
+
+    /* Responsive stage wrapper */
+    .stage {
+      position: relative;
+      z-index: 2;
+      transform-origin: center center;
+      margin-top: 4vh;
+    }
+
+    /* Soft directional contact & ambient shadows on the desk */
+    .clock-shadow {
+      position: absolute;
+      left: 16px;
+      right: -18px;
+      bottom: -14px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 52% 45%, rgba(42, 36, 29, 0.42) 0%, rgba(42, 36, 29, 0.16) 52%, transparent 76%);
+      filter: blur(8px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .clock-contact-shadow {
+      position: absolute;
+      left: 10px;
+      right: 6px;
+      bottom: -3px;
+      height: 10px;
+      border-radius: 16px;
+      background: rgba(34, 28, 21, 0.45);
+      filter: blur(3px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Light Oak Wooden Frame */
+    .clock-frame {
+      position: relative;
+      z-index: 2;
+      width: 840px;
+      height: 344px;
+      padding: 18px;
+      border-radius: 26px;
+      background:
+        linear-gradient(180deg, rgba(255, 248, 235, 0.42) 0%, rgba(255, 255, 255, 0) 6%, rgba(0, 0, 0, 0) 91%, rgba(65, 42, 20, 0.32) 100%),
+        linear-gradient(95deg, rgba(255, 245, 228, 0.2) 0%, rgba(0, 0, 0, 0) 60%, rgba(58, 38, 18, 0.25) 100%),
+        repeating-linear-gradient(
+          1.2deg,
+          rgba(130, 88, 46, 0.08) 0px,
+          rgba(130, 88, 46, 0.08) 2px,
+          rgba(232, 198, 152, 0.07) 2px,
+          rgba(232, 198, 152, 0.07) 5px,
+          rgba(115, 76, 38, 0.06) 5px,
+          rgba(115, 76, 38, 0.06) 7px,
+          transparent 7px,
+          transparent 13px
+        ),
+        linear-gradient(135deg, #dfc29a 0%, #cfa97c 42%, #be9465 78%, #a97e50 100%);
+      box-shadow:
+        inset 0 2px 2px rgba(255, 249, 236, 0.65),
+        inset 2px 0 2px rgba(255, 245, 225, 0.35),
+        inset -2px -3px 5px rgba(72, 46, 22, 0.45),
+        0 1px 0 rgba(70, 48, 26, 0.35),
+        0 20px 38px rgba(46, 38, 29, 0.22);
+    }
+
+    /* Recessed Matte E-Ink Screen Cavity */
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      background:
+        radial-gradient(circle at 26% 35%, rgba(255, 255, 255, 0.35) 0%, transparent 60%),
+        linear-gradient(155deg, var(--screen-top) 0%, var(--screen-bottom) 100%);
+      box-shadow:
+        inset 6px 8px 14px rgba(48, 39, 28, 0.24),
+        inset 2px 2px 4px rgba(40, 32, 22, 0.26),
+        inset -2px -2px 5px rgba(255, 255, 255, 0.55),
+        0 1px 1px rgba(255, 250, 240, 0.5);
+      display: grid;
+      grid-template-columns: 330px 156px 1px 1fr;
+      align-items: center;
+      padding: 0 28px 0 22px;
+      overflow: hidden;
+    }
+
+    /* Subtle e-ink paper grain */
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image: radial-gradient(rgba(50, 46, 40, 0.16) 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+    }
+
+    /* ================= LEFT: ANALOG CLOCK ================= */
+    .analog-zone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .dial {
+      position: relative;
+      width: 244px;
+      height: 244px;
+    }
+
+    .dial svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* ================= MIDDLE: WEATHER ================= */
+    .weather-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--ink);
+      padding-right: 10px;
+    }
+
+    .weather-icon {
+      width: 56px;
+      height: 44px;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+
+    .city-label {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+
+    .temperature {
+      font-size: 47px;
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    /* ================= DIVIDER ================= */
+    .divider {
+      width: 1px;
+      height: 112px;
+      background: #928f89;
+      opacity: 0.8;
+      justify-self: center;
+    }
+
+    /* ================= RIGHT: UPCOMING EVENTS ================= */
+    .events-zone {
+      padding-left: 24px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .events-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.025em;
+      color: var(--ink);
+      margin-bottom: 11px;
+    }
+
+    .events-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: opacity 0.25s ease;
+    }
+
+    .events-list.fading {
+      opacity: 0.2;
+    }
+
+    .event-row {
+      display: flex;
+      align-items: baseline;
+      font-size: 10.6px;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      line-height: 1.3;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .event-date {
+      width: 42px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-soft);
+    }
+
+    .event-dot {
+      margin: 0 7px 0 3px;
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    .event-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink);
+    }
+
+    /* ================= CLEAN, VISIBLE & COMPACT SETTINGS MENU ================= */
+    .settings-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(246, 243, 237, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(90, 82, 70, 0.18);
+      box-shadow:
+        0 6px 20px rgba(42, 36, 28, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      max-width: 94vw;
+      overflow-x: auto;
+    }
+
+    .settings-bar .sep {
+      width: 1px;
+      height: 13px;
+      background: rgba(61, 59, 56, 0.18);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 6px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4e8c57;
+      box-shadow: 0 0 0 2px rgba(78, 140, 87, 0.2);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-soft);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(61, 59, 56, 0.08);
+      color: var(--ink);
+    }
+
+    .ctrl-btn.active {
+      background: #3d3b38;
+      color: #f4f1ea;
+    }
+
+    .credit-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .credit-link strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .credit-link:hover {
+      background: rgba(61, 59, 56, 0.08);
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <div class="desk"></div>
+
+    <div class="stage" id="stage">
+      <div class="clock-shadow"></div>
+      <div class="clock-contact-shadow"></div>
+
+      <section class="clock-frame" aria-label="Kuwait City Minimalist Desk Clock">
+        <div class="screen">
+          <!-- LEFT: ANALOG CLOCK -->
+          <div class="analog-zone">
+            <div class="dial">
+              <svg viewBox="0 0 240 240" aria-label="Live Kuwait Analog Clock">
+                <defs>
+                  <filter id="handShadow" x="-30%" y="-30%" width="170%" height="170%">
+                    <feDropShadow dx="3.2" dy="4.2" stdDeviation="2.6" flood-color="#221e19" flood-opacity="0.34" />
+                  </filter>
+                  <filter id="capShadow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feDropShadow dx="2" dy="2.5" stdDeviation="2" flood-color="#1a1612" flood-opacity="0.4" />
+                  </filter>
+                  <linearGradient id="metalHand" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#5d574f" />
+                    <stop offset="45%" stop-color="#35312c" />
+                    <stop offset="100%" stop-color="#24211e" />
+                  </linearGradient>
+                  <radialGradient id="centerCap" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#6b6359" />
+                    <stop offset="55%" stop-color="#3a352f" />
+                    <stop offset="100%" stop-color="#23201c" />
+                  </radialGradient>
+                </defs>
+
+                <!-- 60 dots generated via JS -->
+                <g id="dialDots"></g>
+
+                <!-- Clock Hands -->
+                <g filter="url(#handShadow)">
+                  <g id="hourHand">
+                    <rect x="117.6" y="66" width="4.8" height="57" rx="2.4" fill="url(#metalHand)" />
+                  </g>
+                  <g id="minuteHand">
+                    <rect x="118.2" y="34" width="3.6" height="89" rx="1.8" fill="url(#metalHand)" />
+                  </g>
+                  <g id="secondHand">
+                    <line x1="120" y1="144" x2="120" y2="26" stroke="#36322d" stroke-width="1.35" stroke-linecap="round" />
+                  </g>
+                </g>
+
+                <!-- Center Cap -->
+                <circle cx="120" cy="120" r="6.8" fill="url(#centerCap)" filter="url(#capShadow)" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- MIDDLE: LIVE KUWAIT CITY WEATHER -->
+          <div class="weather-zone">
+            <div class="weather-icon" id="weatherIcon" aria-hidden="true"></div>
+            <div class="city-label">KUWAIT CITY</div>
+            <div class="temperature" id="tempDisplay">21°C</div>
+          </div>
+
+          <!-- DIVIDER -->
+          <div class="divider" aria-hidden="true"></div>
+
+          <!-- RIGHT: UPCOMING EVENTS -->
+          <div class="events-zone" id="eventsZone" title="Click to switch event list">
+            <div class="events-title">UPCOMING EVENTS</div>
+            <ul class="events-list" id="eventsList"></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Clean, visible, compact settings bar + Credits -->
+    <nav class="settings-bar" aria-label="Clock Settings and Credits">
+      <span class="status-chip" title="Live Kuwait Local Time (UTC+3)">
+        <span class="live-dot"></span>
+        <span id="digitalTime">KWT --:--:--</span>
+      </span>
+
+      <span class="sep"></span>
+
+      <button class="ctrl-btn" id="sweepToggle" title="Toggle smooth sweep or quartz tick">Tick</button>
+      <button class="ctrl-btn" id="eventsToggle" title="Cycle upcoming Kuwait events">Events 1/2</button>
+      <button class="ctrl-btn" id="refreshWeatherBtn" title="Refresh Kuwait City weather">
+        <span id="weatherStatus">Weather</span>
+      </button>
+      <button class="ctrl-btn" id="fullscreenBtn" title="Toggle fullscreen">Fullscreen</button>
+
+      <span class="sep"></span>
+
+      <a
+        class="credit-link"
+        href="https://sohrabzia.github.io/"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Visit Soharab's website"
+      >
+        By <strong>Soharab</strong> ↗
+      </a>
+    </nav>
+  </main>
+
+  <script>
+    /* ==========================================================
+       1. RESPONSIVE SCALING
+       ========================================================== */
+    const stageEl = document.getElementById('stage');
+    function fitClock() {
+      const targetWidth = 840;
+      const targetHeight = 344;
+      const scaleX = (window.innerWidth * 0.92) / targetWidth;
+      const scaleY = (window.innerHeight * 0.68) / targetHeight;
+      const scale = Math.min(1.12, scaleX, scaleY);
+      stageEl.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+    window.addEventListener('resize', fitClock);
+    fitClock();
+
+    /* ==========================================================
+       2. BUILD 60-DOT MINIMALIST DIAL
+       ========================================================== */
+    const dialDotsGroup = document.getElementById('dialDots');
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const cx = 120, cy = 120, radius = 104;
+
+    for (let i = 0; i < 60; i++) {
+      const angle = (i * 6 - 90) * (Math.PI / 180);
+      const x = cx + radius * Math.cos(angle);
+      const y = cy + radius * Math.sin(angle);
+      const isHour = i % 5 === 0;
+
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('cx', x.toFixed(2));
+      dot.setAttribute('cy', y.toFixed(2));
+      dot.setAttribute('r', isHour ? '1.75' : '0.8');
+      dot.setAttribute('fill', isHour ? '#383633' : '#73706a');
+      dialDotsGroup.appendChild(dot);
+    }
+
+    /* ==========================================================
+       3. LIVE KUWAIT TIME (Asia/Kuwait, UTC+3)
+       ========================================================== */
+    const hourHand = document.getElementById('hourHand');
+    const minuteHand = document.getElementById('minuteHand');
+    const secondHand = document.getElementById('secondHand');
+    const digitalTimeEl = document.getElementById('digitalTime');
+    const sweepToggleBtn = document.getElementById('sweepToggle');
+
+    let smoothSweep = false;
+    sweepToggleBtn.addEventListener('click', () => {
+      smoothSweep = !smoothSweep;
+      sweepToggleBtn.textContent = smoothSweep ? 'Sweep' : 'Tick';
+      sweepToggleBtn.classList.toggle('active', smoothSweep);
+    });
+
+    const kuwaitFormatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kuwait',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+
+    function updateClock() {
+      const now = new Date();
+      const parts = kuwaitFormatter.formatToParts(now);
+      const getPart = (type) => parseInt(parts.find((p) => p.type === type).value, 10);
+
+      const h = getPart('hour');
+      const m = getPart('minute');
+      const s = getPart('second');
+      const ms = now.getMilliseconds();
+
+      const secVal = smoothSweep ? s + ms / 1000 : s;
+      const minVal = m + secVal / 60;
+      const hourVal = (h % 12) + minVal / 60;
+
+      hourHand.setAttribute('transform', `rotate(${(hourVal * 30).toFixed(3)} 120 120)`);
+      minuteHand.setAttribute('transform', `rotate(${(minVal * 6).toFixed(3)} 120 120)`);
+      secondHand.setAttribute('transform', `rotate(${(secVal * 6).toFixed(3)} 120 120)`);
+
+      const pad = (n) => String(n).padStart(2, '0');
+      digitalTimeEl.textContent = `KWT ${pad(h)}:${pad(m)}:${pad(s)}`;
+
+      requestAnimationFrame(updateClock);
+    }
+    requestAnimationFrame(updateClock);
+
+    /* ==========================================================
+       4. LIVE KUWAIT CITY WEATHER (Open-Meteo API)
+       ========================================================== */
+    const weatherIconEl = document.getElementById('weatherIcon');
+    const tempDisplayEl = document.getElementById('tempDisplay');
+    const weatherStatusEl = document.getElementById('weatherStatus');
+
+    const WEATHER_ICONS = {
+      partlyCloudy: `
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M35.5 18.5a7.5 7.5 0 1 1 10.6 7.7" />
+          <line x1="41" y1="6.5" x2="41" y2="9.5" />
+          <line x1="51.2" y1="10.8" x2="49.1" y2="12.9" />
+          <line x1="55.5" y1="21" x2="52.5" y2="21" />
+          <line x1="30.8" y1="10.8" x2="32.9" y2="12.9" />
+          <line x1="51.2" y1="31.2" x2="49.1" y2="29.1" />
+          <path d="M17.5 39h24.5a7.5 7.5 0 0 0 1.4-14.87A10.5 10.5 0 0 0 23.2 21.5a8.5 8.5 0 0 0-5.7 17.5Z" fill="#e6e3dc" />
+        </svg>`,
+      clearDay: `
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="32" cy="24" r="9" />
+          <line x1="32" y1="7" x2="32" y2="11" />
+          <line x1="32" y1="37" x2="32" y2="41" />
+          <line x1="15" y1="24" x2="19" y2="24" />
+          <line x1="45" y1="24" x2="49" y2="24" />
+          <line x1="20" y1="12" x2="22.8" y2="14.8" />
+          <line x1="41.2" y1="33.2" x2="44" y2="36" />
+          <line x1="44" y1="12" x2="41.2" y2="14.8" />
+          <line x1="22.8" y1="33.2" x2="20" y2="36" />
+        </svg>`,
+      clearNight: `
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M39.5 31.5A12 12 0 0 1 25.5 13a11.5 11.5 0 1 0 14 18.5Z" />
+        </svg>`,
+      cloudy: `
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 37h26a8 8 0 0 0 1.5-15.86A11.5 11.5 0 0 0 23.4 18.4 9 9 0 0 0 18 37Z" />
+        </svg>`,
+      rain: `
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 31h26a7.5 7.5 0 0 0 1.4-14.87A10.5 10.5 0 0 0 25.2 13.5 8.5 8.5 0 0 0 18 31Z" />
+          <line x1="23" y1="36" x2="21" y2="42" />
+          <line x1="32" y1="36" x2="30" y2="42" />
+          <line x1="41" y1="36" x2="39" y2="42" />
+        </svg>`,
+      fog: `
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <path d="M18 28h26a7 7 0 0 0 1.2-13.9A9.5 9.5 0 0 0 26.8 11.8 7.5 7.5 0 0 0 18 28Z" />
+          <line x1="16" y1="34" x2="46" y2="34" />
+          <line x1="20" y1="40" x2="42" y2="40" />
+        </svg>`,
+      storm: `
+        <svg viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 30h26a7.5 7.5 0 0 0 1.4-14.87A10.5 10.5 0 0 0 25.2 12.5 8.5 8.5 0 0 0 18 30Z" />
+          <polyline points="33 30 28 38 33 38 29 45" />
+        </svg>`
+    };
+
+    function iconForWMO(code, isDay) {
+      if (code === 0) return isDay ? WEATHER_ICONS.clearDay : WEATHER_ICONS.clearNight;
+      if (code === 1 || code === 2) return WEATHER_ICONS.partlyCloudy;
+      if (code === 3) return WEATHER_ICONS.cloudy;
+      if (code === 45 || code === 48) return WEATHER_ICONS.fog;
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return WEATHER_ICONS.rain;
+      if (code >= 95) return WEATHER_ICONS.storm;
+      return WEATHER_ICONS.partlyCloudy;
+    }
+
+    weatherIconEl.innerHTML = WEATHER_ICONS.partlyCloudy;
+
+    async function fetchKuwaitWeather() {
+      weatherStatusEl.textContent = 'Syncing…';
+      try {
+        const url =
+          'https://api.open-meteo.com/v1/forecast?latitude=29.3759&longitude=47.9774&current=temperature_2m,weather_code,is_day&timezone=Asia%2FKuwait';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const temp = Math.round(data.current.temperature_2m);
+        const code = data.current.weather_code;
+        const isDay = data.current.is_day === 1;
+
+        tempDisplayEl.textContent = `${temp}°C`;
+        weatherIconEl.innerHTML = iconForWMO(code, isDay);
+        weatherStatusEl.textContent = `↻ ${temp}°C`;
+      } catch (err) {
+        weatherStatusEl.textContent = '↻ Offline';
+      }
+    }
+
+    fetchKuwaitWeather();
+    setInterval(fetchKuwaitWeather, 10 * 60 * 1000);
+    document.getElementById('refreshWeatherBtn').addEventListener('click', fetchKuwaitWeather);
+
+    /* ==========================================================
+       5. UPCOMING EVENTS IN KUWAIT
+       ========================================================== */
+    const EVENT_PAGES = [
+      [
+        { date: 'DEC 01', name: 'GCC VIRTUAL MARATHON' },
+        { date: 'DEC 03', name: 'FLARE FESTIVAL (GREEN ISLAND)' },
+        { date: 'DEC 05', name: 'HINDRANCE RACE (GREEN ISLAND)' },
+        { date: 'DEC 12', name: 'NBK RUN (KUWAIT TOWER)' }
+      ],
+      [
+        { date: 'DEC 04', name: 'KUWAIT WINTER WONDERLAND' },
+        { date: 'DEC 09', name: 'SHEIKH JABER CULTURAL GALA' },
+        { date: 'DEC 14', name: 'GULF MOTOR SHOW (MISHREF)' },
+        { date: 'DEC 20', name: 'SOUK AL-MUBARAKIYA NIGHTS' }
+      ]
+    ];
+
+    let currentPage = 0;
+    const eventsListEl = document.getElementById('eventsList');
+    const eventsZoneEl = document.getElementById('eventsZone');
+    const eventsToggleBtn = document.getElementById('eventsToggle');
+
+    function renderEvents(pageIndex) {
+      eventsListEl.innerHTML = EVENT_PAGES[pageIndex]
+        .map(
+          (ev) => `
+          <li class="event-row">
+            <span class="event-date">${ev.date}</span>
+            <span class="event-dot">•</span>
+            <span class="event-name">${ev.name}</span>
+          </li>`
+        )
+        .join('');
+      eventsToggleBtn.textContent = `Events ${pageIndex + 1}/${EVENT_PAGES.length}`;
+    }
+
+    function cycleEvents() {
+      eventsListEl.classList.add('fading');
+      setTimeout(() => {
+        currentPage = (currentPage + 1) % EVENT_PAGES.length;
+        renderEvents(currentPage);
+        eventsListEl.classList.remove('fading');
+      }, 180);
+    }
+
+    renderEvents(currentPage);
+    eventsZoneEl.addEventListener('click', cycleEvents);
+    eventsToggleBtn.addEventListener('click', cycleEvents);
+
+    /* ==========================================================
+       6. FULLSCREEN TOGGLE
+       ========================================================== */
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = Boolean(document.fullscreenElement);
+      fullscreenBtn.classList.toggle('active', isFs);
+      fullscreenBtn.textContent = isFs ? 'Exit FS' : 'Fullscreen';
+    });
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>

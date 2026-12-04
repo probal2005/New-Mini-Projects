@@ -1,0 +1,22 @@
+.product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .receipt {
+            font-family: 'Courier New', monospace;
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            .receipt {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+        .category-btn.active {
+            background-color: #3B82F6;
+            color: white;
+        }

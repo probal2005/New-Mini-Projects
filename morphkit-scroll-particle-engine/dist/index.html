@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Morphkit — Scroll Particle Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+<link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <canvas id="gl"></canvas>
+<div id="prog"></div>
+
+<nav>
+  <div class="logo"><i data-lucide="hexagon"></i> Morphkit</div>
+  <div class="nav-links"><a href="#">Docs</a><a href="#">Showcase</a><a href="#">Pricing</a></div>
+  <a class="cta ghost" href="https://sohrabzia.github.io/" target="blank">SOharab <i data-lucide="arrow-right"></i></a>
+</nav>
+
+<!-- 4 chapters drive shapes 0..3. The 5th target (Sea) lives in the footer. -->
+<main id="stage">
+  <section class="chapter text-left">
+    <div class="copy reveal">
+      <div class="eyebrow"><span class="dot" style="background:#6ee7f0;color:#6ee7f0"></span>01 — Engine</div>
+      <h1>Particles that take any shape you give them.</h1>
+      <p>A scroll-driven WebGL point cloud that flows from one form to the next as the reader moves down the page. One mesh, no video, no sprite sheets.</p>
+      <div class="meta"><span><b>24,000</b> points</span><span><b>1</b> draw call</span></div>
+    </div>
+  </section>
+  <section class="chapter text-right">
+    <div class="copy reveal">
+      <div class="eyebrow"><span class="dot" style="background:#a78bfa;color:#a78bfa"></span>02 — GPU morph</div>
+      <h2>Morphing, not keyframes.</h2>
+      <p>Every point knows its position in each target shape. The vertex shader blends between them with a single uniform, so points move in parallel without touching the CPU.</p>
+      <div class="meta"><span><b>mix()</b> in-shader</span><span><b>simplex</b> noise field</span></div>
+    </div>
+  </section>
+  <section class="chapter text-left">
+    <div class="copy reveal">
+      <div class="eyebrow"><span class="dot" style="background:#f6c453;color:#f6c453"></span>03 — Choreography</div>
+      <h2>Motion tied to the reader.</h2>
+      <p>Lenis smooths the scroll into a single progress value and snaps to each section. Shapes settle when centered and tumble across the canvas in between.</p>
+      <div class="meta"><span><b>Lenis</b> + snap</span><span><b>scroll</b> → uniform</span></div>
+    </div>
+  </section>
+  <section class="chapter text-right">
+    <div class="copy reveal">
+      <div class="eyebrow"><span class="dot" style="background:#f0a6c9;color:#f0a6c9"></span>04 — Dissolve</div>
+      <h2>And then, the sea.</h2>
+      <p>Keep going. At the bottom of the page the last shape breaks apart and settles into an open sea of particles, rolling under smooth waves.</p>
+      <div class="meta"><span><b>scroll</b> to the end</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner reveal">
+    <h2>Start with a shape.</h2>
+    <p class="sub">Swap any target in seconds. Paste an SVG path, pick a colour, ship it.</p>
+    <a class="cta" href="#">Get the kit <i data-lucide="arrow-right"></i></a>
+  </div>
+  <div class="footer-bar">
+    <span>© 2026 Morphkit</span>
+    <span class="links"><a href="#">Docs</a><a href="#">GitHub</a><a href="#">Contact</a></span>
+  </div>
+</footer>
+
+<div class="hint" id="hint"><span>Scroll to morph</span><i data-lucide="chevron-down"></i></div>
+<div id="toast"></div>
+<div id="veil">Compiling shaders</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>

@@ -1,0 +1,30 @@
+body {
+      margin: 0;
+      background: radial-gradient(circle at center, #0a0a0a 0%, #000000 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Montserrat', sans-serif;
+      overflow: hidden;
+    }
+    canvas {
+      background: radial-gradient(circle at center, #1a1a1a 0%, #0f0f0f 100%);
+      border-radius: 50%;
+      box-shadow: 
+        0 0 60px rgba(255, 255, 255, 0.02),
+        0 0 120px rgba(255, 255, 255, 0.01),
+        inset 0 0 60px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    canvas::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      border-radius: 50%;
+      z-index: -1;
+    }

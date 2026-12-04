@@ -1,0 +1,167 @@
+:root {
+  --bg-paper: #efefed;
+  --ink-dark: #222222;
+  --ink-muted: #666664;
+  --gold-accent: #c59b27;
+  --crimson-accent: #9e1b32;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-paper);
+  color: var(--ink-dark);
+  font-family: "Inter", sans-serif;
+}
+
+/* Subtle tactile paper grain overlay */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.34;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.28'/%3E%3C/svg%3E");
+}
+
+/* Subtle radial studio vignette on paper */
+.paper-lighting {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(235, 235, 232, 0.35) 55%,
+    rgba(214, 214, 210, 0.55) 100%
+  );
+}
+
+.font-display {
+  font-family: "Montserrat", sans-serif;
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", serif;
+}
+
+/* Three.js Canvas Layer */
+#wheel-canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  cursor: grab;
+  touch-action: none;
+}
+
+#wheel-canvas-container:active {
+  cursor: grabbing;
+}
+
+/* Story Cards Orbit Layer */
+#cards-orbit-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.story-card {
+  position: absolute;
+  width: 196px;
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.14),
+    0 4px 12px rgba(0, 0, 0, 0.05);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: box-shadow 0.35s ease;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .story-card {
+    width: 158px;
+  }
+}
+
+.story-card.is-active {
+  box-shadow: 0 28px 58px -12px rgba(0, 0, 0, 0.22),
+    0 8px 20px rgba(0, 0, 0, 0.08);
+  cursor: default;
+}
+
+/* Top-right diagonal paper fold/cutout accent matching the reference design */
+.card-corner-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 34px 34px 0;
+  border-color: transparent #efefed transparent transparent;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.card-corner-fold::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -34px;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(
+    225deg,
+    rgba(0, 0, 0, 0.06) 0%,
+    rgba(255, 255, 255, 0.9) 52%,
+    transparent 53%
+  );
+}
+
+/* Vertical Counter Text */
+.vertical-counter {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.28em;
+}
+
+/* Subtle pulse on mouse drag prompt */
+@keyframes nudgeHorizontal {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  35% {
+    transform: translateX(-3px);
+  }
+  70% {
+    transform: translateX(3px);
+  }
+}
+
+.mouse-nudge {
+  animation: nudgeHorizontal 2.6s ease-in-out infinite;
+}
+
+/* Drawer Menu Animation */
+.menu-overlay {
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s;
+}
+.menu-panel {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
