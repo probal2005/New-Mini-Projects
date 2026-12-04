@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Estimates 3D — Cinema-Grade Interactive SaaS Dashboard</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js ES Modules Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh/three@0.160.0",
+        "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      transition: background 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* High-contrast vibrant studio backdrops (zero washed-out pastels) */
+    body.theme-royal {
+      background:
+        radial-gradient(circle at 26% 20%, rgba(124, 58, 237, 0.42) 0%, transparent 46%),
+        radial-gradient(circle at 78% 76%, rgba(37, 99, 235, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 50% 45%, #1e144b 0%, #100b2c 55%, #070517 100%);
+    }
+
+    body.theme-midnight {
+      background:
+        radial-gradient(circle at 22% 18%, rgba(139, 92, 246, 0.28) 0%, transparent 42%),
+        radial-gradient(circle at 80% 75%, rgba(6, 182, 212, 0.24) 0%, transparent 46%),
+        radial-gradient(circle at 50% 50%, #0f1326 0%, #070914 60%, #03040a 100%);
+    }
+
+    body.theme-iris {
+      background:
+        radial-gradient(circle at 24% 18%, rgba(167, 139, 250, 0.55) 0%, transparent 46%),
+        radial-gradient(circle at 82% 80%, rgba(79, 70, 229, 0.52) 0%, transparent 50%),
+        radial-gradient(circle at 50% 45%, #5b21b6 0%, #3b137a 52%, #1e0a45 100%);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #canvas-container.dragging {
+      cursor: grabbing;
+    }
+
+    #canvas-container.hover-interactive {
+      cursor: pointer;
+    }
+
+    /* High-contrast dark glassmorphic HUD for rich legibility over vibrant studio */
+    .glass-dock {
+      background: rgba(15, 18, 36, 0.72);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 18px 42px -12px rgba(4, 3, 18, 0.65),
+        0 4px 14px rgba(109, 40, 217, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .hud-btn {
+      color: #e2e8f0;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hud-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    .hud-btn.active {
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+      color: #ffffff;
+      box-shadow:
+        0 6px 18px -4px rgba(124, 58, 237, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .hud-btn.active-cyan {
+      background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px -4px rgba(6, 182, 212, 0.55);
+    }
+
+    /* Drawer & Popover animations */
+    #inspector-drawer {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    #inspector-drawer.closed {
+      transform: translateX(110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #inspector-drawer.open {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fade-pop {
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fade-pop.hidden-pop {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+      pointer-events: none;
+    }
+
+    .fade-pop.visible-pop {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Visualizer dot pulse */
+    @keyframes soundPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      50% { transform: scale(1.25); opacity: 1; box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+    }
+
+    .sound-dot-live {
+      animation: soundPulse 1.8s ease-in-out infinite;
+    }
+
+    /* Hide scrollbar in horizontal dock on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="theme-royal">
+
+  <!-- Three.js WebGL Canvas Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- =======================================================================
+       TOP FLOATING GLASSMORPHIC HUD NAVBAR
+       ======================================================================= -->
+  <header class="fixed top-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+
+    <!-- Top-Left: Brand Status Pill + Live Selection Counter -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <div class="glass-dock rounded-2xl px-3.5 py-2 flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-600/40 ring-1 ring-white/25">
+          <span class="text-white font-extrabold text-sm leading-none tracking-tight">r</span>
+        </div>
+        <div class="leading-tight">
+          <div class="text-xs font-bold text-white tracking-tight flex items-center gap-1.5">
+            <span>Estimates 3D</span>
+            <span class="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-violet-500/25 text-violet-200 border border-violet-400/30">Pro</span>
+          </div>
+          <div id="active-context-badge" class="text-[11px] font-medium text-violet-300">Estimates · All Records</div>
+        </div>
+      </div>
+
+      <!-- Dynamic Selection Pill (visible when 1+ rows checked) -->
+      <div id="selection-pill" class="hidden glass-dock rounded-2xl px-3 py-2 items-center gap-2 border-emerald-400/35">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="selection-count-text" class="text-xs font-semibold text-white">1 selected</span>
+        <button id="btn-clear-selection" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200 underline underline-offset-2 ml-1">Clear</button>
+      </div>
+    </div>
+
+    <!-- Top-Right: Studio Theme Switcher & Utility Controls -->
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <!-- Studio Theme Switcher -->
+      <div class="glass-dock rounded-2xl p-1 flex items-center gap-0.5" role="group" aria-label="Studio Themes">
+        <button data-theme="royal" class="theme-btn hud-btn active rounded-xl px-2.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5" title="Royal Studio Theme">
+          <span class="w-2 h-2 rounded-full bg-violet-300 ring-1 ring-white/60"></span>
+          <span>Royal</span>
+        </button>
+        <button data-theme="midnight" class="theme-btn hud-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5" title="Midnight Glass Theme">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 ring-1 ring-white/40"></span>
+          <span>Midnight</span>
+        </button>
+        <button data-theme="iris" class="theme-btn hud-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5" title="Vibrant Iris Theme">
+          <span class="w-2 h-2 rounded-full bg-fuchsia-400 ring-1 ring-white/40"></span>
+          <span>Iris</span>
+        </button>
+      </div>
+
+      <!-- Utility Controls -->
+      <div class="glass-dock rounded-2xl p-1 flex items-center gap-0.5">
+        <!-- 3D Cursor Toggle -->
+        <button id="btn-cursor" class="hud-btn active rounded-xl px-2.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5" title="Toggle 3D Glossy Cursor">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M4.5 3.5l14 6.5-6.2 2.2-2.2 6.2-5.6-14.9z"/>
+          </svg>
+          <span class="hidden md:inline">3D Cursor</span>
+        </button>
+
+        <!-- Sound Toggle with Visualizer Dot -->
+        <button id="btn-sound" class="hud-btn active rounded-xl px-2.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5" title="Toggle Procedural Sound (M)">
+          <span id="sound-viz-dot" class="w-2 h-2 rounded-full bg-emerald-400 sound-dot-live"></span>
+          <svg id="icon-sound-on" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"></path>
+          </svg>
+          <span class="hidden md:inline">Sound</span>
+        </button>
+
+        <!-- Snapshot PNG Export -->
+        <button id="btn-snapshot" class="hud-btn rounded-xl px-2.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5" title="Download Crisp PNG Snapshot">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l1.5-2h7L17 7h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+            <circle cx="12" cy="13" r="3.5"></circle>
+          </svg>
+          <span class="hidden lg:inline">Snapshot</span>
+        </button>
+
+        <!-- Keyboard Shortcuts Popover Toggle -->
+        <button id="btn-shortcuts" class="hud-btn rounded-xl w-7 h-7 flex items-center justify-center text-xs font-bold" title="Keyboard Shortcuts (?)">?</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       KEYBOARD SHORTCUTS POPOVER
+       ======================================================================= -->
+  <div id="shortcuts-popover" class="fade-pop hidden-pop fixed top-16 right-4 z-30 w-64 glass-dock rounded-2xl p-4 text-slate-100">
+    <div class="flex items-center justify-between mb-2.5">
+      <span class="text-xs font-bold uppercase tracking-wider text-violet-300">Shortcuts & Controls</span>
+      <button id="btn-close-shortcuts" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+    </div>
+    <div class="space-y-1.5 text-xs">
+      <div class="flex justify-between"><span class="text-slate-300">Camera Views</span><kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">1 – 4</kbd></div>
+      <div class="flex justify-between"><span class="text-slate-300">Trigger 3D Wave</span><kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">Space</kbd></div>
+      <div class="flex justify-between"><span class="text-slate-300">Explode 3D Layers</span><kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">E</kbd></div>
+      <div class="flex justify-between"><span class="text-slate-300">Cycle Studio Theme</span><kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">T</kbd></div>
+      <div class="flex justify-between"><span class="text-slate-300">Mute / Unmute Sound</span><kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">M</kbd></div>
+      <div class="flex justify-between"><span class="text-slate-300">Reset Camera & State</span><kbd class="px-1.5 py-0.5 rounded bg-white/10 font-mono text-[10px]">R</kbd></div>
+    </div>
+    <div class="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-slate-400 leading-relaxed">
+      Drag to orbit · Scroll to zoom · Click checkbox to select · Click row to inspect.
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       NOTIFICATION / SYSTEM FEEDBACK TOAST (Top-Center)
+       ======================================================================= -->
+  <div id="status-toast" class="fade-pop hidden-pop fixed top-16 left-1/2 -translate-x-1/2 z-30 glass-dock rounded-2xl px-4 py-2 text-xs font-medium text-white flex items-center gap-2">
+    <span id="status-toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="status-toast-msg">Action completed</span>
+  </div>
+
+  <!-- =======================================================================
+       ESTIMATE INSPECTOR SIDE DRAWER (Right Side)
+       ======================================================================= -->
+  <aside id="inspector-drawer" class="closed fixed top-16 right-4 bottom-20 z-30 w-[340px] max-w-[calc(100vw-2rem)] glass-dock rounded-3xl p-5 flex flex-col justify-between text-slate-100 overflow-y-auto">
+    <div>
+      <!-- Drawer Header -->
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="drawer-id" class="text-base font-bold text-white tracking-tight">Estimate #4103</span>
+            <span id="drawer-status-pill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Approved</span>
+          </div>
+          <div id="drawer-patient" class="text-xs text-violet-300 font-medium mt-0.5">Elena Rostova · DOB 04/12/1986</div>
+        </div>
+        <button id="drawer-close" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white flex items-center justify-center transition" aria-label="Close Inspector">✕</button>
+      </div>
+
+      <!-- Key Metadata Grid -->
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Service Date</div>
+          <div id="drawer-date" class="text-sm font-bold text-white mt-0.5">1/17/2023</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Procedures</div>
+          <div id="drawer-procs" class="text-sm font-bold text-white mt-0.5">3 CPT Codes</div>
+        </div>
+      </div>
+
+      <!-- Insurance Coverage Card -->
+      <div class="mt-3 rounded-2xl bg-white/5 border border-white/10 p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Insurance Product</span>
+          <span id="drawer-plan-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">In-Network</span>
+        </div>
+        <div id="drawer-insurance" class="text-sm font-bold text-white mt-1">BCBS PPO, EMI HEALTH</div>
+        <div id="drawer-cpt" class="text-[11px] text-slate-400 mt-1">CPT 99214 · 70553 · 36415</div>
+      </div>
+
+      <!-- Cost Breakdown Bar -->
+      <div class="mt-3 rounded-2xl bg-white/5 border border-white/10 p-3.5">
+        <div class="flex items-baseline justify-between mb-2">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cost Breakdown</span>
+          <span id="drawer-total" class="text-xs font-semibold text-slate-300">Total $6,850.00</span>
+        </div>
+
+        <!-- Stacked Visual Bar -->
+        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+          <div id="bar-insurance" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 transition-all duration-500" style="width: 72%"></div>
+          <div id="bar-patient" class="h-full bg-gradient-to-r from-violet-500 to-rose-500 transition-all duration-500" style="width: 28%"></div>
+        </div>
+
+        <div class="mt-3 space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Insurance Pays</span>
+            <span id="drawer-ins-pays" class="font-semibold text-white">$4,700.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-300 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Patient Responsibility</span>
+            <span id="drawer-pat-resp" class="font-bold text-violet-300">$2,150.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drawer Interactive Action Buttons -->
+    <div class="mt-5 pt-3 border-t border-white/10 flex flex-col gap-2">
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-drawer-approve" class="rounded-xl py-2.5 px-3 text-xs font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 active:scale-95 transition shadow-lg shadow-emerald-600/25">
+          ✓ Approve Estimate
+        </button>
+        <button id="btn-drawer-gfe" class="rounded-xl py-2.5 px-3 text-xs font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:brightness-110 active:scale-95 transition shadow-lg shadow-violet-600/30">
+          ↗ Send GFE
+        </button>
+      </div>
+      <button id="btn-drawer-close-bottom" class="rounded-xl py-2 px-3 text-xs font-semibold text-slate-300 bg-white/5 hover:bg-white/10 transition">
+        Close Inspector
+      </button>
+    </div>
+  </aside>
+
+  <!-- =======================================================================
+       BOTTOM FLOATING GLASSMORPHIC HUD DOCK (Cameras & 3D Actions)
+       ======================================================================= -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 max-w-[96vw]" aria-label="3D Camera and Scene Controls">
+    <div class="glass-dock rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+      <!-- Camera Presets -->
+      <button data-cam="hero" class="cam-btn hud-btn active rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap" title="Hero Angle (1)">Hero</button>
+      <button data-cam="front" class="cam-btn hud-btn rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap" title="Front View (2)">Front</button>
+      <button data-cam="iso" class="cam-btn hud-btn rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap" title="Isometric Showcase (3)">Iso</button>
+      <button data-cam="spine" class="cam-btn hud-btn rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap" title="Fluted Acrylic Spine Close-up (4)">Spine</button>
+
+      <!-- Auto-Orbit Toggle -->
+      <button id="btn-orbit" class="hud-btn rounded-xl px-2.5 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap" title="Toggle Smooth Auto-Orbit">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        <span class="hidden sm:inline">Orbit</span>
+      </button>
+
+      <div class="w-px h-5 bg-white/15 mx-1 shrink-0"></div>
+
+      <!-- 3D Interactive Actions -->
+      <button id="btn-explode" class="hud-btn rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap" title="Explode 3D Layers (E)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+        </svg>
+        <span>Explode 3D</span>
+      </button>
+
+      <button id="btn-wave" class="hud-btn rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap" title="Trigger Row Wave (Space)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"></path>
+        </svg>
+        <span>Wave</span>
+      </button>
+
+      <button id="btn-cascade" class="hud-btn active rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap" title="Toggle Waterfall Cascade vs Flat Stack">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h12M6 12h12M8 18h12"></path>
+        </svg>
+        <span id="cascade-label">Cascade</span>
+      </button>
+
+      <button id="btn-reset" class="hud-btn rounded-xl px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-slate-300 hover:text-white" title="Reset Scene (R)">
+        Reset
+      </button>
+    </div>
+  </nav>
+
+  <!-- =======================================================================
+       FLOATING CREDITS BADGE (Bottom-Right)
+       ======================================================================= -->
+  <a
+    href="https://sohrabzia.github.io/"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="fixed bottom-16 right-4 sm:bottom-4 sm:right-5 z-20 glass-dock rounded-2xl px-3.5 py-2 text-xs font-medium text-slate-300 hover:text-white hover:border-violet-400/50 transition-all duration-200 flex items-center gap-1.5 group"
+  >
+    <span class="text-slate-400">Credits:</span>
+    <span class="font-bold bg-gradient-to-r from-violet-300 to-cyan-300 bg-clip-text text-transparent group-hover:brightness-125">Soharab</span>
+    <svg class="w-3 h-3 text-violet-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"></path>
+    </svg>
+  </a>
+
+  <!-- =======================================================================
+       MAIN THREE.JS ES MODULE APPLICATION
+       ======================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    /**
+     * =========================================================================
+     * 1. PROCEDURAL WEB AUDIO API SOUND ENGINE
+     * =========================================================================
+     * Generates pitch-mapped pentatonic marimba/glass chimes on row hover,
+     * crisp tactile pops on clicks/checkboxes, warm major-7th shimmers on
+     * navbar tab switches, cascading arpeggios on Wave, and air swooshes.
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.unlocked = false;
+        this.lastHoverTime = 0;
+        // Bright lush C-major pentatonic spanning 2.5 octaves
+        this.pentatonic = [
+          261.63, 293.66, 329.63, 392.00, 440.00,
+          523.25, 587.33, 659.25, 783.99, 880.00,
+          1046.50, 1174.66, 1318.51
+        ];
+      }
+
+      unlock() {
+        if (this.unlocked) {
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          this.unlocked = true;
+        } catch (_) {}
+      }
+
+      setEnabled(val) {
+        this.enabled = val;
+        if (val) this.unlock();
+      }
+
+      // Pitch-mapped marimba/glass chime on row hover
+      playRowHover(index) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastHoverTime < 0.042) return;
+        this.lastHoverTime = now;
+
+        const noteIdx = Math.max(0, Math.min(this.pentatonic.length - 1, this.pentatonic.length - 1 - index));
+        const freq = this.pentatonic[noteIdx];
+
+        const osc = this.ctx.createOscillator();
+        const harmonic = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const harmGain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        harmonic.type = 'triangle';
+        harmonic.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.07, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+        harmGain.gain.setValueAtTime(0.0001, now);
+        harmGain.gain.linearRampToValueAtTime(0.018, now + 0.006);
+        harmGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+        osc.connect(gain);
+        harmonic.connect(harmGain);
+        harmGain.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        harmonic.start(now);
+        osc.stop(now + 0.4);
+        harmonic.stop(now + 0.18);
+      }
+
+      // Crisp tactile pop on click / checkbox
+      playClick(positive = true) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(positive ? 460 : 340, now);
+        osc.frequency.exponentialRampToValueAtTime(positive ? 940 : 210, now + 0.06);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.1, now + 0.007);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      }
+
+      // Warm Major-7th shimmer chord on 3D navbar tab switches & approvals
+      playMajor7Shimmer() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 987.77]; // C5, E5, G5, B5
+        notes.forEach((freq, i) => {
+          const t = now + i * 0.032;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.045, t + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.52);
+        });
+      }
+
+      // Cascading warm synth arpeggio synced to 3D wave ripple
+      playWaveArpeggio(count = 13) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const step = 0.04;
+        for (let i = 0; i < count; i++) {
+          const t = now + i * step;
+          const freq = this.pentatonic[i % this.pentatonic.length];
+
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2200, t);
+          filter.frequency.exponentialRampToValueAtTime(480, t + 0.34);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.046, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(t);
+          osc.stop(t + 0.4);
+        }
+      }
+
+      // Filtered air swoosh for Explode & Camera transitions
+      playSwoosh(rising = true) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const duration = 0.36;
+
+        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.45;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.setValueAtTime(1.8, now);
+        filter.frequency.setValueAtTime(rising ? 260 : 1450, now);
+        filter.frequency.exponentialRampToValueAtTime(rising ? 1550 : 280, now + duration);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + duration * 0.3);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        noise.start(now);
+        noise.stop(now + duration + 0.02);
+      }
+    }
+
+    const sound = new SoundEngine();
+    const unlockAudio = () => {
+      sound.unlock();
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, { passive: true });
+
+    /**
+     * =========================================================================
+     * 2. STUDIO THEMES (High-Contrast, Zero Washed-Out Pastels)
+     * =========================================================================
+     */
+    const THEMES = {
+      royal: {
+        name: 'Royal Studio',
+        bodyClass: 'theme-royal',
+        bgGradient: ['#2e1d6e', '#110c30', '#070517'],
+        chassisColor: 0xf4f2ff,
+        slabColor: 0xffffff,
+        headerSlabColor: 0xf5f3ff,
+        kpiSlabColor: 0xffffff,
+        spineBaseColor: 0x7c3aed,
+        spineEmissive: 0x4c1d95,
+        rimColor: 0x8b5cf6,
+        fillColor: 0x3b82f6,
+        keyIntensity: 1.55,
+        rimIntensity: 3.4,
+        rowGlowColor: 0x7c3aed,
+        rowGlowEmissive: 0x6d28d9,
+        canvas: {
+          navBg1: '#ffffff', navBg2: '#f5f3ff', navDivider: 'rgba(109, 40, 217, 0.16)',
+          inkPrimary: '#0f172a', inkSecondary: '#334155', inkMuted: '#64748b',
+          accent: '#6d28d9', accentBright: '#7c3aed',
+          cardBg1: '#ffffff', cardBg2: '#f8f7ff',
+          cardHover1: '#ffffff', cardHover2: '#ede9fe',
+          cardChecked1: '#f5f3ff', cardChecked2: '#e9d5ff',
+          headerBg: '#f5f3ff',
+          btnBg: '#ffffff', btnBorder: 'rgba(109, 40, 217, 0.22)',
+          searchBg: '#f1f5f9', searchText: '#475569'
+        }
+      },
+      midnight: {
+        name: 'Midnight Glass',
+        bodyClass: 'theme-midnight',
+        bgGradient: ['#1a1638', '#090c1c', '#03040a'],
+        chassisColor: 0x0f172a,
+        slabColor: 0x161e35,
+        headerSlabColor: 0x11182c,
+        kpiSlabColor: 0x161f38,
+        spineBaseColor: 0x06b6d4,
+        spineEmissive: 0x4f46e5,
+        rimColor: 0x06b6d4,
+        fillColor: 0x8b5cf6,
+        keyIntensity: 1.35,
+        rimIntensity: 4.0,
+        rowGlowColor: 0x06b6d4,
+        rowGlowEmissive: 0x7c3aed,
+        canvas: {
+          navBg1: '#151c32', navBg2: '#0f1526', navDivider: 'rgba(6, 182, 212, 0.25)',
+          inkPrimary: '#f8fafc', inkSecondary: '#cbd5e1', inkMuted: '#94a3b8',
+          accent: '#38bdf8', accentBright: '#8b5cf6',
+          cardBg1: '#172038', cardBg2: '#12192e',
+          cardHover1: '#1e2948', cardHover2: '#1a2342',
+          cardChecked1: '#231f4a', cardChecked2: '#1a274d',
+          headerBg: '#12192e',
+          btnBg: '#1e2942', btnBorder: 'rgba(56, 189, 248, 0.35)',
+          searchBg: '#0f172a', searchText: '#94a3b8'
+        }
+      },
+      iris: {
+        name: 'Vibrant Iris',
+        bodyClass: 'theme-iris',
+        bgGradient: ['#6d28d9', '#3b137a', '#1e0a45'],
+        chassisColor: 0xf7f5ff,
+        slabColor: 0xffffff,
+        headerSlabColor: 0xf3efff,
+        kpiSlabColor: 0xffffff,
+        spineBaseColor: 0x9333ea,
+        spineEmissive: 0x6b21a8,
+        rimColor: 0xc084fc,
+        fillColor: 0x4f46e5,
+        keyIntensity: 1.6,
+        rimIntensity: 3.6,
+        rowGlowColor: 0x9333ea,
+        rowGlowEmissive: 0x7e22ce,
+        canvas: {
+          navBg1: '#ffffff', navBg2: '#f4eeff', navDivider: 'rgba(126, 34, 206, 0.2)',
+          inkPrimary: '#0f172a', inkSecondary: '#1e293b', inkMuted: '#475569',
+          accent: '#7e22ce', accentBright: '#9333ea',
+          cardBg1: '#ffffff', cardBg2: '#faf5ff',
+          cardHover1: '#ffffff', cardHover2: '#f3e8ff',
+          cardChecked1: '#f3e8ff', cardChecked2: '#e9d5ff',
+          headerBg: '#f3e8ff',
+          btnBg: '#ffffff', btnBorder: 'rgba(126, 34, 206, 0.28)',
+          searchBg: '#f3e8ff', searchText: '#581c87'
+        }
+      }
+    };
+
+    const THEME_ORDER = ['royal', 'midnight', 'iris'];
+
+    /**
+     * =========================================================================
+     * 3. HEALTHCARE ESTIMATES DATASET & NAVBAR / FILTER PRESETS
+     * =========================================================================
+     */
+    const BASE_ROWS = [
+      { id: 4101, patient: 'Elena Rostova',    dob: '04/12/1986', date: '1/18/2023', procs: 3,  cpt: '99214 · 70553 · 36415', badge: null, insurance: 'EMI HEALTH',           insColor: '#2563EB', total: 5420.00, amount: 1840.50, status: 'Approved', category: 'completed',  assigned: 'me',         checked: false },
+      { id: 4102, patient: 'Marcus Vance',     dob: '11/03/1979', date: '1/18/2023', procs: 1,  cpt: '99213',                 badge: null, insurance: 'Purple Cross',         insColor: '#7C3AED', total: 1280.00, amount: 420.00,  status: 'Pending',  category: 'incomplete', assigned: 'unassigned', checked: false },
+      { id: 4103, patient: 'Sophia Chen',      dob: '08/21/1991', date: '1/17/2023', procs: 2,  cpt: '73721 · 99204',         badge: 2,    insurance: 'BCBS PPO, EMI HEALTH', insColor: '#4F46E5', total: 6850.00, amount: 2150.00, status: 'Approved', category: 'completed',  assigned: 'me',         checked: false },
+      { id: 4104, patient: 'Liam O’Connor',    dob: '02/14/1968', date: '1/17/2023', procs: 3,  cpt: '45378 · 88305 · 00812', badge: 2,    insurance: 'BCBS PPO, EMI HEALTH', insColor: '#4F46E5', total: 11400.00,amount: 3680.25, status: 'Sent',     category: 'completed',  assigned: 'me',         checked: false },
+      { id: 4105, patient: 'Aria Patel',       dob: '06/30/1983', date: '1/17/2023', procs: 11, cpt: '29881 · 73721 · 97110', badge: 2,    insurance: 'BCBS PPO',             insColor: '#2563EB', total: 24800.00,amount: 8420.80, status: 'Approved', category: 'completed',  assigned: 'all',        checked: false },
+      { id: 4106, patient: 'Daniel Kim',       dob: '09/09/1995', date: '1/17/2023', procs: 1,  cpt: '93000',                 badge: null, insurance: 'EMI HEALTH',           insColor: '#0EA5E9', total: 1850.00, amount: 690.00,  status: 'Review',   category: 'incomplete', assigned: 'me',         checked: false },
+      { id: 4107, patient: 'Margaret Holloway',dob: '01/27/1954', date: '1/17/2023', procs: 3,  cpt: '66984 · 92014 · 76519', badge: 2,    insurance: 'AARP Supplemental',    insColor: '#F43F5E', total: 5120.00, amount: 1540.00, status: 'Approved', category: 'completed',  assigned: 'all',        checked: false },
+      { id: 4108, patient: 'Arthur Pendelton', dob: '12/15/1951', date: '1/17/2023', procs: 3,  cpt: '93306 · 93015 · 80053', badge: 2,    insurance: 'AARP Supplemental',    insColor: '#F43F5E', total: 6400.00, amount: 1920.40, status: 'Sent',     category: 'completed',  assigned: 'me',         checked: false },
+      { id: 4109, patient: 'Chloe Sterling',   dob: '05/04/1988', date: '3/4/2026',  procs: 3,  cpt: '74177 · 99215 · 85025', badge: 2,    insurance: 'AARP Supplemental',    insColor: '#F43F5E', total: 8900.00, amount: 2745.00, status: 'Pending',  category: 'incomplete', assigned: 'unassigned', checked: false },
+      { id: 4110, patient: 'Robert Alvarez',   dob: '07/19/1958', date: '1/16/2023', procs: 3,  cpt: '71260 · 94060 · 99214', badge: 2,    insurance: 'AARP Supplemental',    insColor: '#F43F5E', total: 4320.00, amount: 1310.75, status: 'Approved', category: 'completed',  assigned: 'all',        checked: false },
+      { id: 4111, patient: 'Nadia Mansour',    dob: '10/11/1990', date: '1/17/2023', procs: 3,  cpt: '76856 · 99213 · 81001', badge: null, insurance: 'Purple Cross',         insColor: '#7C3AED', total: 3150.00, amount: 980.00,  status: 'Approved', category: 'completed',  assigned: 'me',         checked: false },
+      { id: 4112, patient: 'Julian Mercer',    dob: '03/22/1976', date: '1/17/2023', procs: 2,  cpt: '99203 · 72100',         badge: null, insurance: 'Self Pay',             insColor: '#10B981', total: 1150.00, amount: 1150.00, status: 'Review',   category: 'incomplete', assigned: 'unassigned', checked: false },
+      { id: 4113, patient: 'Hannah Brooks',    dob: '08/05/1984', date: '1/17/2023', procs: 1,  cpt: '77067',                 badge: null, insurance: 'Aetna PPO',            insColor: '#6366F1', total: 2490.00, amount: 760.50,  status: 'Sent',     category: 'completed',  assigned: 'all',        checked: false }
+    ];
+
+    const NAV_TABS = [
+      { key: 'estimates',   label: 'Estimates',   kpi: { estimates: 1452, resp: 1725261.49, collected: 16532.83, outstanding: 22035.15 } },
+      { key: 'patients',    label: 'Patients',    kpi: { estimates: 1840, resp: 2140980.00, collected: 24810.40, outstanding: 18920.50 } },
+      { key: 'payers',      label: 'Payers',      kpi: { estimates: 894,  resp: 1148320.60, collected: 11490.20, outstanding: 14320.80 } },
+      { key: 'claims',      label: 'Claims',      kpi: { estimates: 628,  resp: 942150.30,  collected: 31240.00, outstanding: 9840.25  } },
+      { key: 'eligibility', label: 'Eligibility', kpi: { estimates: 2195, resp: 1580420.10, collected: 19450.00, outstanding: 7120.00  } },
+      { key: 'billing',     label: 'Billing',     kpi: { estimates: 1120, resp: 1390840.80, collected: 48290.65, outstanding: 16410.90 } },
+      { key: 'analytics',   label: 'Analytics',   kpi: { estimates: 2640, resp: 3180412.75, collected: 64820.15, outstanding: 21450.00 } }
+    ];
+
+    const FILTER_KPI = {
+      'all':                 { label: 'All Records',        kpi: { estimates: 1452, resp: 1725261.49, collected: 16532.83, outstanding: 22035.15 } },
+      'gfe-completed':       { label: 'GFE - Completed',    kpi: { estimates: 1128, resp: 1384910.20, collected: 14210.50, outstanding: 8420.00  } },
+      'gfe-incomplete':      { label: 'GFE - Incomplete',   kpi: { estimates: 324,  resp: 340351.29,  collected: 2322.33,  outstanding: 13615.15 } },
+      'add-filter':          { label: 'High Value (> $1k)', kpi: { estimates: 742,  resp: 1294800.00, collected: 12980.40, outstanding: 15110.25 } },
+      'dates-all':           { label: 'All Dates',          kpi: { estimates: 1452, resp: 1725261.49, collected: 16532.83, outstanding: 22035.15 } },
+      'assigned-all':        { label: 'Assigned: All',      kpi: { estimates: 1452, resp: 1725261.49, collected: 16532.83, outstanding: 22035.15 } },
+      'assigned-me':         { label: 'Assigned: Me',       kpi: { estimates: 486,  resp: 612480.90,  collected: 7845.10,  outstanding: 6912.40  } },
+      'assigned-unassigned': { label: 'Unassigned',         kpi: { estimates: 198,  resp: 218740.15,  collected: 1140.00,  outstanding: 9840.75  } }
+    };
+
+    const appState = {
+      theme: 'royal',
+      activeTab: 'estimates',
+      activeFilter: 'all',
+      activeAssigned: 'assigned-all',
+      exploded: false,
+      explodeAmount: 0,
+      cascadeMode: true,
+      cascadeAmount: 1,
+      autoOrbit: false,
+      show3DCursor: true,
+      headerChecked: false,
+      inspectedRowId: null,
+      rows: BASE_ROWS.map(r => ({ ...r, dimmed: false })),
+      kpiCurrent: { ...NAV_TABS[0].kpi },
+      kpiTarget: { ...NAV_TABS[0].kpi }
+    };
+
+    /**
+     * =========================================================================
+     * 4. GEOMETRY & CANVAS DRAWING HELPERS
+     * =========================================================================
+     */
+    function createRoundedRectShape(width, height, radius) {
+      const shape = new THREE.Shape();
+      const x = -width / 2;
+      const y = -height / 2;
+      const r = Math.min(radius, width / 2, height / 2);
+      shape.moveTo(x + r, y);
+      shape.lineTo(x + width - r, y);
+      shape.quadraticCurveTo(x + width, y, x + width, y + r);
+      shape.lineTo(x + width, y + height - r);
+      shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+      shape.lineTo(x + r, y + height);
+      shape.quadraticCurveTo(x, y + height, x, y + height - r);
+      shape.lineTo(x, y + r);
+      shape.quadraticCurveTo(x, y, x + r, y);
+      return shape;
+    }
+
+    function createRoundedSlabGeometry(width, height, depth, radius, bevelSize = 0.024) {
+      const shape = createRoundedRectShape(width, height, radius);
+      const geom = new THREE.ExtrudeGeometry(shape, {
+        depth,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        steps: 1,
+        bevelSize,
+        bevelThickness: bevelSize
+      });
+      geom.center();
+      return geom;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    const fmtCurrency = (v) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = (v) => Math.round(v).toLocaleString('en-US');
+
+    /**
+     * =========================================================================
+     * 5. CINEMA-GRADE THREE.JS RENDERER, ENVIRONMENT & STUDIO LIGHTING
+     * =========================================================================
+     */
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 140);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    container.appendChild(renderer.domElement);
+
+    const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
+
+    // Authentic glossy studio reflections via PMREMGenerator + RoomEnvironment
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+    scene.environment = envRT.texture;
+    roomEnv.dispose();
+    pmremGenerator.dispose();
+
+    // Smooth OrbitControls with damping
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.rotateSpeed = 0.65;
+    controls.zoomSpeed = 0.85;
+    controls.panSpeed = 0.55;
+    controls.minDistance = 5.5;
+    controls.maxDistance = 24;
+    controls.maxPolarAngle = Math.PI * 0.78;
+    controls.minPolarAngle = Math.PI * 0.18;
+    controls.autoRotate = false;
+    controls.autoRotateSpeed = 0.9;
+
+    // Multi-point Cinema Studio Lighting
+    const hemiLight = new THREE.HemisphereLight(0xf8faff, 0x3b2a82, 0.72);
+    hemiLight.position.set(0, 14, 8);
+    scene.add(hemiLight);
+
+    // Crisp Directional Key Light casting 2048x2048 soft shadows
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    keyLight.position.set(-5.8, 9.8, 12.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 38;
+    keyLight.shadow.camera.left = -10.5;
+    keyLight.shadow.camera.right = 10.5;
+    keyLight.shadow.camera.top = 10.5;
+    keyLight.shadow.camera.bottom = -10.5;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.radius = 3.5;
+    scene.add(keyLight);
+
+    // Cool Sapphire Fill Light (right side)
+    const fillLight = new THREE.DirectionalLight(0x3b82f6, 0.75);
+    fillLight.position.set(10, -2.5, 7);
+    scene.add(fillLight);
+
+    // Electric-Violet Rim Light catching the 8-layer fluted acrylic spine on left
+    const rimLight = new THREE.PointLight(0x8b5cf6, 3.4, 30, 1.5);
+    rimLight.position.set(-8.2, -0.8, 4.2);
+    scene.add(rimLight);
+
+    // Top-right accent glint light
+    const topGlintLight = new THREE.PointLight(0xa78bfa, 1.6, 26, 1.5);
+    topGlintLight.position.set(5.5, 7.2, 6.0);
+    scene.add(topGlintLight);
+
+    // Dynamic Specular Pointer Light following the 3D cursor over the dashboard
+    const pointerLight = new THREE.PointLight(0x93c5fd, 2.2, 8.5, 1.8);
+    pointerLight.position.set(1.5, -0.5, 2.6);
+    scene.add(pointerLight);
+
+    /**
+     * =========================================================================
+     * 6. FLOATING BACKGROUND 3D STUDIO SHAPES (Glass Torus, Prism, Spheres)
+     * =========================================================================
+     */
+    const bgGroup = new THREE.Group();
+    scene.add(bgGroup);
+    const bgFloaters = [];
+
+    const frostedGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x7c3aed,
+      emissive: 0x2e1065,
+      emissiveIntensity: 0.35,
+      roughness: 0.18,
+      metalness: 0.08,
+      transmission: 0.55,
+      thickness: 1.4,
+      ior: 1.45,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.12
+    });
+
+    const prismMat = new THREE.MeshPhysicalMaterial({
+      color: 0x4f46e5,
+      emissive: 0x1e1b4b,
+      emissiveIntensity: 0.4,
+      roughness: 0.14,
+      metalness: 0.18,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.1
+    });
+
+    const glowOrbMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x2563eb,
+      emissiveIntensity: 0.65,
+      roughness: 0.25,
+      metalness: 0.1
+    });
+
+    // Frosted glass torus top-left
+    const bgTorus = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.72, 32, 72), frostedGlassMat);
+    bgTorus.position.set(-7.6, 4.9, -5.8);
+    bgTorus.rotation.set(0.55, 0.45, 0.2);
+    bgGroup.add(bgTorus);
+    bgFloaters.push({ mesh: bgTorus, basePos: bgTorus.position.clone(), speed: 0.42, amp: 0.34, rotSpeed: 0.1 });
+
+    // Beveled hexagonal prism bottom-right
+    const bgPrism = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 2.8, 6, 1), prismMat);
+    bgPrism.position.set(8.2, -3.6, -5.6);
+    bgPrism.rotation.set(0.6, 0.3, 0.85);
+    bgGroup.add(bgPrism);
+    bgFloaters.push({ mesh: bgPrism, basePos: bgPrism.position.clone(), speed: 0.52, amp: 0.32, rotSpeed: 0.14 });
+
+    // Luminous sphere bottom-left
+    const bgOrbBL = new THREE.Mesh(new THREE.SphereGeometry(2.05, 36, 36), frostedGlassMat);
+    bgOrbBL.position.set(-8.1, -3.9, -5.2);
+    bgGroup.add(bgOrbBL);
+    bgFloaters.push({ mesh: bgOrbBL, basePos: bgOrbBL.position.clone(), speed: 0.36, amp: 0.26, rotSpeed: 0.05 });
+
+    // Electric sapphire orb top-right
+    const bgOrbTR = new THREE.Mesh(new THREE.SphereGeometry(1.15, 32, 32), glowOrbMat);
+    bgOrbTR.position.set(7.4, 4.8, -6.2);
+    bgGroup.add(bgOrbTR);
+    bgFloaters.push({ mesh: bgOrbTR, basePos: bgOrbTR.position.clone(), speed: 0.58, amp: 0.38, rotSpeed: 0.06 });
+
+    /**
+     * =========================================================================
+     * 7. 3D DASHBOARD ROOT & 8-LAYER FLUTED TRANSLUCENT ACRYLIC SPINE
+     * =========================================================================
+     */
+    const dashboardRoot = new THREE.Group();
+    scene.add(dashboardRoot);
+
+    const PANEL_W = 11.8;
+    const PANEL_H = 8.55;
+    const PANEL_D = 0.22;
+
+    // High-contrast ribbed acrylic wave texture for the fluted spine
+    function createFlutedSpineTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 256, 0);
+      grad.addColorStop(0, '#4c1d95');
+      grad.addColorStop(0.5, '#7c3aed');
+      grad.addColorStop(1, '#a78bfa');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 256, 1024);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = 3.5;
+      for (let y = -30; y < 1060; y += 20) {
+        ctx.beginPath();
+        for (let x = 0; x <= 256; x += 8) {
+          const wy = y + Math.sin(x * 0.05) * 8;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    const flutedTex = createFlutedSpineTexture();
+    const flutedLayers = [];
+    const FLUTED_COUNT = 8;
+    const sharedSpineGeom = createRoundedSlabGeometry(PANEL_W + 0.08, PANEL_H - 0.1, 0.04, 0.34, 0.018);
+
+    for (let i = 0; i < FLUTED_COUNT; i++) {
+      const isOuter = i === FLUTED_COUNT - 1;
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(0x7c3aed).offsetHSL(i * 0.008, 0.05, -i * 0.025),
+        emissive: new THREE.Color(0x4c1d95),
+        emissiveIntensity: 0.25 + (isOuter ? 0.2 : 0),
+        map: isOuter ? flutedTex : null,
+        roughness: 0.14,
+        metalness: 0.06,
+        transmission: 0.52,
+        thickness: 0.45,
+        ior: 1.5,
+        transparent: true,
+        opacity: 0.78 - i * 0.045,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.1
+      });
+      const mesh = new THREE.Mesh(sharedSpineGeom, mat);
+      const baseZ = -0.14 - i * 0.075;
+      const baseX = -0.07 - i * 0.06;
+      const baseY = -0.02 - i * 0.008;
+      mesh.position.set(baseX, baseY, baseZ);
+      mesh.receiveShadow = true;
+      dashboardRoot.add(mesh);
+      flutedLayers.push({ mesh, mat, basePos: new THREE.Vector3(baseX, baseY, baseZ), index: i });
+    }
+
+    // Main Dashboard Chassis Slab
+    const chassisMat = new THREE.MeshPhysicalMaterial({
+      color: THEMES.royal.chassisColor,
+      roughness: 0.26,
+      metalness: 0.04,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.22
+    });
+    const chassisMesh = new THREE.Mesh(
+      createRoundedSlabGeometry(PANEL_W, PANEL_H, PANEL_D, 0.3, 0.036),
+      chassisMat
+    );
+    chassisMesh.receiveShadow = true;
+    chassisMesh.castShadow = true;
+    dashboardRoot.add(chassisMesh);
+
+    const interactiveObjects = [];
+    function addHitbox(parent, w, h, x, y, z, userData) {
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      mesh.position.set(x, y, z);
+      mesh.userData = userData;
+      parent.add(mesh);
+      interactiveObjects.push(mesh);
+      return mesh;
+    }
+
+    /**
+     * =========================================================================
+     * 8. EXPANDED 3D TOP NAVBAR (7 Interactive Tabs + Search, Bell, Avatar)
+     * =========================================================================
+     */
+    const NAV_W = PANEL_W - 0.1;
+    const NAV_H = 0.88;
+    const navCanvas = document.createElement('canvas');
+    navCanvas.width = 2048;
+    navCanvas.height = 152;
+    const navCtx = navCanvas.getContext('2d');
+    const navTexture = new THREE.CanvasTexture(navCanvas);
+    navTexture.colorSpace = THREE.SRGBColorSpace;
+    navTexture.anisotropy = maxAnisotropy;
+
+    // Tab horizontal layout in canvas coordinates (2048px wide)
+    const NAV_TAB_POS = [
+      { key: 'estimates',   label: 'Estimates',   x: 162,  w: 158 },
+      { key: 'patients',    label: 'Patients',    x: 332,  w: 138 },
+      { key: 'payers',      label: 'Payers',      x: 482,  w: 118 },
+      { key: 'claims',      label: 'Claims',      x: 612,  w: 118 },
+      { key: 'eligibility', label: 'Eligibility', x: 742,  w: 146 },
+      { key: 'billing',     label: 'Billing',     x: 900,  w: 116 },
+      { key: 'analytics',   label: 'Analytics',   x: 1028, w: 148 }
+    ];
+
+    function renderTopNav() {
+      const th = THEMES[appState.theme].canvas;
+      const ctx = navCtx;
+      const w = navCanvas.width;
+      const h = navCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Crisp navbar background
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, th.navBg1);
+      grad.addColorStop(1, th.navBg2);
+      ctx.fillStyle = grad;
+      drawRoundRect(ctx, 4, 4, w - 8, h - 8, 28);
+      ctx.fill();
+
+      // Bottom hairline divider
+      ctx.fillStyle = th.navDivider;
+      ctx.fillRect(18, h - 5, w - 36, 4);
+
+      // Glossy Electric-Violet 'r' Brand Icon
+      const cx = 82;
+      const cy = h / 2;
+      const logoGrad = ctx.createLinearGradient(cx - 32, cy - 32, cx + 32, cy + 32);
+      logoGrad.addColorStop(0, '#7c3aed');
+      logoGrad.addColorStop(1, '#4f46e5');
+      ctx.fillStyle = logoGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 40px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('r', cx, cy + 1);
+
+      // 7 Interactive Tabs with glowing active pill
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      NAV_TAB_POS.forEach(tab => {
+        const isActive = appState.activeTab === tab.key;
+        const midX = tab.x + tab.w / 2;
+
+        if (isActive) {
+          const pillGrad = ctx.createLinearGradient(tab.x, cy - 26, tab.x + tab.w, cy + 26);
+          pillGrad.addColorStop(0, '#7c3aed');
+          pillGrad.addColorStop(1, '#4f46e5');
+          ctx.fillStyle = pillGrad;
+          drawRoundRect(ctx, tab.x, cy - 28, tab.w, 56, 18);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 26px Inter, sans-serif';
+          ctx.fillText(tab.label, midX, cy + 1);
+        } else {
+          ctx.fillStyle = th.inkSecondary;
+          ctx.font = '600 25px Inter, sans-serif';
+          ctx.fillText(tab.label, midX, cy + 1);
+        }
+      });
+
+      // Right-Side Indicator 1: Search ⌘K Pill
+      const sx = 1495;
+      const sw = 245;
+      ctx.fillStyle = th.searchBg;
+      drawRoundRect(ctx, sx, cy - 26, sw, 52, 16);
+      ctx.fill();
+      ctx.strokeStyle = th.btnBorder;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = th.searchText;
+      ctx.font = '600 23px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('🔍  Search', sx + 22, cy + 1);
+
+      ctx.fillStyle = appState.theme === 'midnight' ? 'rgba(255,255,255,0.12)' : 'rgba(109,40,217,0.12)';
+      drawRoundRect(ctx, sx + sw - 64, cy - 16, 50, 32, 8);
+      ctx.fill();
+      ctx.fillStyle = th.accent;
+      ctx.font = '700 19px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⌘K', sx + sw - 39, cy + 1);
+
+      // Right-Side Indicator 2: Notification Bell + Vivid Coral Badge ('3')
+      const bx = 1812;
+      ctx.fillStyle = th.searchBg;
+      ctx.beginPath();
+      ctx.arc(bx, cy, 27, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bell icon stroke
+      ctx.strokeStyle = th.inkPrimary;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(bx, cy - 3, 10, Math.PI, 0);
+      ctx.lineTo(bx + 12, cy + 9);
+      ctx.lineTo(bx - 12, cy + 9);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Vivid coral badge '3'
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(bx + 18, cy - 16, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('3', bx + 18, cy - 15);
+
+      // Right-Side Indicator 3: User Avatar Badge ('SZ')
+      const ax = 1922;
+      const avGrad = ctx.createLinearGradient(ax - 28, cy - 28, ax + 28, cy + 28);
+      avGrad.addColorStop(0, '#10b981');
+      avGrad.addColorStop(1, '#2563eb');
+      ctx.fillStyle = avGrad;
+      ctx.beginPath();
+      ctx.arc(ax, cy, 29, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 24px Inter, sans-serif';
+      ctx.fillText('SZ', ax, cy + 1);
+
+      navTexture.needsUpdate = true;
+    }
+
+    renderTopNav();
+
+    const navBarGroup = new THREE.Group();
+    const navBarBaseZ = PANEL_D / 2 + 0.045;
+    navBarGroup.position.set(0, PANEL_H / 2 - NAV_H / 2 - 0.05, navBarBaseZ);
+    dashboardRoot.add(navBarGroup);
+
+    const navPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(NAV_W, NAV_H),
+      new THREE.MeshStandardMaterial({ map: navTexture, roughness: 0.25, metalness: 0.02, transparent: true })
+    );
+    navBarGroup.add(navPlane);
+
+    // Map canvas X coordinates -> 3D local X coordinates on navBarGroup
+    const canvasXToNavX = (cx) => ((cx / navCanvas.width) - 0.5) * NAV_W;
+
+    NAV_TAB_POS.forEach(tab => {
+      const worldW = (tab.w / navCanvas.width) * NAV_W;
+      const worldX = canvasXToNavX(tab.x + tab.w / 2);
+      addHitbox(navBarGroup, worldW, 0.7, worldX, 0, 0.03, { type: 'navTab', key: tab.key });
+    });
+
+    // Hitboxes for Search ⌘K, Notification Bell, and Avatar
+    addHitbox(navBarGroup, (245 / 2048) * NAV_W, 0.65, canvasXToNavX(1495 + 122), 0, 0.03, { type: 'navUtil', util: 'search' });
+    addHitbox(navBarGroup, 0.52, 0.65, canvasXToNavX(1812), 0, 0.03, { type: 'navUtil', util: 'notifications' });
+    addHitbox(navBarGroup, 0.56, 0.65, canvasXToNavX(1922), 0, 0.03, { type: 'navUtil', util: 'avatar' });
+
+    /**
+     * =========================================================================
+     * 9. INTERACTIVE 3D LEFT SIDEBAR
+     * =========================================================================
+     */
+    const SIDEBAR_W = 2.82;
+    const SIDEBAR_H = PANEL_H - NAV_H - 0.16;
+    const sidebarGroup = new THREE.Group();
+    const sidebarBaseZ = PANEL_D / 2 + 0.03;
+    sidebarGroup.position.set(-PANEL_W / 2 + SIDEBAR_W / 2 + 0.16, -NAV_H / 2 - 0.04, sidebarBaseZ);
+    dashboardRoot.add(sidebarGroup);
+
+    const sideCanvas = document.createElement('canvas');
+    sideCanvas.width = 600;
+    sideCanvas.height = 1520;
+    const sideCtx = sideCanvas.getContext('2d');
+    const sideTexture = new THREE.CanvasTexture(sideCanvas);
+    sideTexture.colorSpace = THREE.SRGBColorSpace;
+    sideTexture.anisotropy = maxAnisotropy;
+
+    function renderSidebarText() {
+      const th = THEMES[appState.theme].canvas;
+      const ctx = sideCtx;
+      const w = sideCanvas.width;
+      const h = sideCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Active Module Heading
+      const headingText = NAV_TABS.find(t => t.key === appState.activeTab)?.label || 'Estimates';
+      ctx.fillStyle = th.inkPrimary;
+      ctx.font = '800 62px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(headingText, 36, 44);
+
+      // Subheading: View
+      ctx.fillStyle = th.inkSecondary;
+      ctx.font = '700 32px Inter, sans-serif';
+      ctx.fillText('View', 40, 162);
+
+      // Private ^
+      ctx.fillStyle = th.inkMuted;
+      ctx.font = '600 26px Inter, sans-serif';
+      ctx.fillText('Private', 44, 238);
+      ctx.strokeStyle = th.accent;
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.moveTo(450, 258); ctx.lineTo(462, 245); ctx.lineTo(474, 258);
+      ctx.stroke();
+
+      // Shared ^
+      ctx.fillStyle = th.inkMuted;
+      ctx.fillText('Shared', 44, 412);
+      ctx.beginPath();
+      ctx.moveTo(450, 432); ctx.lineTo(462, 419); ctx.lineTo(474, 432);
+      ctx.stroke();
+
+      // GFE - Completed
+      const isComp = appState.activeFilter === 'gfe-completed';
+      ctx.fillStyle = isComp ? th.accentBright : th.accent;
+      ctx.font = isComp ? '800 30px Inter, sans-serif' : '600 29px Inter, sans-serif';
+      ctx.fillText(isComp ? '●  GFE - Completed' : 'GFE - Completed', 52, 490);
+
+      // GFE - Incomplete
+      const isIncomp = appState.activeFilter === 'gfe-incomplete';
+      ctx.fillStyle = isIncomp ? '#f43f5e' : th.accent;
+      ctx.font = isIncomp ? '800 30px Inter, sans-serif' : '600 29px Inter, sans-serif';
+      ctx.fillText(isIncomp ? '●  GFE - Incomplete' : 'GFE - Incomplete', 52, 574);
+
+      // Date created
+      ctx.fillStyle = th.inkMuted;
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText('Date created', 42, 926);
+      ctx.fillStyle = th.inkPrimary;
+      ctx.font = '600 30px Inter, sans-serif';
+      ctx.fillText('All Dates', 68, 992);
+
+      // Assigned users
+      ctx.fillStyle = th.inkMuted;
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText('Assigned users', 42, 1110);
+
+      // Me
+      const isMe = appState.activeAssigned === 'assigned-me';
+      ctx.fillStyle = isMe ? th.accentBright : th.accent;
+      ctx.font = isMe ? '800 30px Inter, sans-serif' : '600 30px Inter, sans-serif';
+      ctx.fillText(isMe ? '●  Me' : 'Me', 68, 1280);
+
+      // Unassigned
+      const isUn = appState.activeAssigned === 'assigned-unassigned';
+      ctx.fillStyle = isUn ? '#f43f5e' : th.accent;
+      ctx.font = isUn ? '800 30px Inter, sans-serif' : '600 30px Inter, sans-serif';
+      ctx.fillText(isUn ? '●  Unassigned' : 'Unassigned', 68, 1362);
+
+      sideTexture.needsUpdate = true;
+    }
+
+    renderSidebarText();
+
+    const sidebarPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(SIDEBAR_W, SIDEBAR_H),
+      new THREE.MeshStandardMaterial({ map: sideTexture, transparent: true, roughness: 0.4 })
+    );
+    sidebarGroup.add(sidebarPlane);
+
+    // Helper for raised 3D sidebar pill buttons
+    const sidebar3DButtons = [];
+    function create3DButton(width, height, depth, label, alignLeft = false, primaryAccent = false) {
+      const g = new THREE.Group();
+      const slabMat = new THREE.MeshPhysicalMaterial({
+        color: primaryAccent ? 0x6d28d9 : THEMES.royal.slabColor,
+        roughness: 0.22,
+        metalness: 0.05,
+        clearcoat: 0.7
+      });
+      const slab = new THREE.Mesh(createRoundedSlabGeometry(width, height, depth, 0.1, 0.016), slabMat);
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      g.add(slab);
+
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 128;
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+
+      const redraw = () => {
+        const th = THEMES[appState.theme].canvas;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 512, 128);
+        if (primaryAccent) {
+          const gr = ctx.createLinearGradient(0, 0, 512, 128);
+          gr.addColorStop(0, '#7c3aed');
+          gr.addColorStop(1, '#4f46e5');
+          ctx.fillStyle = gr;
+        } else {
+          ctx.fillStyle = th.btnBg;
+        }
+        drawRoundRect(ctx, 2, 2, 508, 124, 24);
+        ctx.fill();
+
+        if (!primaryAccent) {
+          ctx.strokeStyle = th.btnBorder;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = primaryAccent ? '#ffffff' : th.accent;
+        ctx.font = '700 44px Inter, sans-serif';
+        ctx.textBaseline = 'middle';
+        if (alignLeft) {
+          ctx.textAlign = 'left';
+          ctx.fillText(label, 42, 66);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(label, 256, 66);
+        }
+        tex.needsUpdate = true;
+        slabMat.color.setHex(primaryAccent ? 0x6d28d9 : THEMES[appState.theme].slabColor);
+      };
+      redraw();
+
+      const face = new THREE.Mesh(
+        new THREE.PlaneGeometry(width - 0.04, height - 0.04),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.28 })
+      );
+      face.position.z = depth / 2 + 0.019;
+      g.add(face);
+
+      const obj = { group: g, slab, face, redraw, baseZ: 0.09, pressOffset: 0 };
+      sidebar3DButtons.push(obj);
+      return obj;
+    }
+
+    const btnPrivateAll = create3DButton(2.22, 0.45, 0.08, 'All', true, false);
+    btnPrivateAll.baseZ = 0.09;
+    btnPrivateAll.group.position.set(-0.08, 2.04, 0.09);
+    sidebarGroup.add(btnPrivateAll.group);
+    btnPrivateAll.slab.userData = { type: 'filter', filterKey: 'all', btnObj: btnPrivateAll };
+    btnPrivateAll.face.userData = btnPrivateAll.slab.userData;
+    interactiveObjects.push(btnPrivateAll.slab, btnPrivateAll.face);
+
+    const btnAddFilter = create3DButton(2.15, 0.48, 0.11, '+  Add filter', false, true);
+    btnAddFilter.baseZ = 0.15;
+    btnAddFilter.group.position.set(-0.06, -0.05, 0.15);
+    sidebarGroup.add(btnAddFilter.group);
+    btnAddFilter.slab.userData = { type: 'filter', filterKey: 'add-filter', btnObj: btnAddFilter };
+    btnAddFilter.face.userData = btnAddFilter.slab.userData;
+    interactiveObjects.push(btnAddFilter.slab, btnAddFilter.face);
+
+    const btnAssignedAll = create3DButton(2.22, 0.45, 0.08, 'All', true, false);
+    btnAssignedAll.baseZ = 0.09;
+    btnAssignedAll.group.position.set(-0.08, -2.32, 0.09);
+    sidebarGroup.add(btnAssignedAll.group);
+    btnAssignedAll.slab.userData = { type: 'assigned', filterKey: 'assigned-all', btnObj: btnAssignedAll };
+    btnAssignedAll.face.userData = btnAssignedAll.slab.userData;
+    interactiveObjects.push(btnAssignedAll.slab, btnAssignedAll.face);
+
+    // Hitboxes for sidebar links
+    addHitbox(sidebarGroup, 2.25, 0.4, -0.04, 1.12, 0.04, { type: 'filter', filterKey: 'gfe-completed' });
+    addHitbox(sidebarGroup, 2.25, 0.4, -0.04, 0.7, 0.04,  { type: 'filter', filterKey: 'gfe-incomplete' });
+    addHitbox(sidebarGroup, 2.1,  0.38, -0.08, -1.24, 0.04, { type: 'filter', filterKey: 'dates-all' });
+    addHitbox(sidebarGroup, 2.1,  0.38, -0.08, -2.84, 0.04, { type: 'assigned', filterKey: 'assigned-me' });
+    addHitbox(sidebarGroup, 2.1,  0.38, -0.08, -3.26, 0.04, { type: 'assigned', filterKey: 'assigned-unassigned' });
+
+    /**
+     * =========================================================================
+     * 10. FLOATING 3D KPI SUMMARY CARD (High-Contrast Metrics + Color Accents)
+     * =========================================================================
+     */
+    const KPI_W = 8.05;
+    const KPI_H = 1.08;
+    const KPI_D = 0.14;
+    const kpiGroup = new THREE.Group();
+    const kpiBasePos = new THREE.Vector3(1.52, 2.58, PANEL_D / 2 + 0.28);
+    kpiGroup.position.copy(kpiBasePos);
+    dashboardRoot.add(kpiGroup);
+
+    const kpiSlabMat = new THREE.MeshPhysicalMaterial({
+      color: THEMES.royal.kpiSlabColor,
+      roughness: 0.2,
+      metalness: 0.05,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.15
+    });
+    const kpiSlab = new THREE.Mesh(createRoundedSlabGeometry(KPI_W, KPI_H, KPI_D, 0.16, 0.022), kpiSlabMat);
+    kpiSlab.castShadow = true;
+    kpiSlab.receiveShadow = true;
+    kpiGroup.add(kpiSlab);
+
+    const kpiCanvas = document.createElement('canvas');
+    kpiCanvas.width = 1800;
+    kpiCanvas.height = 240;
+    const kpiCtx = kpiCanvas.getContext('2d');
+    const kpiTexture = new THREE.CanvasTexture(kpiCanvas);
+    kpiTexture.colorSpace = THREE.SRGBColorSpace;
+    kpiTexture.anisotropy = maxAnisotropy;
+
+    function renderKPICard(stats) {
+      const th = THEMES[appState.theme].canvas;
+      const ctx = kpiCtx;
+      const w = kpiCanvas.width;
+      const h = kpiCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, th.cardBg1);
+      grad.addColorStop(1, th.cardBg2);
+      ctx.fillStyle = grad;
+      drawRoundRect(ctx, 2, 2, w - 4, h - 4, 28);
+      ctx.fill();
+
+      // Vibrant top accent bar
+      const accentGrad = ctx.createLinearGradient(24, 0, w - 24, 0);
+      accentGrad.addColorStop(0, '#7c3aed');
+      accentGrad.addColorStop(0.5, '#2563eb');
+      accentGrad.addColorStop(1, '#10b981');
+      ctx.fillStyle = accentGrad;
+      drawRoundRect(ctx, 24, 4, w - 48, 7, 4);
+      ctx.fill();
+
+      const items = [
+        { label: 'Estimates',            value: fmtInt(stats.estimates),        x: 56,   dot: '#7c3aed', valColor: th.inkPrimary },
+        { label: 'Patient Responsibility', value: fmtCurrency(stats.resp),      x: 325,  dot: '#4f46e5', valColor: th.inkPrimary },
+        { label: 'Collected',            value: fmtCurrency(stats.collected),   x: 910,  dot: '#10b981', valColor: '#10b981' },
+        { label: 'Outstanding Requests', value: fmtCurrency(stats.outstanding), x: 1320, dot: '#f43f5e', valColor: '#f43f5e' }
+      ];
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      items.forEach(item => {
+        ctx.fillStyle = item.dot;
+        ctx.beginPath();
+        ctx.arc(item.x + 7, 60, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = th.inkMuted;
+        ctx.font = '600 27px Inter, sans-serif';
+        ctx.fillText(item.label, item.x + 24, 45);
+
+        ctx.fillStyle = item.valColor;
+        ctx.font = '800 58px Inter, sans-serif';
+        ctx.fillText(item.value, item.x, 102);
+      });
+
+      kpiTexture.needsUpdate = true;
+    }
+
+    renderKPICard(appState.kpiCurrent);
+
+    const kpiFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(KPI_W - 0.06, KPI_H - 0.06),
+      new THREE.MeshStandardMaterial({ map: kpiTexture, roughness: 0.26 })
+    );
+    kpiFace.position.z = KPI_D / 2 + 0.024;
+    kpiGroup.add(kpiFace);
+
+    kpiSlab.userData = { type: 'kpi' };
+    kpiFace.userData = { type: 'kpi' };
+    interactiveObjects.push(kpiSlab, kpiFace);
+
+    /**
+     * =========================================================================
+     * 11. CASCADING 3D TABLE HEADER & 13 WATERFALL ROW SLABS
+     * =========================================================================
+     */
+    const tableGroup = new THREE.Group();
+    tableGroup.position.set(1.52, 1.48, PANEL_D / 2 + 0.14);
+    dashboardRoot.add(tableGroup);
+
+    const ROW_W = 8.05;
+    const ROW_H = 0.445;
+    const ROW_D = 0.095;
+    const ROW_GAP = 0.46;
+
+    // --- Table Header Slab ---
+    const headerCanvas = document.createElement('canvas');
+    headerCanvas.width = 1800;
+    headerCanvas.height = 100;
+    const headerCtx = headerCanvas.getContext('2d');
+    const headerTex = new THREE.CanvasTexture(headerCanvas);
+    headerTex.colorSpace = THREE.SRGBColorSpace;
+    headerTex.anisotropy = maxAnisotropy;
+
+    function renderTableHeader() {
+      const th = THEMES[appState.theme].canvas;
+      const ctx = headerCtx;
+      const w = headerCanvas.width;
+      const h = headerCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = th.headerBg;
+      drawRoundRect(ctx, 0, 0, w, h, 16);
+      ctx.fill();
+
+      // Master Checkbox
+      drawRoundRect(ctx, 38, 28, 42, 42, 9);
+      if (appState.headerChecked) {
+        ctx.fillStyle = '#7c3aed';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(49, 49); ctx.lineTo(57, 57); ctx.lineTo(71, 41);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = th.inkMuted;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = th.inkSecondary;
+      ctx.font = '800 24px Inter, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText('SERVICE DATE', 220, 50);
+      ctx.fillText('PROCEDURES', 625, 50);
+      ctx.fillText('INSURANCE PRODUCT', 905, 50);
+      ctx.fillText('STATUS', 1555, 50);
+
+      headerTex.needsUpdate = true;
+    }
+
+    renderTableHeader();
+
+    const headerGroup = new THREE.Group();
+    headerGroup.position.set(0, 0, 0.08);
+    tableGroup.add(headerGroup);
+
+    const headerSlabMat = new THREE.MeshPhysicalMaterial({
+      color: THEMES.royal.headerSlabColor,
+      roughness: 0.28,
+      clearcoat: 0.5
+    });
+    const headerSlab = new THREE.Mesh(createRoundedSlabGeometry(ROW_W, ROW_H, ROW_D, 0.085, 0.015), headerSlabMat);
+    headerSlab.castShadow = true;
+    headerSlab.receiveShadow = true;
+    headerGroup.add(headerSlab);
+
+    const headerFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(ROW_W - 0.04, ROW_H - 0.04),
+      new THREE.MeshStandardMaterial({ map: headerTex, roughness: 0.28 })
+    );
+    headerFace.position.z = ROW_D / 2 + 0.019;
+    headerGroup.add(headerFace);
+
+    headerSlab.userData = { type: 'header' };
+    headerFace.userData = { type: 'header' };
+    interactiveObjects.push(headerSlab, headerFace);
+
+    // --- 13 Individual Cascading 3D Row Slabs ---
+    const rowMeshes = [];
+    const sharedRowGeom = createRoundedSlabGeometry(ROW_W, ROW_H, ROW_D, 0.08, 0.016);
+    const sharedGlowStripGeom = new THREE.BoxGeometry(ROW_W - 0.08, 0.045, ROW_D + 0.018);
+
+    const STATUS_STYLES = {
+      Approved: { bg: 'rgba(16, 185, 129, 0.16)', text: '#059669', darkText: '#34d399', dot: '#10b981' },
+      Sent:     { bg: 'rgba(37, 99, 235, 0.15)',  text: '#2563eb', darkText: '#60a5fa', dot: '#3b82f6' },
+      Pending:  { bg: 'rgba(244, 63, 94, 0.15)',  text: '#e11d48', darkText: '#fb7185', dot: '#f43f5e' },
+      Review:   { bg: 'rgba(124, 58, 237, 0.16)', text: '#6d28d9', darkText: '#c084fc', dot: '#8b5cf6' }
+    };
+
+    function drawRowCanvas(canvas, rowData, isHovered) {
+      const th = THEMES[appState.theme].canvas;
+      const isDark = appState.theme === 'midnight';
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.save();
+      if (rowData.dimmed) ctx.globalAlpha = 0.42;
+
+      // Crisp card face gradient
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      if (rowData.checked) {
+        grad.addColorStop(0, th.cardChecked1);
+        grad.addColorStop(1, th.cardChecked2);
+      } else if (isHovered) {
+        grad.addColorStop(0, th.cardHover1);
+        grad.addColorStop(1, th.cardHover2);
+      } else {
+        grad.addColorStop(0, th.cardBg1);
+        grad.addColorStop(1, th.cardBg2);
+      }
+      ctx.fillStyle = grad;
+      drawRoundRect(ctx, 0, 0, w, h, 16);
+      ctx.fill();
+
+      // Vibrant bottom glowing accent lip
+      ctx.fillStyle = isHovered || rowData.checked
+        ? (isDark ? '#06b6d4' : '#7c3aed')
+        : (isDark ? 'rgba(139, 92, 246, 0.35)' : 'rgba(109, 40, 217, 0.24)');
+      ctx.fillRect(10, h - 6, w - 20, 6);
+
+      // Interactive Checkbox (left column)
+      const cbX = 38;
+      const cbY = 27;
+      drawRoundRect(ctx, cbX, cbY, 42, 42, 9);
+      if (rowData.checked) {
+        const cbGrad = ctx.createLinearGradient(cbX, cbY, cbX + 42, cbY + 42);
+        cbGrad.addColorStop(0, '#7c3aed');
+        cbGrad.addColorStop(1, '#4f46e5');
+        ctx.fillStyle = cbGrad;
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4.8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cbX + 10, cbY + 22);
+        ctx.lineTo(cbX + 18, cbY + 30);
+        ctx.lineTo(cbX + 32, cbY + 13);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = isHovered ? th.accentBright : th.inkMuted;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // Service Date (razor-sharp ink)
+      ctx.fillStyle = th.inkPrimary;
+      ctx.font = '600 28px Inter, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(rowData.date, 220, 49);
+
+      // Procedures count pill
+      ctx.fillStyle = isDark ? 'rgba(255,255,255,0.08)' : '#f1f5f9';
+      drawRoundRect(ctx, 682, 26, 64, 44, 12);
+      ctx.fill();
+      ctx.fillStyle = th.inkPrimary;
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(rowData.procs), 714, 49);
+
+      // Insurance Product (+ vivid count badge & color dot)
+      let insX = 905;
+      if (rowData.badge) {
+        const bx = insX + 18;
+        ctx.fillStyle = rowData.insColor;
+        ctx.beginPath();
+        ctx.arc(bx, 49, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(rowData.badge), bx, 50);
+        insX += 50;
+      } else {
+        ctx.fillStyle = rowData.insColor;
+        ctx.beginPath();
+        ctx.arc(insX + 10, 49, 8, 0, Math.PI * 2);
+        ctx.fill();
+        insX += 30;
+      }
+
+      ctx.fillStyle = th.inkSecondary;
+      ctx.font = '600 27px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(rowData.insurance, insX, 49);
+
+      // Vibrant Status Pill (right column)
+      const st = STATUS_STYLES[rowData.status] || STATUS_STYLES.Approved;
+      const pillX = 1545;
+      const pillW = 195;
+      ctx.fillStyle = st.bg;
+      drawRoundRect(ctx, pillX, 24, pillW, 48, 24);
+      ctx.fill();
+
+      ctx.fillStyle = st.dot;
+      ctx.beginPath();
+      ctx.arc(pillX + 26, 48, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? st.darkText : st.text;
+      ctx.font = '700 23px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(rowData.status, pillX + 44, 49);
+
+      ctx.restore();
+    }
+
+    for (let i = 0; i < appState.rows.length; i++) {
+      const rowData = appState.rows[i];
+      const rGroup = new THREE.Group();
+
+      // Cascading sculptural waterfall progression vs flat aligned coordinates
+      const t = i / (appState.rows.length - 1);
+      const baseY = -(i + 1) * ROW_GAP;
+      const cascadeX = Math.sin(t * Math.PI * 0.92) * 0.62 + t * 0.16;
+      const cascadeZ = 0.18 + Math.sin(t * Math.PI * 0.85) * 0.46 + t * 0.24;
+
+      rGroup.position.set(cascadeX, baseY, cascadeZ);
+      tableGroup.add(rGroup);
+
+      const slabMat = new THREE.MeshPhysicalMaterial({
+        color: THEMES.royal.slabColor,
+        roughness: 0.22,
+        metalness: 0.04,
+        clearcoat: 0.65,
+        clearcoatRoughness: 0.18
+      });
+      const slab = new THREE.Mesh(sharedRowGeom, slabMat);
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      rGroup.add(slab);
+
+      // Luminous glowing bottom lip
+      const glowMat = new THREE.MeshStandardMaterial({
+        color: THEMES.royal.rowGlowColor,
+        emissive: THEMES.royal.rowGlowEmissive,
+        emissiveIntensity: 0.55,
+        roughness: 0.2,
+        metalness: 0.15
+      });
+      const glowStrip = new THREE.Mesh(sharedGlowStripGeom, glowMat);
+      glowStrip.position.set(0, -ROW_H / 2 - 0.008, -0.008);
+      rGroup.add(glowStrip);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1800;
+      canvas.height = 98;
+      drawRowCanvas(canvas, rowData, false);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAnisotropy;
+
+      const face = new THREE.Mesh(
+        new THREE.PlaneGeometry(ROW_W - 0.04, ROW_H - 0.04),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.24, metalness: 0.02 })
+      );
+      face.position.z = ROW_D / 2 + 0.019;
+      rGroup.add(face);
+
+      const rowObj = {
+        index: i,
+        group: rGroup,
+        slab,
+        slabMat,
+        face,
+        glowMat,
+        canvas,
+        tex,
+        baseY,
+        cascadeX,
+        cascadeZ,
+        flatX: 0,
+        flatZ: 0.12,
+        hoverAmount: 0,
+        bounceVel: 0,
+        bounceZ: 0,
+        wavePhase: -1,
+        isHovered: false
+      };
+
+      slab.userData = { type: 'row', index: i, rowObj };
+      face.userData = { type: 'row', index: i, rowObj };
+      interactiveObjects.push(slab, face);
+      rowMeshes.push(rowObj);
+    }
+
+    /**
+     * =========================================================================
+     * 12. 3D GLOSSY ELECTRIC-VIOLET CURSOR ARROW
+     * =========================================================================
+     */
+    function create3DCursor() {
+      const group = new THREE.Group();
+      const s = new THREE.Shape();
+      s.moveTo(0, 0);
+      s.lineTo(0.86, -0.34);
+      s.quadraticCurveTo(0.95, -0.38, 0.87, -0.47);
+      s.lineTo(0.36, -0.94);
+      s.quadraticCurveTo(0.28, -1.02, 0.23, -0.91);
+      s.lineTo(-0.04, -0.06);
+      s.quadraticCurveTo(-0.06, 0.02, 0, 0);
+
+      const geom = new THREE.ExtrudeGeometry(s, {
+        depth: 0.11,
+        bevelEnabled: true,
+        bevelSegments: 5,
+        steps: 1,
+        bevelSize: 0.036,
+        bevelThickness: 0.036
+      });
+
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: 0x6d28d9,
+        emissive: 0x4c1d95,
+        emissiveIntensity: 0.45,
+        roughness: 0.12,
+        metalness: 0.15,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08
+      });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.castShadow = true;
+
+      const rimMesh = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ color: 0xe9d5ff }));
+      rimMesh.scale.set(1.04, 1.04, 0.7);
+      rimMesh.position.z = -0.035;
+
+      group.add(mesh, rimMesh);
+      group.scale.setScalar(1.05);
+      return group;
+    }
+
+    const cursor3D = create3DCursor();
+    cursor3D.position.set(2.4, -1.6, 1.42);
+    dashboardRoot.add(cursor3D);
+
+    const cursorTarget = new THREE.Vector3(2.4, -1.6, 1.42);
+    const cursorVel = new THREE.Vector3();
+    let cursorClickDip = 0;
+    const cursorPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -1.18);
+
+    /**
+     * =========================================================================
+     * 13. CAMERA PRESETS & SMOOTH TRANSITION SYSTEM
+     * =========================================================================
+     */
+    const CAMERA_PRESETS = {
+      hero:  { pos: new THREE.Vector3(-4.2, -0.55, 11.8), target: new THREE.Vector3(0.5, -0.35, 0.25) },
+      front: { pos: new THREE.Vector3(0.0,  -0.1,  14.2), target: new THREE.Vector3(0.0, -0.15, 0.0) },
+      iso:   { pos: new THREE.Vector3(-7.4,  4.4,  11.6), target: new THREE.Vector3(0.4, -0.45, 0.1) },
+      spine: { pos: new THREE.Vector3(-9.6, -0.6,   6.2), target: new THREE.Vector3(-3.8, -0.3, -0.1) }
+    };
+
+    let activeCamTransition = null;
+
+    function getZoomScale() {
+      const aspect = window.innerWidth / window.innerHeight;
+      if (aspect < 0.72) return 1.6;
+      if (aspect < 1.05) return 1.3;
+      if (aspect < 1.35) return 1.12;
+      return 1.0;
+    }
+
+    function setCameraPreset(name, playAudio = true) {
+      const preset = CAMERA_PRESETS[name];
+      if (!preset) return;
+      const z = getZoomScale();
+      activeCamTransition = {
+        pos: preset.pos.clone().multiplyScalar(z),
+        target: preset.target.clone()
+      };
+
+      document.querySelectorAll('.cam-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.cam === name);
+      });
+
+      if (playAudio) sound.playSwoosh(name !== 'front');
+    }
+
+    // Initialize camera at Hero preset
+    const initZoom = getZoomScale();
+    camera.position.copy(CAMERA_PRESETS.hero.pos).multiplyScalar(initZoom);
+    controls.target.copy(CAMERA_PRESETS.hero.target);
+    controls.update();
+
+    // Stop preset lerp as soon as user manually orbits/zooms
+    controls.addEventListener('start', () => {
+      activeCamTransition = null;
+    });
+
+    /**
+     * =========================================================================
+     * 14. THEME SWITCHER, STATUS TOAST & ESTIMATE INSPECTOR DRAWER
+     * =========================================================================
+     */
+    const statusToastEl = document.getElementById('status-toast');
+    const statusToastMsg = document.getElementById('status-toast-msg');
+    const statusToastDot = document.getElementById('status-toast-dot');
+    let statusToastTimer = null;
+
+    function showToast(message, dotColor = '#10b981') {
+      statusToastMsg.textContent = message;
+      statusToastDot.style.background = dotColor;
+      statusToastEl.classList.remove('hidden-pop');
+      statusToastEl.classList.add('visible-pop');
+      clearTimeout(statusToastTimer);
+      statusToastTimer = setTimeout(() => {
+        statusToastEl.classList.remove('visible-pop');
+        statusToastEl.classList.add('hidden-pop');
+      }, 2800);
+    }
+
+    function applyTheme(themeKey, playAudio = true) {
+      if (!THEMES[themeKey]) return;
+      appState.theme = themeKey;
+      const th = THEMES[themeKey];
+
+      document.body.className = th.bodyClass;
+      chassisMat.color.setHex(th.chassisColor);
+      kpiSlabMat.color.setHex(th.kpiSlabColor);
+      headerSlabMat.color.setHex(th.headerSlabColor);
+
+      keyLight.intensity = th.keyIntensity;
+      rimLight.color.setHex(th.rimColor);
+      rimLight.intensity = th.rimIntensity;
+      fillLight.color.setHex(th.fillColor);
+
+      flutedLayers.forEach((fl, i) => {
+        fl.mat.color.setHex(th.spineBaseColor).offsetHSL(i * 0.008, 0.04, -i * 0.025);
+        fl.mat.emissive.setHex(th.spineEmissive);
+      });
+
+      rowMeshes.forEach((r, i) => {
+        r.slabMat.color.setHex(th.slabColor);
+        r.glowMat.color.setHex(th.rowGlowColor);
+        r.glowMat.emissive.setHex(th.rowGlowEmissive);
+        drawRowCanvas(r.canvas, appState.rows[i], r.isHovered);
+        r.tex.needsUpdate = true;
+      });
+
+      sidebar3DButtons.forEach(b => b.redraw());
+      renderTopNav();
+      renderSidebarText();
+      renderKPICard(appState.kpiCurrent);
+      renderTableHeader();
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === themeKey);
+      });
+
+      if (playAudio) {
+        sound.playMajor7Shimmer();
+        showToast(`Theme switched to ${th.name}`, '#8b5cf6');
+      }
+    }
+
+    // Selection Pill updater
+    const selectionPill = document.getElementById('selection-pill');
+    const selectionCountText = document.getElementById('selection-count-text');
+
+    function updateSelectionPill() {
+      const count = appState.rows.filter(r => r.checked).length;
+      if (count > 0) {
+        selectionPill.classList.remove('hidden');
+        selectionPill.classList.add('flex');
+        selectionCountText.textContent = `${count} selected`;
+      } else {
+        selectionPill.classList.add('hidden');
+        selectionPill.classList.remove('flex');
+      }
+    }
+
+    document.getElementById('btn-clear-selection').addEventListener('click', () => {
+      sound.unlock();
+      appState.headerChecked = false;
+      appState.rows.forEach((r, i) => {
+        r.checked = false;
+        drawRowCanvas(rowMeshes[i].canvas, r, rowMeshes[i].isHovered);
+        rowMeshes[i].tex.needsUpdate = true;
+      });
+      renderTableHeader();
+      updateSelectionPill();
+      sound.playClick(false);
+    });
+
+    // Estimate Inspector Side Drawer
+    const drawerEl = document.getElementById('inspector-drawer');
+
+    function openInspector(rowData) {
+      appState.inspectedRowId = rowData.id;
+      document.getElementById('drawer-id').textContent = `Estimate #${rowData.id}`;
+      document.getElementById('drawer-patient').textContent = `${rowData.patient} · DOB ${rowData.dob}`;
+      document.getElementById('drawer-date').textContent = rowData.date;
+      document.getElementById('drawer-procs').textContent = `${rowData.procs} Procedure${rowData.procs === 1 ? '' : 's'}`;
+      document.getElementById('drawer-insurance').textContent = rowData.insurance;
+      document.getElementById('drawer-cpt').textContent = `CPT ${rowData.cpt}`;
+
+      const insPays = Math.max(0, rowData.total - rowData.amount);
+      const insPct = rowData.total > 0 ? Math.round((insPays / rowData.total) * 100) : 0;
+      const patPct = 100 - insPct;
+
+      document.getElementById('drawer-total').textContent = `Total ${fmtCurrency(rowData.total)}`;
+      document.getElementById('drawer-ins-pays').textContent = fmtCurrency(insPays);
+      document.getElementById('drawer-pat-resp').textContent = fmtCurrency(rowData.amount);
+      document.getElementById('bar-insurance').style.width = `${insPct}%`;
+      document.getElementById('bar-patient').style.width = `${patPct}%`;
+
+      const pill = document.getElementById('drawer-status-pill');
+      pill.textContent = rowData.status;
+      pill.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ' + (
+        rowData.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30' :
+        rowData.status === 'Sent'     ? 'bg-blue-500/20 text-blue-300 border-blue-400/30' :
+        rowData.status === 'Pending'  ? 'bg-rose-500/20 text-rose-300 border-rose-400/30' :
+                                        'bg-violet-500/20 text-violet-300 border-violet-400/30'
+      );
+
+      drawerEl.classList.remove('closed');
+      drawerEl.classList.add('open');
+    }
+
+    function closeInspector() {
+      drawerEl.classList.remove('open');
+      drawerEl.classList.add('closed');
+      appState.inspectedRowId = null;
+    }
+
+    document.getElementById('drawer-close').addEventListener('click', closeInspector);
+    document.getElementById('btn-drawer-close-bottom').addEventListener('click', closeInspector);
+
+    document.getElementById('btn-drawer-approve').addEventListener('click', () => {
+      sound.unlock();
+      const idx = appState.rows.findIndex(r => r.id === appState.inspectedRowId);
+      if (idx !== -1) {
+        appState.rows[idx].status = 'Approved';
+        appState.rows[idx].category = 'completed';
+        drawRowCanvas(rowMeshes[idx].canvas, appState.rows[idx], rowMeshes[idx].isHovered);
+        rowMeshes[idx].tex.needsUpdate = true;
+        rowMeshes[idx].bounceVel = 0.16;
+        openInspector(appState.rows[idx]);
+      }
+      sound.playMajor7Shimmer();
+      triggerRowWave(false);
+      showToast(`Estimate #${appState.inspectedRowId} approved`, '#10b981');
+    });
+
+    document.getElementById('btn-drawer-gfe').addEventListener('click', () => {
+      sound.unlock();
+      const idx = appState.rows.findIndex(r => r.id === appState.inspectedRowId);
+      if (idx !== -1) {
+        appState.rows[idx].status = 'Sent';
+        drawRowCanvas(rowMeshes[idx].canvas, appState.rows[idx], rowMeshes[idx].isHovered);
+        rowMeshes[idx].tex.needsUpdate = true;
+        rowMeshes[idx].bounceVel = 0.16;
+        openInspector(appState.rows[idx]);
+      }
+      sound.playMajor7Shimmer();
+      triggerRowWave(false);
+      showToast(`Good Faith Estimate sent to patient`, '#7c3aed');
+    });
+
+    /**
+     * =========================================================================
+     * 15. RAYCASTING, FILTERING & WAVE ANIMATION LOGIC
+     * =========================================================================
+     */
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2(0, 0);
+    const contextBadgeEl = document.getElementById('active-context-badge');
+
+    let hoveredRowIndex = -1;
+    let isHoveringKPI = false;
+    let pointerDownPos = { x: 0, y: 0 };
+    let dragMovedDist = 0;
+
+    function triggerRowWave(playAudio = true) {
+      rowMeshes.forEach((r, idx) => {
+        r.wavePhase = -idx * 0.052;
+      });
+      if (playAudio) sound.playWaveArpeggio(rowMeshes.length);
+    }
+
+    function applyFilterAndRefresh(filterKey, isNavTab = false) {
+      if (isNavTab) {
+        const tabObj = NAV_TABS.find(t => t.key === filterKey) || NAV_TABS[0];
+        appState.activeTab = tabObj.key;
+        appState.kpiTarget = { ...tabObj.kpi };
+        contextBadgeEl.textContent = `${tabObj.label} · Active View`;
+        // Reset dim state and subtly rotate rows for visual freshness
+        appState.rows.forEach(r => { r.dimmed = false; });
+        const shift = NAV_TABS.findIndex(t => t.key === tabObj.key);
+        appState.rows.sort((a, b) => ((a.id + shift * 3) % 13) - ((b.id + shift * 3) % 13));
+      } else {
+        const fk = FILTER_KPI[filterKey] || FILTER_KPI['all'];
+        appState.kpiTarget = { ...fk.kpi };
+        const tabLabel = NAV_TABS.find(t => t.key === appState.activeTab)?.label || 'Estimates';
+        contextBadgeEl.textContent = `${tabLabel} · ${fk.label}`;
+
+        appState.rows.forEach(r => {
+          if (filterKey === 'gfe-completed') r.dimmed = r.category !== 'completed';
+          else if (filterKey === 'gfe-incomplete') r.dimmed = r.category !== 'incomplete';
+          else if (filterKey === 'assigned-me') r.dimmed = r.assigned !== 'me';
+          else if (filterKey === 'assigned-unassigned') r.dimmed = r.assigned !== 'unassigned';
+          else if (filterKey === 'add-filter') r.dimmed = r.amount < 1500;
+          else r.dimmed = false;
+        });
+
+        // Sort active/matching rows to the top
+        appState.rows.sort((a, b) => Number(a.dimmed) - Number(b.dimmed) || a.id - b.id);
+      }
+
+      rowMeshes.forEach((r, i) => {
+        drawRowCanvas(r.canvas, appState.rows[i], r.isHovered);
+        r.tex.needsUpdate = true;
+      });
+
+      renderTopNav();
+      renderSidebarText();
+      triggerRowWave(false);
+    }
+
+    function updatePointer(clientX, clientY) {
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      // Move 3D glossy cursor & dynamic specular light across dashboard plane
+      const hitPt = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(cursorPlane, hitPt)) {
+        dashboardRoot.worldToLocal(hitPt);
+        cursorTarget.x = Math.max(-PANEL_W / 2 + 0.3, Math.min(PANEL_W / 2 - 0.3, hitPt.x));
+        cursorTarget.y = Math.max(-PANEL_H / 2 + 0.4, Math.min(PANEL_H / 2 - 0.3, hitPt.y));
+        cursorTarget.z = 1.32 + appState.explodeAmount * 1.15;
+      }
+
+      const hits = raycaster.intersectObjects(interactiveObjects, false);
+      let newHoverRow = -1;
+      let hoveringAny = false;
+      isHoveringKPI = false;
+
+      if (hits.length > 0) {
+        hoveringAny = true;
+        const d = hits[0].object.userData;
+        if (d.type === 'row') newHoverRow = d.index;
+        else if (d.type === 'kpi') isHoveringKPI = true;
+      }
+
+      container.classList.toggle('hover-interactive', hoveringAny);
+
+      if (newHoverRow !== hoveredRowIndex) {
+        if (hoveredRowIndex !== -1) {
+          const prev = rowMeshes[hoveredRowIndex];
+          prev.isHovered = false;
+          drawRowCanvas(prev.canvas, appState.rows[hoveredRowIndex], false);
+          prev.tex.needsUpdate = true;
+        }
+        hoveredRowIndex = newHoverRow;
+        if (hoveredRowIndex !== -1) {
+          const curr = rowMeshes[hoveredRowIndex];
+          curr.isHovered = true;
+          drawRowCanvas(curr.canvas, appState.rows[hoveredRowIndex], true);
+          curr.tex.needsUpdate = true;
+          sound.playRowHover(hoveredRowIndex);
+        }
+      }
+    }
+
+    function handleSceneClick(clientX, clientY) {
+      sound.unlock();
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+      cursorClickDip = 0.24;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(interactiveObjects, false);
+      if (hits.length === 0) return;
+
+      const hit = hits[0];
+      const data = hit.object.userData;
+
+      if (data.type === 'row') {
+        const idx = data.index;
+        const rowData = appState.rows[idx];
+        const rObj = rowMeshes[idx];
+
+        // Check if click landed on the left checkbox zone (localX < -ROW_W/2 + 0.72)
+        const localHit = rObj.group.worldToLocal(hit.point.clone());
+        const clickedCheckbox = localHit.x < (-ROW_W / 2 + 0.72);
+
+        rObj.bounceVel = 0.15;
+
+        if (clickedCheckbox) {
+          rowData.checked = !rowData.checked;
+          drawRowCanvas(rObj.canvas, rowData, rObj.isHovered);
+          rObj.tex.needsUpdate = true;
+          updateSelectionPill();
+          sound.playClick(rowData.checked);
+        } else {
+          sound.playClick(true);
+          openInspector(rowData);
+        }
+      } else if (data.type === 'header') {
+        appState.headerChecked = !appState.headerChecked;
+        appState.rows.forEach((r, i) => {
+          r.checked = appState.headerChecked;
+          drawRowCanvas(rowMeshes[i].canvas, r, rowMeshes[i].isHovered);
+          rowMeshes[i].tex.needsUpdate = true;
+        });
+        renderTableHeader();
+        updateSelectionPill();
+        sound.playClick(appState.headerChecked);
+        triggerRowWave(false);
+      } else if (data.type === 'navTab') {
+        sound.playMajor7Shimmer();
+        applyFilterAndRefresh(data.key, true);
+        showToast(`Switched to ${NAV_TABS.find(t => t.key === data.key).label}`, '#7c3aed');
+      } else if (data.type === 'navUtil') {
+        sound.playClick(true);
+        if (data.util === 'search') showToast('Quick Search (⌘K): Filtering High-Priority Estimates', '#38bdf8');
+        else if (data.util === 'notifications') showToast('3 Notifications: 2 GFE Approvals · 1 Payer Update', '#f43f5e');
+        else if (data.util === 'avatar') showToast('Signed in as Soharab · Healthcare Admin', '#10b981');
+      } else if (data.type === 'filter') {
+        appState.activeFilter = data.filterKey;
+        if (data.btnObj) data.btnObj.pressOffset = -0.1;
+        sound.playMajor7Shimmer();
+        applyFilterAndRefresh(data.filterKey, false);
+      } else if (data.type === 'assigned') {
+        appState.activeAssigned = data.filterKey;
+        if (data.btnObj) data.btnObj.pressOffset = -0.1;
+        sound.playMajor7Shimmer();
+        applyFilterAndRefresh(data.filterKey, false);
+      } else if (data.type === 'kpi') {
+        sound.playWaveArpeggio(rowMeshes.length);
+        triggerRowWave(false);
+      }
+    }
+
+    // Pointer listeners cleanly distinguishing drag-to-orbit vs click
+    container.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      dragMovedDist = 0;
+      container.classList.add('dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.buttons > 0) {
+        dragMovedDist += Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      }
+      updatePointer(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      container.classList.remove('dragging');
+      const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (moved < 6 && e.target === renderer.domElement) {
+        handleSceneClick(e.clientX, e.clientY);
+      }
+    });
+
+    /**
+     * =========================================================================
+     * 16. HUD BUTTONS, SNAPSHOT EXPORT & KEYBOARD SHORTCUTS
+     * =========================================================================
+     */
+    // Studio Theme buttons
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.unlock();
+        applyTheme(btn.dataset.theme, true);
+      });
+    });
+
+    // Camera Preset buttons
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sound.unlock();
+        setCameraPreset(btn.dataset.cam, true);
+      });
+    });
+
+    // Auto-Orbit toggle
+    const btnOrbit = document.getElementById('btn-orbit');
+    btnOrbit.addEventListener('click', () => {
+      sound.unlock();
+      appState.autoOrbit = !appState.autoOrbit;
+      controls.autoRotate = appState.autoOrbit;
+      btnOrbit.classList.toggle('active-cyan', appState.autoOrbit);
+      sound.playClick(appState.autoOrbit);
+    });
+
+    // Explode 3D toggle
+    const btnExplode = document.getElementById('btn-explode');
+    function toggleExplode() {
+      sound.unlock();
+      appState.exploded = !appState.exploded;
+      btnExplode.classList.toggle('active', appState.exploded);
+      sound.playSwoosh(appState.exploded);
+    }
+    btnExplode.addEventListener('click', toggleExplode);
+
+    // Wave trigger
+    document.getElementById('btn-wave').addEventListener('click', () => {
+      sound.unlock();
+      triggerRowWave(true);
+    });
+
+    // Cascade / Flat stack toggle
+    const btnCascade = document.getElementById('btn-cascade');
+    const cascadeLabel = document.getElementById('cascade-label');
+    btnCascade.addEventListener('click', () => {
+      sound.unlock();
+      appState.cascadeMode = !appState.cascadeMode;
+      btnCascade.classList.toggle('active', appState.cascadeMode);
+      cascadeLabel.textContent = appState.cascadeMode ? 'Cascade' : 'Flat';
+      sound.playSwoosh(appState.cascadeMode);
+    });
+
+    // Reset button
+    function resetScene() {
+      sound.unlock();
+      appState.exploded = false;
+      btnExplode.classList.remove('active');
+      appState.cascadeMode = true;
+      btnCascade.classList.add('active');
+      cascadeLabel.textContent = 'Cascade';
+      appState.autoOrbit = false;
+      controls.autoRotate = false;
+      btnOrbit.classList.remove('active-cyan');
+      appState.activeFilter = 'all';
+      appState.activeAssigned = 'assigned-all';
+      applyFilterAndRefresh('estimates', true);
+      setCameraPreset('hero', true);
+      closeInspector();
+      showToast('Scene reset to Hero View', '#7c3aed');
+    }
+    document.getElementById('btn-reset').addEventListener('click', resetScene);
+
+    // 3D Cursor toggle
+    const btnCursor = document.getElementById('btn-cursor');
+    btnCursor.addEventListener('click', () => {
+      sound.unlock();
+      appState.show3DCursor = !appState.show3DCursor;
+      cursor3D.visible = appState.show3DCursor;
+      btnCursor.classList.toggle('active', appState.show3DCursor);
+      sound.playClick(appState.show3DCursor);
+    });
+
+    // Sound toggle
+    const btnSound = document.getElementById('btn-sound');
+    const iconSoundOn = document.getElementById('icon-sound-on');
+    const iconSoundOff = document.getElementById('icon-sound-off');
+    const soundVizDot = document.getElementById('sound-viz-dot');
+
+    function toggleSound() {
+      const next = !sound.enabled;
+      sound.setEnabled(next);
+      btnSound.classList.toggle('active', next);
+      iconSoundOn.classList.toggle('hidden', !next);
+      iconSoundOff.classList.toggle('hidden', next);
+      soundVizDot.classList.toggle('sound-dot-live', next);
+      soundVizDot.classList.toggle('bg-emerald-400', next);
+      soundVizDot.classList.toggle('bg-slate-500', !next);
+      if (next) sound.playClick(true);
+    }
+    btnSound.addEventListener('click', toggleSound);
+
+    // Snapshot PNG Export (composites current studio backdrop + WebGL render)
+    document.getElementById('btn-snapshot').addEventListener('click', () => {
+      sound.unlock();
+      sound.playClick(true);
+      renderer.render(scene, camera);
+
+      const out = document.createElement('canvas');
+      out.width = renderer.domElement.width;
+      out.height = renderer.domElement.height;
+      const ctx = out.getContext('2d');
+
+      const [c1, c2, c3] = THEMES[appState.theme].bgGradient;
+      const grad = ctx.createRadialGradient(out.width * 0.28, out.height * 0.22, 0, out.width * 0.5, out.height * 0.5, out.width * 0.85);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(0.55, c2);
+      grad.addColorStop(1, c3);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(renderer.domElement, 0, 0);
+
+      const link = document.createElement('a');
+      link.download = `estimates-3d-${appState.theme}.png`;
+      link.href = out.toDataURL('image/png');
+      link.click();
+      showToast('Crisp PNG snapshot downloaded', '#10b981');
+    });
+
+    // Shortcuts Popover
+    const shortcutsPop = document.getElementById('shortcuts-popover');
+    document.getElementById('btn-shortcuts').addEventListener('click', () => {
+      sound.unlock();
+      const isHidden = shortcutsPop.classList.contains('hidden-pop');
+      shortcutsPop.classList.toggle('hidden-pop', !isHidden);
+      shortcutsPop.classList.toggle('visible-pop', isHidden);
+      sound.playClick(isHidden);
+    });
+    document.getElementById('btn-close-shortcuts').addEventListener('click', () => {
+      shortcutsPop.classList.add('hidden-pop');
+      shortcutsPop.classList.remove('visible-pop');
+    });
+
+    // Keyboard Shortcuts: 1-4 Cameras, Space Wave, E Explode, T Theme, M Mute, R Reset, Esc Close
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (k === '1') setCameraPreset('hero', true);
+      else if (k === '2') setCameraPreset('front', true);
+      else if (k === '3') setCameraPreset('iso', true);
+      else if (k === '4') setCameraPreset('spine', true);
+      else if (e.code === 'Space') { e.preventDefault(); sound.unlock(); triggerRowWave(true); }
+      else if (k === 'e') toggleExplode();
+      else if (k === 't') {
+        sound.unlock();
+        const nextIdx = (THEME_ORDER.indexOf(appState.theme) + 1) % THEME_ORDER.length;
+        applyTheme(THEME_ORDER[nextIdx], true);
+      }
+      else if (k === 'm') toggleSound();
+      else if (k === 'r') resetScene();
+      else if (k === 'escape') {
+        closeInspector();
+        shortcutsPop.classList.add('hidden-pop');
+        shortcutsPop.classList.remove('visible-pop');
+      }
+    });
+
+    // Responsive resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    /**
+     * =========================================================================
+     * 17. MAIN 60FPS ANIMATION LOOP
+     * =========================================================================
+     */
+    const clock = new THREE.Clock();
+    let kpiDirtyTimer = 0;
+    const tempWorldPos = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // 1. Floating background 3D studio shapes
+      for (let i = 0; i < bgFloaters.length; i++) {
+        const f = bgFloaters[i];
+        f.mesh.position.y = f.basePos.y + Math.sin(elapsed * f.speed + i * 1.5) * f.amp;
+        f.mesh.position.x = f.basePos.x + Math.cos(elapsed * f.speed * 0.7 + i) * (f.amp * 0.45);
+        f.mesh.rotation.y += dt * f.rotSpeed;
+        f.mesh.rotation.x += dt * f.rotSpeed * 0.45;
+      }
+
+      // 2. Smooth Explode & Cascade interpolators
+      appState.explodeAmount += ((appState.exploded ? 1 : 0) - appState.explodeAmount) * Math.min(1, dt * 6.5);
+      appState.cascadeAmount += ((appState.cascadeMode ? 1 : 0) - appState.cascadeAmount) * Math.min(1, dt * 7.0);
+      const ex = appState.explodeAmount;
+      const ca = appState.cascadeAmount;
+
+      // Subtle living dashboard buoyancy
+      dashboardRoot.position.y = Math.sin(elapsed * 0.85) * 0.045;
+
+      // 3. Explode 8-layer fluted translucent acrylic spine
+      for (let i = 0; i < flutedLayers.length; i++) {
+        const fl = flutedLayers[i];
+        fl.mesh.position.z = fl.basePos.z - ex * (i + 1) * 0.22;
+        fl.mesh.position.x = fl.basePos.x - ex * (i + 1) * 0.075;
+      }
+
+      navBarGroup.position.z = navBarBaseZ + ex * 0.52;
+      sidebarGroup.position.z = sidebarBaseZ + ex * 0.42;
+
+      for (let i = 0; i < sidebar3DButtons.length; i++) {
+        const b = sidebar3DButtons[i];
+        b.pressOffset += (0 - b.pressOffset) * Math.min(1, dt * 12);
+        b.group.position.z = b.baseZ + ex * 0.35 + b.pressOffset;
+      }
+
+      // 4. Floating KPI Card hover lift + explode + live metric interpolation
+      const targetKpiZ = kpiBasePos.z + (isHoveringKPI ? 0.24 : 0) + ex * 0.82;
+      kpiGroup.position.z += (targetKpiZ - kpiGroup.position.z) * Math.min(1, dt * 9);
+      kpiGroup.rotation.x += ((isHoveringKPI ? -0.04 : 0) - kpiGroup.rotation.x) * Math.min(1, dt * 8);
+
+      let kpiChanged = false;
+      ['estimates', 'resp', 'collected', 'outstanding'].forEach(k => {
+        const diff = appState.kpiTarget[k] - appState.kpiCurrent[k];
+        if (Math.abs(diff) > 0.05) {
+          appState.kpiCurrent[k] += diff * Math.min(1, dt * 7.5);
+          kpiChanged = true;
+        } else if (diff !== 0) {
+          appState.kpiCurrent[k] = appState.kpiTarget[k];
+          kpiChanged = true;
+        }
+      });
+      if (kpiChanged) {
+        kpiDirtyTimer += dt;
+        if (kpiDirtyTimer > 0.028) {
+          renderKPICard(appState.kpiCurrent);
+          kpiDirtyTimer = 0;
+        }
+      }
+
+      headerGroup.position.z = 0.08 + ex * 0.56;
+
+      // 5. Animate 13 Cascading Waterfall 3D Row Slabs
+      for (let i = 0; i < rowMeshes.length; i++) {
+        const r = rowMeshes[i];
+        const rowData = appState.rows[i];
+
+        r.hoverAmount += ((r.isHovered ? 1 : 0) - r.hoverAmount) * Math.min(1, dt * 12);
+
+        // Spring click bounce
+        const accel = -150 * r.bounceZ - 13 * r.bounceVel;
+        r.bounceVel += accel * dt;
+        r.bounceZ += r.bounceVel * dt;
+
+        // Wave ripple
+        let waveZ = 0;
+        let waveRotX = 0;
+        if (r.wavePhase > -0.99) {
+          r.wavePhase += dt * 3.6;
+          if (r.wavePhase > 0 && r.wavePhase < Math.PI) {
+            waveZ = Math.sin(r.wavePhase) * 0.5;
+            waveRotX = Math.sin(r.wavePhase * 2) * 0.16;
+          } else if (r.wavePhase >= Math.PI) {
+            r.wavePhase = -1;
+          }
+        }
+
+        const baseRowX = THREE.MathUtils.lerp(r.flatX, r.cascadeX, ca);
+        const baseRowZ = THREE.MathUtils.lerp(r.flatZ, r.cascadeZ, ca);
+        const dimDepth = rowData.dimmed ? -0.18 : 0;
+        const explodeRowZ = ex * (0.68 + i * 0.095);
+
+        const targetZ = baseRowZ + dimDepth + r.hoverAmount * 0.36 + r.bounceZ + waveZ + explodeRowZ;
+        const targetX = baseRowX + r.hoverAmount * 0.14;
+
+        r.group.position.z += (targetZ - r.group.position.z) * Math.min(1, dt * 14);
+        r.group.position.x += (targetX - r.group.position.x) * Math.min(1, dt * 14);
+
+        const targetRotX = -r.hoverAmount * 0.08 + waveRotX;
+        const targetRotY = r.hoverAmount * 0.035;
+        r.group.rotation.x += (targetRotX - r.group.rotation.x) * Math.min(1, dt * 12);
+        r.group.rotation.y += (targetRotY - r.group.rotation.y) * Math.min(1, dt * 12);
+
+        const targetEmissive = r.isHovered ? 1.55 : (rowData.checked ? 1.0 : (rowData.dimmed ? 0.12 : 0.52));
+        r.glowMat.emissiveIntensity += (targetEmissive - r.glowMat.emissiveIntensity) * Math.min(1, dt * 10);
+      }
+
+      // 6. Animate 3D Glossy Cursor & Dynamic Specular Pointer Light
+      const prevCX = cursor3D.position.x;
+      const prevCY = cursor3D.position.y;
+      cursorClickDip += (0 - cursorClickDip) * Math.min(1, dt * 14);
+
+      cursor3D.position.x += (cursorTarget.x - cursor3D.position.x) * Math.min(1, dt * 14);
+      cursor3D.position.y += (cursorTarget.y - cursor3D.position.y) * Math.min(1, dt * 14);
+      cursor3D.position.z += ((cursorTarget.z - cursorClickDip) - cursor3D.position.z) * Math.min(1, dt * 14);
+
+      cursorVel.x = (cursor3D.position.x - prevCX) / Math.max(dt, 0.001);
+      cursorVel.y = (cursor3D.position.y - prevCY) / Math.max(dt, 0.001);
+
+      cursor3D.rotation.y += (Math.max(-0.45, Math.min(0.45, cursorVel.x * 0.035)) - cursor3D.rotation.y) * Math.min(1, dt * 10);
+      cursor3D.rotation.x += (Math.max(-0.4, Math.min(0.4, -cursorVel.y * 0.035)) - cursor3D.rotation.x) * Math.min(1, dt * 10);
+      cursor3D.rotation.z = 0.08 + Math.sin(elapsed * 2.2) * 0.025;
+
+      // Sync dynamic specular PointLight slightly in front of the 3D cursor
+      tempWorldPos.copy(cursor3D.position);
+      tempWorldPos.z += 1.25;
+      dashboardRoot.localToWorld(tempWorldPos);
+      pointerLight.position.lerp(tempWorldPos, Math.min(1, dt * 10));
+
+      // 7. Smooth Camera Preset Transition + OrbitControls Damping
+      if (activeCamTransition) {
+        camera.position.lerp(activeCamTransition.pos, Math.min(1, dt * 5.2));
+        controls.target.lerp(activeCamTransition.target, Math.min(1, dt * 5.5));
+        if (camera.position.distanceTo(activeCamTransition.pos) < 0.03) {
+          activeCamTransition = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Start animation loop strictly on window.onload
+    window.onload = function () {
+      animate();
+      setTimeout(() => triggerRowWave(false), 300);
+    };
+  </script>
+</body>
+</html>

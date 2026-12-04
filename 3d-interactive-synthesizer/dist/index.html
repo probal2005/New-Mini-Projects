@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>3d interactive synthesizer </title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OP-MINI // 3D Interactive Synthesizer</title>
+
+  <!-- Tailwind CSS for minimalist gallery overlay UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono for subtle UI & OLED look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 + OrbitControls (matched version) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      /* Soft warm-grey studio backdrop with subtle radial vignette */
+      background: radial-gradient(circle at 50% 44%, #e5e5e3 0%, #d8d8d6 58%, #c5c5c2 100%);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    .glass-pill {
+      background: rgba(244, 243, 240, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cursor-grab { cursor: grab; }
+    .cursor-grabbing { cursor: grabbing; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-ns-resize { cursor: ns-resize; }
+  </style>
+</head>
+<body class="text-neutral-800 antialiased">
+
+  <!-- Full-Viewport 3D WebGL Canvas Container -->
+  <div id="canvas-container" class="cursor-grab"></div>
+
+  <!-- Minimalist Top-Left Status & Interaction Hint -->
+  <div class="fixed top-4 left-4 z-20 pointer-events-none flex flex-col gap-2 max-w-[calc(100vw-2rem)]">
+    <div class="glass-pill rounded-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-neutral-700 pointer-events-auto">
+      <span id="audio-dot" class="w-2 h-2 rounded-full bg-amber-500 transition-colors duration-300 shadow-sm"></span>
+      <span class="font-medium tracking-tight text-neutral-800">OP-MINI</span>
+      <span class="text-neutral-400 hidden sm:inline">•</span>
+      <span class="text-neutral-600 hidden sm:inline">Click buttons · Drag knobs · Drag background to orbit</span>
+      <span class="text-neutral-600 sm:hidden">Tap keys · Drag knobs · Orbit</span>
+    </div>
+  </div>
+
+  <!-- Minimalist Bottom-Left Quick Controls -->
+  <div class="fixed bottom-4 left-4 z-20 flex items-center gap-2">
+    <button
+      id="btn-reset-cam"
+      type="button"
+      class="glass-pill rounded-full px-3.5 py-2 text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-white/85 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+      title="Reset camera angle"
+    >
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+      </svg>
+      <span>Reset View</span>
+    </button>
+
+    <button
+      id="btn-mute"
+      type="button"
+      class="glass-pill rounded-full px-3.5 py-2 text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-white/85 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+      title="Mute or unmute audio"
+    >
+      <svg id="icon-vol-on" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <svg id="icon-vol-off" class="w-3.5 h-3.5 hidden text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+      <span id="mute-label">Sound On</span>
+    </button>
+  </div>
+
+  <!-- Minimalist Bottom-Right Credit Badge -->
+  <div class="fixed bottom-4 right-4 z-20">
+    <div class="glass-pill rounded-full px-3.5 py-2 text-xs text-neutral-600 flex items-center gap-1.5">
+      <span>Design &amp; Code by <span class="font-medium text-neutral-800">soharab</span></span>
+      <span class="text-neutral-400">[</span>
+      <a
+        href="https://sohrabzia.github.io"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mono text-[11px] font-medium text-neutral-800 hover:text-[#df5e3a] underline decoration-neutral-400/60 hover:decoration-[#df5e3a] underline-offset-2 transition-colors"
+      >sohrabzia.github.io</a>
+      <span class="text-neutral-400">]</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * OP-MINI // Interactive 3D Portable Synthesizer
+     * Three.js + Real-Time Web Audio API Engine + Dynamic OLED CanvasTexture
+     * Credits: soharab [sohrabzia.github.io]
+     * =========================================================================
+     */
+
+    // =========================================================================
+    // 1. SYNTHESIZER STATE & MUSICAL CONFIGURATION
+    // =========================================================================
+    const WAVEFORMS = ['sine', 'triangle', 'sawtooth', 'square'];
+    const PRESETS = [
+      { name: 'ANALOG PAD', detune: 9, sub: 0.32, fm: 0.0, attack: 0.04, decay: 0.35, sustain: 0.6 },
+      { name: 'LO-FI BELL', detune: 4, sub: 0.12, fm: 2.4, attack: 0.006, decay: 0.45, sustain: 0.18 },
+      { name: 'ACID PLUCK', detune: 14, sub: 0.45, fm: 0.35, attack: 0.005, decay: 0.18, sustain: 0.25 },
+      { name: 'DEEP SUB',   detune: 2, sub: 0.78, fm: 0.0, attack: 0.015, decay: 0.30, sustain: 0.75 }
+    ];
+    const RELEASE_MODES = [
+      { name: 'PLUCK', value: 0.18 },
+      { name: 'MED',   value: 0.55 },
+      { name: 'LUSH',  value: 1.45 }
+    ];
+
+    // Curated D Minor 9 / Pentatonic scale frequencies (MIDI notes)
+    const SCALE_MIDI = [50, 53, 55, 57, 60, 62, 64, 65, 67, 69, 72, 74, 76, 77, 79, 81];
+
+    const synthState = {
+      isMuted: false,
+      audioReady: false,
+      playing: false,
+      cyclic: false,
+      holdLatch: false,
+      addLayer: false,
+      waveIndex: 0,       // 0: sine, 1: triangle, 2: sawtooth, 3: square
+      presetIndex: 0,     // 0..3
+      releaseIndex: 1,    // 0: pluck, 1: med, 2: lush
+      octave: 0,          // -1, 0, +1, +2
+      cutoff: 0.62,       // 0..1 (Red TB knob)
+      resonance: 0.28,    // 0..1 (Yellow B knob)
+      spaceMix: 0.38,     // 0..1 (Cyan TR knob)
+      masterVol: 0.78,    // 0..1 (Top silver side encoder)
+      bpm: 112,           // 75..155 (Lower silver side encoder)
+      drive: 0.18,        // 0..1 (Black side knob)
+      lastFreqHz: 256,
+      lastNoteLabel: '0-256',
+      popupText: '',
+      popupSub: '',
+      popupTimer: 0,
+      seqStep: 0,
+      seqPattern: [0, -1, 4, 2, 7, -1, 5, 4, 9, -1, 7, 5, 4, 2, 0, -1],
+      heldVoices: []
+    };
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function midiToName(midi) {
+      const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const oct = Math.floor(midi / 12) - 1;
+      return names[midi % 12] + oct;
+    }
+
+    function showOledPopup(title, sub = '') {
+      synthState.popupText = title;
+      synthState.popupSub = sub;
+      synthState.popupTimer = 1.65; // seconds
+    }
+
+    // =========================================================================
+    // 2. REAL-TIME WEB AUDIO API SYNTHESIZER ENGINE
+    // =========================================================================
+    class SynthEngine {
+      constructor() {
+        this.ctx = null;
+        this.analyser = null;
+        this.masterGain = null;
+        this.filter = null;
+        this.driveNode = null;
+        this.dryGain = null;
+        this.wetGain = null;
+        this.delayL = null;
+        this.delayR = null;
+        this.delayFb = null;
+        this.reverbNode = null;
+        this.lfo = null;
+        this.lfoGain = null;
+        this.noiseBuffer = null;
+        this.seqInterval = null;
+        this.activeVoices = new Set();
+      }
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+          return;
+        }
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+
+          // Analyser for live OLED spectrum
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 256;
+          this.analyser.smoothingTimeConstant = 0.78;
+
+          // Master chain: Filter -> Drive -> Dry/Wet(Delay+Reverb) -> Compressor -> MasterGain -> Analyser -> Out
+          this.filter = this.ctx.createBiquadFilter();
+          this.filter.type = 'lowpass';
+
+          this.driveNode = this.ctx.createWaveShaper();
+          this.driveNode.oversample = '2x';
+
+          this.dryGain = this.ctx.createGain();
+          this.wetGain = this.ctx.createGain();
+
+          // Stereo Ping-Pong Delay
+          this.delayL = this.ctx.createDelay(1.0);
+          this.delayR = this.ctx.createDelay(1.0);
+          this.delayFb = this.ctx.createGain();
+          this.delayFb.gain.value = 0.34;
+
+          const delayFilter = this.ctx.createBiquadFilter();
+          delayFilter.type = 'lowpass';
+          delayFilter.frequency.value = 2600;
+
+          // Procedural Reverb Impulse Response
+          this.reverbNode = this.ctx.createConvolver();
+          this.reverbNode.buffer = this.createImpulseResponse(2.1, 2.8);
+
+          const compressor = this.ctx.createDynamicsCompressor();
+          compressor.threshold.value = -12;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 4;
+          compressor.attack.value = 0.005;
+          compressor.release.value = 0.15;
+
+          this.masterGain = this.ctx.createGain();
+
+          // LFO for CYCLIC mode (modulates filter cutoff)
+          this.lfo = this.ctx.createOscillator();
+          this.lfo.type = 'sine';
+          this.lfo.frequency.value = 3.2;
+          this.lfoGain = this.ctx.createGain();
+          this.lfoGain.gain.value = 0;
+          this.lfo.connect(this.lfoGain);
+          this.lfoGain.connect(this.filter.frequency);
+          this.lfo.start();
+
+          // Routing
+          this.filter.connect(this.driveNode);
+          this.driveNode.connect(this.dryGain);
+          this.driveNode.connect(this.delayL);
+          this.driveNode.connect(this.reverbNode);
+
+          // Delay feedback loop
+          this.delayL.connect(this.delayR);
+          this.delayR.connect(delayFilter);
+          delayFilter.connect(this.delayFb);
+          this.delayFb.connect(this.delayL);
+
+          this.delayL.connect(this.wetGain);
+          this.delayR.connect(this.wetGain);
+          this.reverbNode.connect(this.wetGain);
+
+          this.dryGain.connect(compressor);
+          this.wetGain.connect(compressor);
+          compressor.connect(this.masterGain);
+          this.masterGain.connect(this.analyser);
+          this.analyser.connect(this.ctx.destination);
+
+          // Pre-generate crisp white noise buffer for tactile mechanical clicks & percussion
+          this.noiseBuffer = this.createNoiseBuffer(0.5);
+
+          this.syncParams();
+          synthState.audioReady = true;
+
+          const dot = document.getElementById('audio-dot');
+          if (dot) {
+            dot.classList.remove('bg-amber-500');
+            dot.classList.add('bg-emerald-500');
+          }
+        } catch (err) {
+          console.warn('Web Audio initialization error:', err);
+        }
+      }
+
+      createNoiseBuffer(seconds) {
+        const length = Math.floor(this.ctx.sampleRate * seconds);
+        const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buffer;
+      }
+
+      createImpulseResponse(duration, decay) {
+        const rate = this.ctx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = this.ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const channel = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const env = Math.pow(1 - i / length, decay);
+            channel[i] = (Math.random() * 2 - 1) * env * 0.45;
+          }
+        }
+        return impulse;
+      }
+
+      makeDriveCurve(amount) {
+        const k = amount * 28;
+        const samples = 512;
+        const curve = new Float32Array(samples);
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          curve[i] = k < 0.01 ? x : ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+        }
+        return curve;
+      }
+
+      syncParams() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Cutoff: exponential mapping 160 Hz -> 11500 Hz
+        const freq = 160 * Math.pow(72, synthState.cutoff);
+        this.filter.frequency.setTargetAtTime(freq, now, 0.02);
+
+        // Resonance: Q 0.7 -> 16
+        const q = 0.7 + Math.pow(synthState.resonance, 1.6) * 15.5;
+        this.filter.Q.setTargetAtTime(q, now, 0.02);
+
+        // Space (Delay + Reverb mix)
+        this.dryGain.gain.setTargetAtTime(1.0 - synthState.spaceMix * 0.35, now, 0.03);
+        this.wetGain.gain.setTargetAtTime(synthState.spaceMix * 0.72, now, 0.03);
+
+        // Delay time synced to BPM (dotted 8th feel)
+        const stepSec = 60 / synthState.bpm;
+        this.delayL.delayTime.setTargetAtTime(Math.min(0.9, stepSec * 0.375), now, 0.04);
+        this.delayR.delayTime.setTargetAtTime(Math.min(0.9, stepSec * 0.5), now, 0.04);
+
+        // LFO depth for CYCLIC mode
+        this.lfo.frequency.setTargetAtTime((synthState.bpm / 60) * 1.5, now, 0.04);
+        this.lfoGain.gain.setTargetAtTime(synthState.cyclic ? freq * 0.42 : 0, now, 0.05);
+
+        // Drive
+        this.driveNode.curve = this.makeDriveCurve(synthState.drive);
+
+        // Master Volume / Mute
+        const targetVol = synthState.isMuted ? 0 : synthState.masterVol * 0.65;
+        this.masterGain.gain.setTargetAtTime(targetVol, now, 0.02);
+      }
+
+      /**
+       * Tactile mechanical switch click / thock sound (key-down & key-up)
+       */
+      playMechanicalClick(isDown = true, style = 'key') {
+        this.init();
+        if (!this.ctx || synthState.isMuted) return;
+
+        const now = this.ctx.currentTime;
+
+        // 1. Crisp switch transient (filtered noise burst)
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = style === 'toggle' ? 3600 : (isDown ? 2650 : 4100);
+        bp.Q.value = style === 'toggle' ? 2.8 : 1.9;
+
+        const ng = this.ctx.createGain();
+        const peak = style === 'toggle' ? 0.24 : (isDown ? 0.16 : 0.075);
+        ng.gain.setValueAtTime(0.0001, now);
+        ng.gain.linearRampToValueAtTime(peak, now + 0.0012);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + (isDown ? 0.014 : 0.009));
+
+        noise.connect(bp);
+        bp.connect(ng);
+        ng.connect(this.ctx.destination);
+        noise.start(now);
+        noise.stop(now + 0.02);
+
+        // 2. Subtle chassis body thock on key-down
+        if (isDown) {
+          const osc = this.ctx.createOscillator();
+          const og = this.ctx.createGain();
+          osc.type = 'triangle';
+          const startF = style === 'toggle' ? 420 : (style === 'enter' ? 155 : 210);
+          const endF = style === 'toggle' ? 140 : 62;
+          osc.frequency.setValueAtTime(startF, now);
+          osc.frequency.exponentialRampToValueAtTime(endF, now + 0.024);
+
+          og.gain.setValueAtTime(style === 'enter' ? 0.16 : 0.11, now);
+          og.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+
+          osc.connect(og);
+          og.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.032);
+        }
+      }
+
+      /**
+       * Delicate rotary encoder detent tick
+       */
+      playDetentTick(pitchBoost = 0) {
+        this.init();
+        if (!this.ctx || synthState.isMuted) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2400 + pitchBoost * 900, now);
+        osc.frequency.exponentialRampToValueAtTime(850, now + 0.008);
+
+        g.gain.setValueAtTime(0.06, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.009);
+
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.011);
+      }
+
+      /**
+       * Play a polyphonic musical synthesizer voice
+       */
+      playNote(midi, duration = 0.45, velocity = 0.42, extraHarmonic = false) {
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const shiftedMidi = midi + synthState.octave * 12;
+        const freq = midiToFreq(shiftedMidi);
+        const preset = PRESETS[synthState.presetIndex];
+        const wave = WAVEFORMS[synthState.waveIndex];
+        const releaseTime = RELEASE_MODES[synthState.releaseIndex].value;
+
+        synthState.lastFreqHz = Math.round(freq);
+        synthState.lastNoteLabel = `${midiToName(shiftedMidi)} ${Math.round(freq)}`;
+
+        const voiceGain = this.ctx.createGain();
+        voiceGain.gain.setValueAtTime(0.0001, now);
+        voiceGain.gain.linearRampToValueAtTime(velocity, now + preset.attack);
+        voiceGain.gain.exponentialRampToValueAtTime(
+          Math.max(0.001, velocity * preset.sustain),
+          now + preset.attack + preset.decay
+        );
+
+        // Main oscillator
+        const osc1 = this.ctx.createOscillator();
+        osc1.type = wave;
+        osc1.frequency.setValueAtTime(freq, now);
+        osc1.detune.setValueAtTime(-preset.detune - synthState.resonance * 10, now);
+
+        // Detuned twin oscillator for warm analog width
+        const osc2 = this.ctx.createOscillator();
+        osc2.type = wave === 'square' ? 'sawtooth' : wave;
+        osc2.frequency.setValueAtTime(freq, now);
+        osc2.detune.setValueAtTime(preset.detune + synthState.resonance * 10, now);
+
+        const osc2Gain = this.ctx.createGain();
+        osc2Gain.gain.value = 0.55;
+
+        // Sub / Harmonic layer
+        const oscSub = this.ctx.createOscillator();
+        oscSub.type = 'sine';
+        oscSub.frequency.setValueAtTime(
+          (extraHarmonic || synthState.addLayer) ? freq * 1.5 : freq * 0.5,
+          now
+        );
+        const subGain = this.ctx.createGain();
+        subGain.gain.value = (extraHarmonic || synthState.addLayer) ? 0.35 : preset.sub;
+
+        // Optional FM shimmer for Lo-Fi Bell / Acid
+        let fmOsc = null;
+        if (preset.fm > 0) {
+          fmOsc = this.ctx.createOscillator();
+          const fmGain = this.ctx.createGain();
+          fmOsc.type = 'sine';
+          fmOsc.frequency.setValueAtTime(freq * 2.0, now);
+          fmGain.gain.setValueAtTime(freq * preset.fm * 0.45, now);
+          fmGain.gain.exponentialRampToValueAtTime(0.1, now + 0.32);
+          fmOsc.connect(fmGain);
+          fmGain.connect(osc1.frequency);
+          fmOsc.start(now);
+        }
+
+        osc1.connect(voiceGain);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(voiceGain);
+        oscSub.connect(subGain);
+        subGain.connect(voiceGain);
+        voiceGain.connect(this.filter);
+
+        osc1.start(now);
+        osc2.start(now);
+        oscSub.start(now);
+
+        const voiceObj = { osc1, osc2, oscSub, fmOsc, voiceGain };
+        this.activeVoices.add(voiceObj);
+
+        const stopVoice = (delaySec) => {
+          const t = this.ctx.currentTime + delaySec;
+          voiceGain.gain.cancelScheduledValues(t);
+          voiceGain.gain.setValueAtTime(Math.max(0.001, voiceGain.gain.value), t);
+          voiceGain.gain.exponentialRampToValueAtTime(0.0001, t + releaseTime);
+          const endT = t + releaseTime + 0.04;
+          try {
+            osc1.stop(endT);
+            osc2.stop(endT);
+            oscSub.stop(endT);
+            if (fmOsc) fmOsc.stop(endT);
+          } catch (_) {}
+          setTimeout(() => this.activeVoices.delete(voiceObj), (delaySec + releaseTime + 0.1) * 1000);
+        };
+
+        if (synthState.holdLatch && duration > 0.25) {
+          // Latch note as ambient drone (cap max 5 latched voices)
+          synthState.heldVoices.push({ stop: () => stopVoice(0) });
+          if (synthState.heldVoices.length > 5) {
+            const oldest = synthState.heldVoices.shift();
+            oldest.stop();
+          }
+        } else {
+          stopVoice(duration);
+        }
+      }
+
+      /**
+       * Play a lush chord (used for Enter / ADD / OBE)
+       */
+      playChord(midiNotes, duration = 0.75, velocity = 0.28) {
+        midiNotes.forEach((m, idx) => {
+          setTimeout(() => this.playNote(m, duration, velocity, idx === 0), idx * 24);
+        });
+      }
+
+      /**
+       * Resonant filter ping / accent (ANOT orange plunger)
+       */
+      playAccentPing() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const f = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        const base = midiToFreq(50 + synthState.octave * 12);
+        osc.frequency.setValueAtTime(base * 2, now);
+        osc.frequency.exponentialRampToValueAtTime(base, now + 0.18);
+
+        f.type = 'bandpass';
+        f.Q.value = 9.5;
+        f.frequency.setValueAtTime(3600, now);
+        f.frequency.exponentialRampToValueAtTime(420, now + 0.35);
+
+        g.gain.setValueAtTime(0.55, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+        osc.connect(f);
+        f.connect(g);
+        g.connect(this.filter);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      }
+
+      /**
+       * Crisp analog percussion hit (VIAV button & sequencer pulse)
+       */
+      playPercussion(type = 'combo') {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        if (type === 'kick' || type === 'combo') {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+          g.gain.setValueAtTime(0.55, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }
+
+        if (type === 'hat' || type === 'combo') {
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 6800;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(type === 'combo' ? 0.22 : 0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+          noise.connect(hp);
+          hp.connect(g);
+          g.connect(this.masterGain);
+          noise.start(now);
+          noise.stop(now + 0.065);
+        }
+
+        if (type === 'rim' || type === 'combo') {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1180, now);
+          osc.frequency.exponentialRampToValueAtTime(490, now + 0.025);
+          g.gain.setValueAtTime(0.2, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+          osc.connect(g);
+          g.connect(this.filter);
+          osc.start(now);
+          osc.stop(now + 0.04);
+        }
+      }
+
+      /**
+       * Tape-stop deceleration sound (PISK Stop button)
+       */
+      playTapeStop() {
+        this.init();
+        if (!this.ctx) return;
+
+        // Stop sequencer & held voices
+        this.stopSequencer();
+        this.releaseHeldVoices();
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.42);
+
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
+
+        osc.connect(g);
+        g.connect(this.filter);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      }
+
+      releaseHeldVoices() {
+        while (synthState.heldVoices.length > 0) {
+          const v = synthState.heldVoices.pop();
+          v.stop();
+        }
+      }
+
+      /**
+       * Built-in 16-step polyphonic groove sequencer
+       */
+      toggleSequencer() {
+        this.init();
+        if (synthState.playing) {
+          this.stopSequencer();
+          showOledPopup('SEQ STOP', 'READY');
+        } else {
+          this.startSequencer();
+          showOledPopup('SEQ PLAY', `${synthState.bpm} BPM`);
+        }
+      }
+
+      startSequencer() {
+        synthState.playing = true;
+        if (this.seqInterval) clearInterval(this.seqInterval);
+
+        const tick = () => {
+          if (!synthState.playing) return;
+          const step = synthState.seqStep % 16;
+          const idx = synthState.seqPattern[step];
+
+          // Subtle groove percussion
+          if (step % 4 === 0) this.playPercussion('kick');
+          if (step % 2 === 1) this.playPercussion('hat');
+          if (step === 4 || step === 12) this.playPercussion('rim');
+
+          // Melodic step
+          if (idx >= 0) {
+            const midi = SCALE_MIDI[idx % SCALE_MIDI.length];
+            const vel = step % 4 === 0 ? 0.34 : 0.25;
+            this.playNote(midi, 0.16, vel);
+            if (synthState.addLayer && step % 4 === 0) {
+              this.playNote(midi + 7, 0.22, 0.18);
+            }
+          }
+          synthState.seqStep = (synthState.seqStep + 1) % 16;
+        };
+
+        tick();
+        const stepMs = (60 / synthState.bpm / 4) * 1000;
+        this.seqInterval = setInterval(tick, stepMs);
+      }
+
+      updateSequencerTempo() {
+        if (synthState.playing) {
+          if (this.seqInterval) clearInterval(this.seqInterval);
+          const stepMs = (60 / synthState.bpm / 4) * 1000;
+          this.seqInterval = setInterval(() => {
+            if (!synthState.playing) return;
+            const step = synthState.seqStep % 16;
+            const idx = synthState.seqPattern[step];
+            if (step % 4 === 0) this.playPercussion('kick');
+            if (step % 2 === 1) this.playPercussion('hat');
+            if (step === 4 || step === 12) this.playPercussion('rim');
+            if (idx >= 0) {
+              const midi = SCALE_MIDI[idx % SCALE_MIDI.length];
+              this.playNote(midi, 0.16, step % 4 === 0 ? 0.34 : 0.25);
+            }
+            synthState.seqStep = (synthState.seqStep + 1) % 16;
+          }, stepMs);
+        }
+      }
+
+      stopSequencer() {
+        synthState.playing = false;
+        if (this.seqInterval) {
+          clearInterval(this.seqInterval);
+          this.seqInterval = null;
+        }
+      }
+
+      randomizePattern() {
+        const next = [];
+        for (let i = 0; i < 16; i++) {
+          if (i % 4 === 0) {
+            next.push(Math.floor(Math.random() * 6));
+          } else if (Math.random() < 0.62) {
+            next.push(Math.floor(Math.random() * 12));
+          } else {
+            next.push(-1);
+          }
+        }
+        synthState.seqPattern = next;
+        this.playChord([62, 69, 74], 0.25, 0.24);
+        showOledPopup('MUTATE', 'NEW GROOVE');
+      }
+    }
+
+    const audioEngine = new SynthEngine();
+
+    // =========================================================================
+    // 3. LIVE OLED DISPLAY (HTML5 CANVAS -> THREE.CanvasTexture)
+    // =========================================================================
+    const oledCanvas = document.createElement('canvas');
+    oledCanvas.width = 1024;
+    oledCanvas.height = 420;
+    const oledCtx = oledCanvas.getContext('2d');
+    const oledTexture = new THREE.CanvasTexture(oledCanvas);
+    oledTexture.anisotropy = 8;
+
+    const fftData = new Uint8Array(128);
+    const smoothBars = new Float32Array(56);
+
+    function drawOledScreen(timeSec, dt) {
+      const ctx = oledCtx;
+      const W = oledCanvas.width;
+      const H = oledCanvas.height;
+
+      // Deep OLED pure black background
+      ctx.fillStyle = '#060708';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle CRT/OLED scanline texture
+      ctx.fillStyle = 'rgba(255,255,255,0.015)';
+      for (let y = 0; y < H; y += 4) {
+        ctx.fillRect(0, y, W, 1);
+      }
+
+      // ---- TOP ICON BAR ----
+      const topY = 48;
+
+      // 1. Cyan Play Square (▶)
+      ctx.save();
+      const playActive = synthState.playing;
+      ctx.fillStyle = playActive ? '#46d9ff' : '#2fb6db';
+      if (playActive) {
+        ctx.shadowColor = '#46d9ff';
+        ctx.shadowBlur = 14;
+      }
+      roundRect(ctx, 48, 22, 64, 52, 8);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#060708';
+      ctx.beginPath();
+      ctx.moveTo(71, 35);
+      ctx.lineTo(95, 48);
+      ctx.lineTo(71, 61);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Cyan Waveform Icon (animated when sound plays)
+      ctx.save();
+      ctx.strokeStyle = '#53d3f5';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const wfPts = [-2, 14, -18, 24, -14, 10, -6, 4, -2];
+      for (let i = 0; i < wfPts.length; i++) {
+        const wx = 195 + i * 16;
+        const amp = synthState.playing ? (1 + 0.35 * Math.sin(timeSec * 12 + i)) : 0.85;
+        const wy = topY + wfPts[i] * amp;
+        if (i === 0) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Amber Sine / Active Waveform Icon
+      ctx.save();
+      ctx.strokeStyle = '#f2a154';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      const wType = WAVEFORMS[synthState.waveIndex];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40;
+        const x = 448 + t * 72;
+        let v = 0;
+        const ph = t * Math.PI * 2;
+        if (wType === 'sine') v = Math.sin(ph);
+        else if (wType === 'triangle') v = (2 / Math.PI) * Math.asin(Math.sin(ph));
+        else if (wType === 'sawtooth') v = 1 - 2 * ((t + 0.5) % 1);
+        else v = Math.sin(ph) >= 0 ? 0.85 : -0.85;
+        const y = topY - v * 17;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Amber 4-Bar Level Meter (live reactive!)
+      let avgEnergy = 0;
+      if (audioEngine.analyser && synthState.audioReady) {
+        audioEngine.analyser.getByteFrequencyData(fftData);
+        for (let i = 0; i < 40; i++) avgEnergy += fftData[i];
+        avgEnergy /= (40 * 255);
+      }
+      const meterLevel = Math.min(1, avgEnergy * 2.4 + (synthState.playing ? 0.25 : 0.08));
+      const barHeights = [14, 24, 34, 46];
+      for (let b = 0; b < 4; b++) {
+        const bx = 665 + b * 24;
+        const bh = barHeights[b];
+        const by = 72 - bh;
+        const lit = meterLevel > (b * 0.22);
+        ctx.fillStyle = lit ? '#e86832' : 'rgba(232,104,50,0.22)';
+        ctx.strokeStyle = '#e86832';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(bx, by, 14, bh);
+        ctx.strokeRect(bx, by, 14, bh);
+      }
+
+      // 5. Red-Orange Loop Icon (CYCLIC / HOLD indicator)
+      ctx.save();
+      const loopLit = synthState.cyclic || synthState.holdLatch;
+      ctx.strokeStyle = loopLit ? '#ff5733' : '#c9492e';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (loopLit) {
+        ctx.shadowColor = '#ff5733';
+        ctx.shadowBlur = 12;
+      }
+      ctx.beginPath();
+      ctx.moveTo(895, 36);
+      ctx.lineTo(932, 36);
+      ctx.arc(932, 48, 12, -Math.PI / 2, Math.PI / 2);
+      ctx.lineTo(898, 60);
+      ctx.stroke();
+      // Arrowhead
+      ctx.beginPath();
+      ctx.moveTo(906, 26);
+      ctx.lineTo(892, 36);
+      ctx.lineTo(906, 46);
+      ctx.stroke();
+      ctx.restore();
+
+      // ---- MAIN SPECTRUM ANALYZER BOX ----
+      const gx = 48;
+      const gy = 104;
+      const gw = 690;
+      const gh = 276;
+
+      // Dotted grid
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200, 215, 225, 0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 6]);
+      for (let i = 1; i < 6; i++) {
+        const y = gy + (gh / 6) * i;
+        ctx.beginPath();
+        ctx.moveTo(gx, y);
+        ctx.lineTo(gx + gw, y);
+        ctx.stroke();
+      }
+      for (let j = 1; j < 10; j++) {
+        const x = gx + (gw / 10) * j;
+        ctx.beginPath();
+        ctx.moveTo(x, gy);
+        ctx.lineTo(x, gy + gh);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Left-to-right cyan -> off-white -> amber border frame
+      const frameGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy);
+      frameGrad.addColorStop(0, '#5ad8f7');
+      frameGrad.addColorStop(0.55, '#dcdcd8');
+      frameGrad.addColorStop(1, '#e88b5a');
+      ctx.strokeStyle = frameGrad;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(gx, gy, gw, gh);
+
+      // Spectrum Bars (56 crisp vertical bars)
+      const numBars = 56;
+      const barStep = (gw - 24) / numBars;
+      const barW = Math.max(4, barStep - 4);
+
+      const barGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy);
+      barGrad.addColorStop(0.0, '#62daf8');
+      barGrad.addColorStop(0.32, '#d8eef2');
+      barGrad.addColorStop(0.68, '#f0e2d0');
+      barGrad.addColorStop(1.0, '#eb8d5b');
+      ctx.fillStyle = barGrad;
+
+      for (let i = 0; i < numBars; i++) {
+        let targetVal = 0;
+        if (audioEngine.analyser && synthState.audioReady) {
+          const bin = Math.min(127, Math.floor(i * 1.45) + 1);
+          targetVal = fftData[bin] / 255;
+        }
+        // Subtle idle harmonic floor so the OLED looks alive even before pressing
+        const idleFloor =
+          0.04 +
+          0.035 * Math.sin(timeSec * 2.2 + i * 0.45) * Math.exp(-Math.pow((i - 18) / 14, 2)) +
+          0.025 * Math.cos(timeSec * 3.1 - i * 0.3) * Math.exp(-Math.pow((i - 8) / 7, 2));
+
+        const combined = Math.max(targetVal, idleFloor);
+        smoothBars[i] += (combined - smoothBars[i]) * Math.min(1, dt * 16);
+
+        const bh = Math.max(4, smoothBars[i] * (gh - 22));
+        const bx = gx + 14 + i * barStep;
+        const by = gy + gh - bh - 3;
+        ctx.fillRect(bx, by, barW, bh);
+      }
+
+      // Small cyan mini-marker in upper left of graph (like hardware reference)
+      ctx.strokeStyle = '#62daf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gx + 18, gy + 58);
+      ctx.lineTo(gx + 34, gy + 58);
+      ctx.lineTo(gx + 38, gy + 44);
+      ctx.lineTo(gx + 43, gy + 58);
+      ctx.lineTo(gx + 54, gy + 58);
+      ctx.stroke();
+      ctx.restore();
+
+      // ---- RIGHT READOUT PANEL ----
+      ctx.save();
+      const rx = 766;
+      ctx.font = '600 40px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#5ed6f5';
+      ctx.fillText('FREQ', rx, 152);
+      ctx.fillText('LVL', rx, 200);
+
+      // Show brief parameter popup if active, otherwise show Hz & state
+      if (synthState.popupTimer > 0) {
+        synthState.popupTimer = Math.max(0, synthState.popupTimer - dt);
+        ctx.fillStyle = '#f2b872';
+        ctx.font = '600 32px "JetBrains Mono", monospace';
+        ctx.fillText(synthState.popupText.slice(0, 9), rx, 286);
+        ctx.fillStyle = '#d9d8d4';
+        ctx.font = '500 26px "JetBrains Mono", monospace';
+        ctx.fillText(synthState.popupSub.slice(0, 10), rx, 334);
+      } else {
+        ctx.fillStyle = '#e7d5bc';
+        ctx.font = '500 40px "JetBrains Mono", monospace';
+        const freqText = synthState.audioReady && avgEnergy > 0.02
+          ? `${synthState.lastFreqHz}`
+          : '0-256';
+        ctx.fillText(freqText, rx, 286);
+        ctx.fillText('Hz', rx + 106, 342);
+      }
+
+      // Subtle bottom status indicator on right panel
+      ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillStyle = synthState.holdLatch ? '#ff6f47' : 'rgba(231,213,188,0.55)';
+      const modeBadge = synthState.holdLatch
+        ? 'HOLD ON'
+        : `${WAVEFORMS[synthState.waveIndex].toUpperCase().slice(0, 4)} · O${synthState.octave >= 0 ? '+' + synthState.octave : synthState.octave}`;
+      ctx.fillText(modeBadge, rx, 378);
+      ctx.restore();
+
+      oledTexture.needsUpdate = true;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // 4. THREE.JS SCENE, STUDIO LIGHTING & PROCEDURAL ENVIRONMENT
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 100);
+    const DEFAULT_CAM_POS = new THREE.Vector3(-2.6, 1.35, 16.2);
+    const DEFAULT_TARGET = new THREE.Vector3(0, -0.1, 0);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    container.appendChild(renderer.domElement);
+
+    // Procedural Soft Studio Lightbox Environment Map (for realistic metallic & glass reflections)
+    function createStudioEnvMap() {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xdad9d6);
+
+      const lightMat1 = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const lightMat2 = new THREE.MeshBasicMaterial({ color: 0xfff5e8 });
+      const lightMat3 = new THREE.MeshBasicMaterial({ color: 0xe6eff5 });
+
+      const topBox = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), lightMat1);
+      topBox.position.set(0, 8, 2);
+      topBox.rotation.x = Math.PI / 2;
+      envScene.add(topBox);
+
+      const leftBox = new THREE.Mesh(new THREE.PlaneGeometry(12, 14), lightMat2);
+      leftBox.position.set(-9, 2, 4);
+      leftBox.rotation.y = Math.PI / 2.2;
+      envScene.add(leftBox);
+
+      const rightBox = new THREE.Mesh(new THREE.PlaneGeometry(10, 12), lightMat3);
+      rightBox.position.set(9, -1, 3);
+      rightBox.rotation.y = -Math.PI / 2.2;
+      envScene.add(rightBox);
+
+      const rt = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      return rt.texture;
+    }
+    scene.environment = createStudioEnvMap();
+
+    // OrbitControls
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.target.copy(DEFAULT_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.enablePan = false;
+    controls.minDistance = 8.2;
+    controls.maxDistance = 26;
+    controls.maxPolarAngle = Math.PI * 0.62;
+    controls.minPolarAngle = Math.PI * 0.22;
+    controls.update();
+
+    // Soft Three-Point Studio Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfdfcf9, 0xbdbcb8, 0.85);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.05);
+    keyLight.position.set(-7.5, 10.5, 11);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 2;
+    keyLight.shadow.camera.far = 35;
+    const d = 8.5;
+    keyLight.shadow.camera.left = -d;
+    keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d;
+    keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.radius = 4;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xeef5fc, 0.42);
+    fillLight.position.set(9, 4, 8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.52);
+    rimLight.position.set(3, 8, -10);
+    scene.add(rimLight);
+
+    // Subtle Studio Shadow Catcher Floor
+    const floorGeo = new THREE.PlaneGeometry(40, 40);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.14 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -4.92;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // =========================================================================
+    // 5. HARDWARE GEOMETRY HELPERS & PROCEDURAL TEXTURES
+    // =========================================================================
+    const synthGroup = new THREE.Group();
+    scene.add(synthGroup);
+
+    const BODY_W = 6.24;
+    const BODY_H = 9.48;
+    const BODY_D = 0.72;
+    const BEVEL_T = 0.08;
+    const FRONT_Z = BODY_D / 2 + BEVEL_T; // +0.44
+
+    function createRoundedRectShape(w, h, r) {
+      const s = new THREE.Shape();
+      const x = -w / 2;
+      const y = -h / 2;
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+
+    // Shared Physically-Based Materials
+    const matChassis = new THREE.MeshStandardMaterial({
+      color: 0xe4e3df,
+      roughness: 0.62,
+      metalness: 0.03
+    });
+    const matSilverMetal = new THREE.MeshStandardMaterial({
+      color: 0xd0d1cf,
+      roughness: 0.28,
+      metalness: 0.85
+    });
+    const matDarkMetal = new THREE.MeshStandardMaterial({
+      color: 0x26282a,
+      roughness: 0.42,
+      metalness: 0.45
+    });
+    const matSocket = new THREE.MeshStandardMaterial({
+      color: 0x3a3b39,
+      roughness: 0.8,
+      metalness: 0.05
+    });
+
+    // ---- MAIN CHASSIS ----
+    const chassisShape = createRoundedRectShape(BODY_W, BODY_H, 0.36);
+    const chassisGeo = new THREE.ExtrudeGeometry(chassisShape, {
+      depth: BODY_D,
+      bevelEnabled: true,
+      bevelThickness: BEVEL_T,
+      bevelSize: 0.075,
+      bevelSegments: 5,
+      curveSegments: 24
+    });
+    chassisGeo.translate(0, 0, -BODY_D / 2);
+    const chassisMesh = new THREE.Mesh(chassisGeo, matChassis);
+    chassisMesh.castShadow = true;
+    chassisMesh.receiveShadow = true;
+    synthGroup.add(chassisMesh);
+
+    // ---- RECESSED PHILLIPS SCREWS ----
+    function addScrew(x, y) {
+      const g = new THREE.Group();
+      g.position.set(x, y, FRONT_Z - 0.008);
+
+      const recess = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.145, 0.145, 0.03, 24),
+        new THREE.MeshStandardMaterial({ color: 0xb9b8b4, roughness: 0.7 })
+      );
+      recess.rotation.x = Math.PI / 2;
+      g.add(recess);
+
+      const head = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.12, 0.12, 0.04, 24),
+        matSilverMetal
+      );
+      head.rotation.x = Math.PI / 2;
+      head.position.z = 0.005;
+      g.add(head);
+
+      // Phillips cross slot
+      const slotMat = new THREE.MeshStandardMaterial({ color: 0x4b4c4a, roughness: 0.8 });
+      const s1 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.025, 0.02), slotMat);
+      s1.position.z = 0.021;
+      const s2 = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.13, 0.02), slotMat);
+      s2.position.z = 0.021;
+      g.add(s1, s2);
+
+      synthGroup.add(g);
+    }
+
+    addScrew(-2.78, 4.40);
+    addScrew(0.0, 4.40);
+    addScrew(2.78, 4.40);
+    addScrew(-2.78, 1.38);
+    addScrew(2.78, 1.38);
+    addScrew(-2.78, -4.40);
+    addScrew(2.78, -4.40);
+
+    // ---- UPPER-RIGHT SPEAKER GRILLE (3 rows of tiny recessed holes) ----
+    const holeMat = new THREE.MeshStandardMaterial({ color: 0x1c1d1e, roughness: 0.9 });
+    const holeGeo = new THREE.CylinderGeometry(0.031, 0.031, 0.02, 12);
+    holeGeo.rotateX(Math.PI / 2);
+    const grilleRows = [
+      { y: 4.38, count: 7 },
+      { y: 4.26, count: 8 },
+      { y: 4.14, count: 7 }
+    ];
+    grilleRows.forEach(row => {
+      const startX = 1.98 - ((row.count - 1) * 0.115) / 2;
+      for (let i = 0; i < row.count; i++) {
+        const hole = new THREE.Mesh(holeGeo, holeMat);
+        hole.position.set(startX + i * 0.115, row.y, FRONT_Z - 0.003);
+        synthGroup.add(hole);
+      }
+    });
+
+    // ---- LIVE OLED SCREEN & GLOSSY BEZEL ----
+    const bezelW = 5.44;
+    const bezelH = 2.26;
+    const bezelY = 2.82;
+
+    const bezelShape = createRoundedRectShape(bezelW, bezelH, 0.11);
+    const bezelGeo = new THREE.ExtrudeGeometry(bezelShape, {
+      depth: 0.04,
+      bevelEnabled: true,
+      bevelThickness: 0.018,
+      bevelSize: 0.018,
+      bevelSegments: 3
+    });
+    const bezelMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0b0c0e,
+      roughness: 0.14,
+      metalness: 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08
+    });
+    const bezelMesh = new THREE.Mesh(bezelGeo, bezelMat);
+    bezelMesh.position.set(0, bezelY, FRONT_Z - 0.025);
+    synthGroup.add(bezelMesh);
+
+    // OLED Emissive Screen Plane
+    const oledPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.16, 2.08),
+      new THREE.MeshBasicMaterial({ map: oledTexture })
+    );
+    oledPlane.position.set(0, bezelY, FRONT_Z + 0.036);
+    synthGroup.add(oledPlane);
+
+    // ---- LEFT SIDE: BRUSHED METALLIC U-SHAPED STRAP BRACKET ----
+    function buildStrapBracket() {
+      const path = new THREE.CurvePath();
+      const xOut = -BODY_W / 2 - 0.34;
+      const xIn = -BODY_W / 2 - 0.02;
+      const yTop = 1.24;
+      const yBot = 0.04;
+      const r = 0.16;
+
+      path.add(new THREE.LineCurve3(new THREE.Vector3(xIn, yTop, 0), new THREE.Vector3(xOut + r, yTop, 0)));
+      path.add(new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(xOut + r, yTop, 0),
+        new THREE.Vector3(xOut, yTop, 0),
+        new THREE.Vector3(xOut, yTop - r, 0)
+      ));
+      path.add(new THREE.LineCurve3(new THREE.Vector3(xOut, yTop - r, 0), new THREE.Vector3(xOut, yBot + r, 0)));
+      path.add(new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(xOut, yBot + r, 0),
+        new THREE.Vector3(xOut, yBot, 0),
+        new THREE.Vector3(xOut + r, yBot, 0)
+      ));
+      path.add(new THREE.LineCurve3(new THREE.Vector3(xOut + r, yBot, 0), new THREE.Vector3(xIn, yBot, 0)));
+
+      const tubeGeo = new THREE.TubeGeometry(path, 36, 0.085, 16, false);
+      const bracket = new THREE.Mesh(tubeGeo, matSilverMetal);
+      bracket.castShadow = true;
+      synthGroup.add(bracket);
+    }
+    buildStrapBracket();
+
+    // ---- TOP EDGE: SUBTLE COLORED 3.5MM JACK RINGS ----
+    const topJackSpecs = [
+      { x: -1.55, color: 0xd95838 },
+      { x: -0.35, color: 0x303234 },
+      { x: 0.95,  color: 0x2a2c2e },
+      { x: 2.05,  color: 0x56a89c }
+    ];
+    topJackSpecs.forEach(spec => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.11, 0.025, 10, 20),
+        new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.45 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(spec.x, BODY_H / 2 + BEVEL_T - 0.005, 0);
+      synthGroup.add(ring);
+
+      const port = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.085, 0.085, 0.04, 16),
+        holeMat
+      );
+      port.position.set(spec.x, BODY_H / 2 + BEVEL_T - 0.015, 0);
+      synthGroup.add(port);
+    });
+
+    // ---- RIGHT SIDE: POWER LED, AUDIO JACKS & INTERACTIVE KNURLED SIDE KNOBS ----
+    const RIGHT_X = BODY_W / 2 + BEVEL_T;
+
+    // Small recessed orange power LED near upper-right
+    const ledMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.075, 0.04, 16),
+      new THREE.MeshStandardMaterial({
+        color: 0xe6522e,
+        emissive: 0xe6522e,
+        emissiveIntensity: 0.75,
+        roughness: 0.3
+      })
+    );
+    ledMesh.rotation.z = Math.PI / 2;
+    ledMesh.position.set(RIGHT_X - 0.01, 3.38, 0);
+    synthGroup.add(ledMesh);
+
+    // Recessed black 3.5mm audio jacks along right side
+    const rightJackYs = [0.68, -0.05, -2.02, -2.78, -3.48, -4.10];
+    rightJackYs.forEach(jy => {
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.145, 0.145, 0.06, 20),
+        matDarkMetal
+      );
+      collar.rotation.z = Math.PI / 2;
+      collar.position.set(RIGHT_X - 0.01, jy, 0);
+      synthGroup.add(collar);
+
+      const hole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.085, 0.085, 0.07, 16),
+        holeMat
+      );
+      hole.rotation.z = Math.PI / 2;
+      hole.position.set(RIGHT_X, jy, 0);
+      synthGroup.add(hole);
+    });
+
+    // Helper: Create procedural knurled cylinder texture for side & front knobs
+    function createKnurlBumpTexture(ridges = 32) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      for (let x = 0; x < 256; x++) {
+        const v = Math.floor(127 + 127 * Math.sin((x / 256) * ridges * Math.PI * 2));
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(x, 0, 1, 64);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+    const knurlBump = createKnurlBumpTexture(36);
+
+    // Interactive Registry
+    const interactiveMeshes = [];
+    const animatedButtons = [];
+    const interactiveKnobs = [];
+
+    function createSideEncoder({ y, radius, length, color, metalness, roughness, id, paramName, getVal, setVal }) {
+      const pivot = new THREE.Group();
+      pivot.position.set(RIGHT_X, y, 0);
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color,
+        metalness,
+        roughness,
+        bumpMap: knurlBump,
+        bumpScale: 0.035
+      });
+
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 32), bodyMat);
+      cyl.rotation.z = Math.PI / 2;
+      cyl.position.x = length / 2 - 0.03;
+      cyl.castShadow = true;
+      pivot.add(cyl);
+
+      // Subtle indicator groove on end cap
+      const ind = new THREE.Mesh(
+        new THREE.BoxGeometry(0.02, radius * 0.72, 0.035),
+        new THREE.MeshStandardMaterial({ color: color === 0x252729 ? 0x999999 : 0x555555, roughness: 0.5 })
+      );
+      ind.position.set(length - 0.025, radius * 0.32, 0);
+      pivot.add(ind);
+
+      synthGroup.add(pivot);
+
+      const knobData = {
+        type: 'knob',
+        axis: 'x',
+        id,
+        paramName,
+        mesh: cyl,
+        pivot,
+        value: getVal(),
+        lastTickVal: getVal(),
+        getVal,
+        setVal
+      };
+      cyl.userData.control = knobData;
+      ind.userData.control = knobData;
+      interactiveMeshes.push(cyl, ind);
+      interactiveKnobs.push(knobData);
+
+      // Initialize rotation
+      pivot.rotation.x = (knobData.value - 0.5) * Math.PI * 1.5;
+    }
+
+    // Two silver knurled side encoders (Master Volume & BPM Tempo)
+    createSideEncoder({
+      y: 2.58,
+      radius: 0.25,
+      length: 0.54,
+      color: 0xcbcac6,
+      metalness: 0.78,
+      roughness: 0.3,
+      id: 'side_vol',
+      paramName: 'VOLUME',
+      getVal: () => synthState.masterVol,
+      setVal: (v) => {
+        synthState.masterVol = v;
+        audioEngine.syncParams();
+        showOledPopup('VOLUME', `${Math.round(v * 100)}%`);
+      }
+    });
+
+    createSideEncoder({
+      y: 1.78,
+      radius: 0.25,
+      length: 0.54,
+      color: 0xcbcac6,
+      metalness: 0.78,
+      roughness: 0.3,
+      id: 'side_bpm',
+      paramName: 'TEMPO',
+      getVal: () => (synthState.bpm - 75) / 80,
+      setVal: (v) => {
+        synthState.bpm = Math.round(75 + v * 80);
+        audioEngine.syncParams();
+        audioEngine.updateSequencerTempo();
+        showOledPopup('TEMPO', `${synthState.bpm} BPM`);
+      }
+    });
+
+    // Middle-right larger black knurled rotary knob (Analog Drive)
+    createSideEncoder({
+      y: -1.04,
+      radius: 0.27,
+      length: 0.56,
+      color: 0x252729,
+      metalness: 0.35,
+      roughness: 0.45,
+      id: 'side_drive',
+      paramName: 'DRIVE',
+      getVal: () => synthState.drive,
+      setVal: (v) => {
+        synthState.drive = v;
+        audioEngine.syncParams();
+        showOledPopup('DRIVE', `${Math.round(v * 100)}%`);
+      }
+    });
+
+    // =========================================================================
+    // 6. FRONT PANEL SILKSCREEN (BRANDING, LABELS & KNOB TICKS)
+    // =========================================================================
+    const COLS = [-2.25, -1.35, -0.45, 0.45, 1.35, 2.25];
+    const ROWS = [0.82, -0.10, -1.02, -1.94, -2.86, -3.78];
+
+    const SILKSCREEN_LABELS = [
+      // Row 1
+      { r: 0, c: 0, text: 'PLAY',   color: '#d26242' },
+      { r: 0, c: 2, text: 'ADD',    color: '#d69754' },
+      { r: 0, c: 3, text: 'ANOT',   color: '#d26242' },
+      { r: 0, c: 4, text: 'WAVE',   color: '#7a7975' },
+      { r: 0, c: 5, text: 'CYCLIC', color: '#7a7975' },
+      // Row 2
+      { r: 1, c: 0, text: 'MIR',    color: '#d69754' },
+      { r: 1, c: 1, text: 'SRC',    color: '#d26242' },
+      { r: 1, c: 2, text: 'OBE',    color: '#7a7975' },
+      { r: 1, c: 3, text: 'TB',     color: '#d26242', ticks: true },
+      { r: 1, c: 4, text: 'B',      color: '#cfa334', ticks: true },
+      { r: 1, c: 5, text: 'TR',     color: '#4697bd', ticks: true },
+      // Row 3
+      { r: 2, c: 0, text: 'PO',     color: '#d26242' },
+      { r: 2, c: 1, text: 'M3',     color: '#7a7975' },
+      { r: 2, c: 2, text: 'H2',     color: '#7a7975' },
+      { r: 2, c: 3, text: 'MG',     color: '#5fa493' },
+      { r: 2, c: 4, text: 'MINI',   color: '#5fa493' },
+      { r: 2, c: 5, text: 'NOHF',   color: '#7a7975' },
+      // Row 4
+      { r: 3, c: 0, text: 'P1',     color: '#7a7975' },
+      { r: 3, c: 1, text: 'V2',     color: '#d26242' },
+      { r: 3, c: 2, text: 'H2',     color: '#d26242' },
+      { r: 3, c: 3, text: 'MIF',    color: '#d69754' },
+      { r: 3, c: 4, text: 'MBL',    color: '#d26242' },
+      { r: 3, c: 5, text: 'NDSR',   color: '#d26242' },
+      // Row 5
+      { r: 4, c: 0, text: 'VO',     color: '#7a7975' },
+      { r: 4, c: 1, text: 'V3',     color: '#7a7975' },
+      { r: 4, c: 2, text: 'V2',     color: '#7a7975' },
+      { r: 4, c: 3, text: 'WAC',    color: '#d69754' },
+      { r: 4, c: 4, text: 'OCT',    color: '#7a7975' },
+      { r: 4, c: 5, text: 'RMAL',   color: '#d69754' },
+      // Row 6
+      { r: 5, c: 0, text: 'PISK',   color: '#d26242' },
+      { r: 5, c: 1, text: 'MNG',    color: '#5fa493' },
+      { r: 5, c: 2, text: 'VIAV',   color: '#d69754' },
+      { r: 5, c: 3, text: 'TB',     color: '#7a7975' },
+      { r: 5, c: 4, text: 'REL',    color: '#7a7975' }
+    ];
+
+    function buildSilkscreenPlane() {
+      const c = document.createElement('canvas');
+      c.width = 1248;
+      c.height = 1896;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const toPxX = (wx) => ((wx + BODY_W / 2) / BODY_W) * c.width;
+      const toPxY = (wy) => ((BODY_H / 2 - wy) / BODY_H) * c.height;
+
+      // "teenage engineering" subtle lowercase print below left of OLED
+      ctx.font = '500 32px "Inter", sans-serif';
+      ctx.fillStyle = '#7b7a76';
+      ctx.textAlign = 'left';
+      ctx.fillText('teenage engineering', toPxX(-2.62), toPxY(1.48));
+
+      // Control matrix labels & rotary dial tick marks
+      ctx.textAlign = 'center';
+      ctx.font = '600 20px "Inter", sans-serif';
+
+      SILKSCREEN_LABELS.forEach(item => {
+        const lx = toPxX(COLS[item.c]);
+        const ly = toPxY(ROWS[item.r] + 0.455);
+        ctx.fillStyle = item.color;
+        ctx.fillText(item.text, lx, ly);
+
+        if (item.ticks) {
+          const cx = toPxX(COLS[item.c]);
+          const cy = toPxY(ROWS[item.r]);
+          const rad = 64;
+          ctx.strokeStyle = '#6f6e6a';
+          ctx.lineWidth = 2.5;
+          for (let t = 0; t < 11; t++) {
+            const ang = (Math.PI * 0.75) + (t / 10) * (Math.PI * 1.5);
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+            ctx.lineTo(cx + Math.cos(ang) * (rad + 7), cy + Math.sin(ang) * (rad + 7));
+            ctx.stroke();
+          }
+        }
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(BODY_W, BODY_H),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+      );
+      plane.position.z = FRONT_Z + 0.003;
+      synthGroup.add(plane);
+    }
+    buildSilkscreenPlane();
+
+    // =========================================================================
+    // 7. KEYCAP ICON GENERATOR & COMPLETE 6x6 CONTROL MATRIX
+    // =========================================================================
+    function createKeyIconTexture(symbol, bgHex, fgHex = '#3c3d3b', tall = false) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = tall ? 512 : 256;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.strokeStyle = fgHex;
+      ctx.fillStyle = fgHex;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const cx = c.width / 2;
+      const cy = c.height / 2;
+
+      if (symbol === 'play') {
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, cy - 36);
+        ctx.lineTo(cx + 38, cy);
+        ctx.lineTo(cx - 28, cy + 36);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (symbol === 'wave') {
+        ctx.beginPath();
+        for (let i = -48; i <= 48; i += 2) {
+          const x = cx + i;
+          const y = cy - Math.sin((i / 48) * Math.PI) * 26;
+          if (i === -48) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (symbol === 'C') {
+        ctx.beginPath();
+        ctx.arc(cx + 4, cy, 32, Math.PI * 0.28, Math.PI * 1.72);
+        ctx.stroke();
+      } else if (symbol === 'stop') {
+        ctx.strokeRect(cx - 28, cy - 28, 56, 56);
+      } else if (symbol === 'circle') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (symbol === 'dot') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (symbol === 'plus') {
+        ctx.beginPath();
+        ctx.moveTo(cx - 30, cy);
+        ctx.lineTo(cx + 30, cy);
+        ctx.moveTo(cx, cy - 30);
+        ctx.lineTo(cx, cy + 30);
+        ctx.stroke();
+      } else if (symbol === 'cycle') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 30, 0.35, Math.PI * 1.65);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + 12, cy - 38);
+        ctx.lineTo(cx + 26, cy - 22);
+        ctx.lineTo(cx + 8, cy - 12);
+        ctx.stroke();
+      } else if (symbol === 'env') {
+        ctx.beginPath();
+        ctx.moveTo(cx - 42, cy + 26);
+        ctx.lineTo(cx - 16, cy - 26);
+        ctx.lineTo(cx + 14, cy - 8);
+        ctx.lineTo(cx + 42, cy + 26);
+        ctx.stroke();
+      } else if (symbol === 'enter') {
+        ctx.beginPath();
+        ctx.moveTo(cx + 34, cy - 22);
+        ctx.lineTo(cx + 34, cy + 12);
+        ctx.lineTo(cx - 32, cy + 12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - 16, cy - 4);
+        ctx.lineTo(cx - 34, cy + 12);
+        ctx.lineTo(cx - 16, cy + 28);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 8;
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    /**
+     * Build a tactile round keycap button
+     */
+    function createRoundButton({ r, c, symbol, id, keyBind, onPress }) {
+      const x = COLS[c];
+      const y = ROWS[r];
+      const baseZ = FRONT_Z;
+
+      // Recessed socket shadow ring
+      const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.375, 0.03, 32), matSocket);
+      socket.rotation.x = Math.PI / 2;
+      socket.position.set(x, y, baseZ - 0.005);
+      synthGroup.add(socket);
+
+      const group = new THREE.Group();
+      group.position.set(x, y, baseZ);
+
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0xe6e4de, roughness: 0.48, metalness: 0.02 });
+      const topMat = new THREE.MeshStandardMaterial({
+        map: createKeyIconTexture(symbol, '#eae8e2', '#444542'),
+        roughness: 0.45,
+        metalness: 0.02
+      });
+
+      const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.335, 0.355, 0.24, 32),
+        [sideMat, topMat, sideMat]
+      );
+      cap.rotation.x = Math.PI / 2;
+      cap.position.z = 0.11;
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      group.add(cap);
+
+      synthGroup.add(group);
+
+      const btn = {
+        type: 'button',
+        id,
+        keyBind,
+        group,
+        cap,
+        baseZ,
+        currentDepth: 0,
+        targetDepth: 0,
+        maxDepth: 0.11,
+        latched: false,
+        clickStyle: 'key',
+        onPress
+      };
+      cap.userData.control = btn;
+      interactiveMeshes.push(cap);
+      animatedButtons.push(btn);
+      return btn;
+    }
+
+    /**
+     * Build a tactile square (or double-height Enter) keycap button
+     */
+    function createSquareButton({ r, c, colorHex, fgHex = '#3c3d3b', symbol, id, keyBind, tall = false, special = null, onPress }) {
+      const x = COLS[c];
+      const y = tall ? (ROWS[r] + ROWS[r + 1]) / 2 : ROWS[r];
+      const w = 0.72;
+      const h = tall ? 1.64 : 0.72;
+      const baseZ = FRONT_Z;
+
+      // Recessed socket
+      const sockShape = createRoundedRectShape(w + 0.05, h + 0.05, 0.11);
+      const sockGeo = new THREE.ShapeGeometry(sockShape);
+      const sockMesh = new THREE.Mesh(sockGeo, matSocket);
+      sockMesh.position.set(x, y, baseZ + 0.001);
+      synthGroup.add(sockMesh);
+
+      const group = new THREE.Group();
+      group.position.set(x, y, baseZ);
+
+      const capShape = createRoundedRectShape(w - 0.04, h - 0.04, 0.09);
+      const capGeo = new THREE.ExtrudeGeometry(capShape, {
+        depth: 0.20,
+        bevelEnabled: true,
+        bevelThickness: 0.035,
+        bevelSize: 0.03,
+        bevelSegments: 3
+      });
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(colorHex),
+        roughness: 0.48,
+        metalness: 0.03
+      });
+      const capMesh = new THREE.Mesh(capGeo, bodyMat);
+      capMesh.castShadow = true;
+      capMesh.receiveShadow = true;
+      group.add(capMesh);
+
+      // Top icon decal (unless special 3D actuator)
+      if (symbol) {
+        const decal = new THREE.Mesh(
+          new THREE.PlaneGeometry(w - 0.12, h - 0.12),
+          new THREE.MeshStandardMaterial({
+            map: createKeyIconTexture(symbol, colorHex, fgHex, tall),
+            roughness: 0.46,
+            metalness: 0.02
+          })
+        );
+        decal.position.z = 0.237;
+        group.add(decal);
+      }
+
+      // Special 3D actuators for Row 1 (ANOT plunger, WAVE toggle switch, CYCLIC push-knob)
+      let leverPivot = null;
+      if (special === 'plunger') {
+        const plunger = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.20, 0.18, 24),
+          new THREE.MeshStandardMaterial({ color: 0xe3623e, roughness: 0.42 })
+        );
+        plunger.rotation.x = Math.PI / 2;
+        plunger.position.z = 0.29;
+        plunger.castShadow = true;
+        group.add(plunger);
+      } else if (special === 'toggle') {
+        // Recessed toggle slot
+        const slot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.05), matSocket);
+        slot.position.z = 0.22;
+        group.add(slot);
+
+        leverPivot = new THREE.Group();
+        leverPivot.position.set(0, 0, 0.22);
+        const lever = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.065, 0.05, 0.28, 16),
+          matSilverMetal
+        );
+        lever.rotation.x = Math.PI / 2;
+        lever.position.z = 0.14;
+        lever.castShadow = true;
+        leverPivot.add(lever);
+        leverPivot.rotation.x = -0.35;
+        group.add(leverPivot);
+      } else if (special === 'cyclic') {
+        const recess = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 0.04, 24),
+          new THREE.MeshStandardMaterial({ color: 0x6b6d6f, roughness: 0.65 })
+        );
+        recess.rotation.x = Math.PI / 2;
+        recess.position.z = 0.225;
+        group.add(recess);
+
+        const nub = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.16, 0.17, 0.16, 24),
+          new THREE.MeshStandardMaterial({ color: 0xa2a4a6, roughness: 0.42 })
+        );
+        nub.rotation.x = Math.PI / 2;
+        nub.position.z = 0.28;
+        nub.castShadow = true;
+        group.add(nub);
+      }
+
+      synthGroup.add(group);
+
+      const btn = {
+        type: 'button',
+        id,
+        keyBind,
+        group,
+        cap: capMesh,
+        leverPivot,
+        baseZ,
+        currentDepth: 0,
+        targetDepth: 0,
+        maxDepth: special === 'toggle' ? 0.04 : 0.11,
+        latched: false,
+        clickStyle: special === 'toggle' ? 'toggle' : (tall ? 'enter' : 'key'),
+        onPress
+      };
+
+      group.traverse(child => {
+        if (child.isMesh) {
+          child.userData.control = btn;
+          interactiveMeshes.push(child);
+        }
+      });
+      animatedButtons.push(btn);
+      return btn;
+    }
+
+    /**
+     * Build a front colored knurled rotary knob (TB Red, B Yellow, TR Cyan)
+     */
+    function createFrontKnob({ r, c, colorHex, id, paramName, getVal, setVal }) {
+      const x = COLS[c];
+      const y = ROWS[r];
+
+      // Black base collar
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.31, 0.34, 0.14, 32),
+        matDarkMetal
+      );
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(x, y, FRONT_Z + 0.06);
+      collar.castShadow = true;
+      synthGroup.add(collar);
+
+      // Rotating knob group
+      const pivot = new THREE.Group();
+      pivot.position.set(x, y, FRONT_Z + 0.12);
+
+      const knobMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(colorHex),
+        roughness: 0.42,
+        metalness: 0.05,
+        bumpMap: knurlBump,
+        bumpScale: 0.03
+      });
+
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.255, 0.275, 0.34, 32),
+        knobMat
+      );
+      body.rotation.x = Math.PI / 2;
+      body.position.z = 0.16;
+      body.castShadow = true;
+      pivot.add(body);
+
+      // Crisp dark indicator line on knob cap
+      const ind = new THREE.Mesh(
+        new THREE.BoxGeometry(0.038, 0.16, 0.02),
+        new THREE.MeshStandardMaterial({ color: 0x1e2022, roughness: 0.5 })
+      );
+      ind.position.set(0, 0.11, 0.335);
+      pivot.add(ind);
+
+      synthGroup.add(pivot);
+
+      const knobData = {
+        type: 'knob',
+        axis: 'z',
+        id,
+        paramName,
+        mesh: body,
+        pivot,
+        value: getVal(),
+        lastTickVal: getVal(),
+        getVal,
+        setVal
+      };
+      body.userData.control = knobData;
+      ind.userData.control = knobData;
+      interactiveMeshes.push(body, ind);
+      interactiveKnobs.push(knobData);
+
+      // Initial rotation (-135 deg to +135 deg)
+      pivot.rotation.z = (0.5 - knobData.value) * Math.PI * 1.5;
+      return knobData;
+    }
+
+    // ---- POPULATE ALL 6x6 CONTROLS ----
+    // ROW 1
+    const playBtn = createRoundButton({
+      r: 0, c: 0, symbol: 'play', id: 'play', keyBind: ' ',
+      onPress: (btn) => {
+        audioEngine.toggleSequencer();
+        btn.latched = synthState.playing;
+      }
+    });
+
+    createRoundButton({
+      r: 0, c: 1, symbol: 'wave', id: 'r1_wave', keyBind: 'q',
+      onPress: () => {
+        audioEngine.playNote(62, 0.5, 0.42, true);
+        showOledPopup('HARM', 'D4 FM');
+      }
+    });
+
+    const addBtn = createRoundButton({
+      r: 0, c: 2, symbol: 'wave', id: 'add', keyBind: 'w',
+      onPress: (btn) => {
+        synthState.addLayer = !synthState.addLayer;
+        btn.latched = synthState.addLayer;
+        audioEngine.playChord(synthState.addLayer ? [62, 69, 74] : [62, 65], 0.45, 0.25);
+        showOledPopup('LAYER', synthState.addLayer ? 'HARMONIC' : 'SINGLE');
+      }
+    });
+
+    createSquareButton({
+      r: 0, c: 3, colorHex: '#df5e3a', id: 'anot', keyBind: 'e', special: 'plunger',
+      onPress: () => {
+        audioEngine.playAccentPing();
+        showOledPopup('ACCENT', 'PING!');
+      }
+    });
+
+    createSquareButton({
+      r: 0, c: 4, colorHex: '#8f9193', id: 'wave_sw', keyBind: 'r', special: 'toggle',
+      onPress: (btn) => {
+        synthState.waveIndex = (synthState.waveIndex + 1) % WAVEFORMS.length;
+        if (btn.leverPivot) {
+          btn.leverPivot.rotation.x = synthState.waveIndex % 2 === 0 ? -0.38 : 0.38;
+        }
+        audioEngine.playNote(62, 0.25, 0.35);
+        showOledPopup('WAVE', WAVEFORMS[synthState.waveIndex].toUpperCase());
+      }
+    });
+
+    const cyclicBtn = createSquareButton({
+      r: 0, c: 5, colorHex: '#8f9193', id: 'cyclic', keyBind: 't', special: 'cyclic',
+      onPress: (btn) => {
+        synthState.cyclic = !synthState.cyclic;
+        btn.latched = synthState.cyclic;
+        audioEngine.syncParams();
+        audioEngine.playNote(69, 0.35, 0.32);
+        showOledPopup('CYCLIC', synthState.cyclic ? 'LFO ON' : 'LFO OFF');
+      }
+    });
+
+    // ROW 2
+    createRoundButton({
+      r: 1, c: 0, symbol: 'play', id: 'mir', keyBind: 'a',
+      onPress: () => {
+        const arp = [62, 65, 69, 72];
+        arp.forEach((n, i) => setTimeout(() => audioEngine.playNote(n, 0.2, 0.32), i * 85));
+        showOledPopup('MIR ARP', 'Dm7');
+      }
+    });
+
+    createRoundButton({
+      r: 1, c: 1, symbol: 'wave', id: 'src', keyBind: 's',
+      onPress: () => {
+        synthState.presetIndex = (synthState.presetIndex + 1) % PRESETS.length;
+        const p = PRESETS[synthState.presetIndex];
+        audioEngine.playChord([57, 62, 69], 0.5, 0.28);
+        showOledPopup('SOURCE', p.name);
+      }
+    });
+
+    createRoundButton({
+      r: 1, c: 2, symbol: 'wave', id: 'obe', keyBind: 'd',
+      onPress: () => {
+        audioEngine.playChord([74, 79, 81], 0.65, 0.25);
+        showOledPopup('SHIMMER', 'OCT +1');
+      }
+    });
+
+    // 3 Colored Front Knobs
+    createFrontKnob({
+      r: 1, c: 3, colorHex: '#e34234', id: 'knob_tb', paramName: 'CUTOFF',
+      getVal: () => synthState.cutoff,
+      setVal: (v) => {
+        synthState.cutoff = v;
+        audioEngine.syncParams();
+        const hz = Math.round(160 * Math.pow(72, v));
+        showOledPopup('CUTOFF', hz >= 1000 ? `${(hz / 1000).toFixed(1)}kHz` : `${hz} Hz`);
+      }
+    });
+
+    createFrontKnob({
+      r: 1, c: 4, colorHex: '#e8c538', id: 'knob_b', paramName: 'RESO',
+      getVal: () => synthState.resonance,
+      setVal: (v) => {
+        synthState.resonance = v;
+        audioEngine.syncParams();
+        showOledPopup('RESO', `${Math.round(v * 100)}%`);
+      }
+    });
+
+    createFrontKnob({
+      r: 1, c: 5, colorHex: '#3da4d8', id: 'knob_tr', paramName: 'SPACE',
+      getVal: () => synthState.spaceMix,
+      setVal: (v) => {
+        synthState.spaceMix = v;
+        audioEngine.syncParams();
+        showOledPopup('SPACE', `${Math.round(v * 100)}%`);
+      }
+    });
+
+    // ROW 3 (Musical Scale Keys)
+    const row3Specs = [
+      { c: 0, sym: 'play', midi: 50, id: 'po',   key: 'z', sq: false },
+      { c: 1, sym: 'C',    midi: 53, id: 'm3',   key: 'x', sq: false },
+      { c: 2, sym: 'C',    midi: 55, id: 'h2a',  key: 'c', sq: false },
+      { c: 3, sym: 'wave', midi: 57, id: 'mg',   key: 'v', sq: false },
+      { c: 4, sym: 'wave', midi: 60, id: 'mini', key: 'b', sq: true, col: '#b8b9b6' },
+      { c: 5, sym: 'wave', midi: 62, id: 'nohf', key: 'n', sq: true, col: '#a4a5a2' }
+    ];
+    row3Specs.forEach(s => {
+      const fn = () => audioEngine.playNote(s.midi, 0.45, 0.4);
+      if (s.sq) {
+        createSquareButton({ r: 2, c: s.c, colorHex: s.col, symbol: s.sym, id: s.id, keyBind: s.key, onPress: fn });
+      } else {
+        createRoundButton({ r: 2, c: s.c, symbol: s.sym, id: s.id, keyBind: s.key, onPress: fn });
+      }
+    });
+
+    // ROW 4 (Higher Scale & Envelope Keys)
+    const row4Specs = [
+      { c: 0, sym: 'play', midi: 64, id: 'p1',   key: 'f', sq: false },
+      { c: 1, sym: 'C',    midi: 65, id: 'v2a',  key: 'g', sq: false },
+      { c: 2, sym: 'C',    midi: 67, id: 'h2b',  key: 'h', sq: false },
+      { c: 3, sym: 'wave', midi: 69, id: 'mif',  key: 'j', sq: false },
+      { c: 4, sym: 'wave', midi: 72, id: 'mbl',  key: 'k', sq: true, col: '#b8b9b6' },
+      { c: 5, sym: 'env',  midi: 74, id: 'ndsr', key: 'l', sq: true, col: '#b4b5b2' }
+    ];
+    row4Specs.forEach(s => {
+      const fn = () => {
+        audioEngine.playNote(s.midi, 0.42, 0.38);
+        if (s.id === 'ndsr') showOledPopup('ENV TRIG', midiToName(s.midi + synthState.octave * 12));
+      };
+      if (s.sq) {
+        createSquareButton({ r: 3, c: s.c, colorHex: s.col, symbol: s.sym, id: s.id, keyBind: s.key, onPress: fn });
+      } else {
+        createRoundButton({ r: 3, c: s.c, symbol: s.sym, id: s.id, keyBind: s.key, onPress: fn });
+      }
+    });
+
+    // ROW 5
+    createRoundButton({
+      r: 4, c: 0, symbol: 'play', id: 'vo', keyBind: '1',
+      onPress: () => audioEngine.playNote(76, 0.48, 0.36)
+    });
+    createRoundButton({
+      r: 4, c: 1, symbol: 'play', id: 'v3', keyBind: '2',
+      onPress: () => audioEngine.playNote(79, 0.48, 0.36)
+    });
+    createRoundButton({
+      r: 4, c: 2, symbol: 'cycle', id: 'v2b', keyBind: '3',
+      onPress: () => {
+        audioEngine.playChord([62, 65, 69, 76], 0.6, 0.25);
+        showOledPopup('CHORD', 'Dm9');
+      }
+    });
+    createSquareButton({
+      r: 4, c: 3, colorHex: '#c2ccd2', symbol: 'wave', id: 'wac', keyBind: '4',
+      onPress: () => {
+        audioEngine.playChord([57, 60, 64, 67], 0.6, 0.25);
+        showOledPopup('CHORD', 'Am7');
+      }
+    });
+    createSquareButton({
+      r: 4, c: 4, colorHex: '#c2ccd2', symbol: 'plus', id: 'oct', keyBind: '5',
+      onPress: () => {
+        synthState.octave = synthState.octave >= 2 ? -1 : synthState.octave + 1;
+        audioEngine.playNote(62, 0.24, 0.34);
+        showOledPopup('OCTAVE', synthState.octave >= 0 ? `+${synthState.octave}` : `${synthState.octave}`);
+      }
+    });
+
+    // Tall Double-Height Vertical Enter Key (Rows 5 & 6, Col 6)
+    createSquareButton({
+      r: 4, c: 5, colorHex: '#cacac7', symbol: 'enter', id: 'enter', keyBind: 'Enter', tall: true,
+      onPress: () => {
+        audioEngine.playChord([50, 57, 62, 65, 69, 76], 1.15, 0.24);
+        showOledPopup('RESOLVE', 'Dm9 FILL');
+      }
+    });
+
+    // ROW 6
+    createSquareButton({
+      r: 5, c: 0, colorHex: '#df5e3a', fgHex: '#2f201b', symbol: 'stop', id: 'pisk', keyBind: 'Escape',
+      onPress: () => {
+        audioEngine.playTapeStop();
+        playBtn.latched = false;
+        holdBtn.latched = false;
+        synthState.holdLatch = false;
+        showOledPopup('STOP', 'TAPE HALT');
+      }
+    });
+
+    const holdBtn = createSquareButton({
+      r: 5, c: 1, colorHex: '#e7e5df', symbol: 'circle', id: 'mng', keyBind: 'm',
+      onPress: (btn) => {
+        synthState.holdLatch = !synthState.holdLatch;
+        btn.latched = synthState.holdLatch;
+        if (!synthState.holdLatch) {
+          audioEngine.releaseHeldVoices();
+          showOledPopup('HOLD OFF', 'RELEASED');
+        } else {
+          audioEngine.playNote(50, 0.5, 0.32);
+          showOledPopup('HOLD ON', 'DRONE');
+        }
+      }
+    });
+
+    createSquareButton({
+      r: 5, c: 2, colorHex: '#e7e5df', symbol: 'dot', id: 'viav', keyBind: 'p',
+      onPress: () => {
+        audioEngine.playPercussion('combo');
+        showOledPopup('PERC', 'RIM + HAT');
+      }
+    });
+
+    createSquareButton({
+      r: 5, c: 3, colorHex: '#54585c', fgHex: '#232527', symbol: 'cycle', id: 'tb_mut', keyBind: 'u',
+      onPress: () => {
+        audioEngine.randomizePattern();
+      }
+    });
+
+    createSquareButton({
+      r: 5, c: 4, colorHex: '#8fb8ac', fgHex: '#2e423c', symbol: 'dot', id: 'rel', keyBind: 'i',
+      onPress: () => {
+        synthState.releaseIndex = (synthState.releaseIndex + 1) % RELEASE_MODES.length;
+        const rMode = RELEASE_MODES[synthState.releaseIndex];
+        audioEngine.playNote(69, 0.25, 0.32);
+        showOledPopup('RELEASE', rMode.name);
+      }
+    });
+
+    // =========================================================================
+    // 8. POINTER / TOUCH RAYCASTING & KEYBOARD INTERACTION
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    let activeButton = null;
+    let activeKnob = null;
+    let knobStartY = 0;
+    let knobStartVal = 0;
+    let knobMoved = false;
+
+    function updatePointerNDC(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function getHoveredControl(e) {
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      return hits.length > 0 ? hits[0].object.userData.control : null;
+    }
+
+    function triggerButtonDown(btn) {
+      audioEngine.init();
+      btn.targetDepth = btn.maxDepth;
+      audioEngine.playMechanicalClick(true, btn.clickStyle);
+      if (btn.onPress) btn.onPress(btn);
+    }
+
+    function triggerButtonUp(btn) {
+      btn.targetDepth = btn.latched ? btn.maxDepth * 0.38 : 0;
+      audioEngine.playMechanicalClick(false, btn.clickStyle);
+    }
+
+    function applyKnobValue(knob, newVal) {
+      const clamped = Math.max(0, Math.min(1, newVal));
+      knob.value = clamped;
+      knob.setVal(clamped);
+
+      if (knob.axis === 'z') {
+        knob.pivot.rotation.z = (0.5 - clamped) * Math.PI * 1.5;
+      } else {
+        knob.pivot.rotation.x = (clamped - 0.5) * Math.PI * 1.5;
+      }
+
+      // Tactile detent tick every ~5% rotation
+      if (Math.abs(clamped - knob.lastTickVal) >= 0.045) {
+        knob.lastTickVal = clamped;
+        audioEngine.playDetentTick(clamped);
+      }
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const ctrl = getHoveredControl(e);
+
+      if (ctrl && ctrl.type === 'button') {
+        controls.enabled = false;
+        activeButton = ctrl;
+        triggerButtonDown(ctrl);
+        renderer.domElement.setPointerCapture(e.pointerId);
+      } else if (ctrl && ctrl.type === 'knob') {
+        controls.enabled = false;
+        audioEngine.init();
+        activeKnob = ctrl;
+        knobStartY = e.clientY;
+        knobStartVal = ctrl.getVal();
+        knobMoved = false;
+        container.classList.add('cursor-ns-resize');
+        renderer.domElement.setPointerCapture(e.pointerId);
+      } else {
+        container.classList.add('cursor-grabbing');
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (activeKnob) {
+        const dy = knobStartY - e.clientY;
+        if (Math.abs(dy) > 3) knobMoved = true;
+        const nextVal = knobStartVal + dy / 170;
+        applyKnobValue(activeKnob, nextVal);
+        return;
+      }
+
+      if (activeButton) return;
+
+      // Subtle hover cursor affordance
+      const hovered = getHoveredControl(e);
+      container.classList.remove('cursor-pointer', 'cursor-ns-resize', 'cursor-grab');
+      if (!hovered) {
+        container.classList.add('cursor-grab');
+      } else if (hovered.type === 'knob') {
+        container.classList.add('cursor-ns-resize');
+      } else {
+        container.classList.add('cursor-pointer');
+      }
+    });
+
+    function handlePointerRelease(e) {
+      if (activeButton) {
+        triggerButtonUp(activeButton);
+        activeButton = null;
+        controls.enabled = true;
+      }
+      if (activeKnob) {
+        // Quick tap on a knob steps it smoothly by +12% (wraps around)
+        if (!knobMoved) {
+          const stepped = activeKnob.getVal() + 0.12;
+          applyKnobValue(activeKnob, stepped > 1.01 ? 0.08 : stepped);
+        }
+        activeKnob = null;
+        controls.enabled = true;
+        container.classList.remove('cursor-ns-resize');
+      }
+      container.classList.remove('cursor-grabbing');
+    }
+
+    renderer.domElement.addEventListener('pointerup', handlePointerRelease);
+    renderer.domElement.addEventListener('pointercancel', handlePointerRelease);
+
+    // Computer Keyboard Support
+    const pressedKeys = new Set();
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const btn = animatedButtons.find(b => b.keyBind === k);
+      if (btn) {
+        e.preventDefault();
+        pressedKeys.add(k);
+        triggerButtonDown(btn);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (pressedKeys.has(k)) {
+        pressedKeys.delete(k);
+        const btn = animatedButtons.find(b => b.keyBind === k);
+        if (btn) triggerButtonUp(btn);
+      }
+    });
+
+    // =========================================================================
+    // 9. OVERLAY UI CONTROLS & RESIZE HANDLING
+    // =========================================================================
+    let camResetting = false;
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+      camResetting = true;
+      audioEngine.playDetentTick(0.6);
+    });
+
+    const muteBtn = document.getElementById('btn-mute');
+    const iconVolOn = document.getElementById('icon-vol-on');
+    const iconVolOff = document.getElementById('icon-vol-off');
+    const muteLabel = document.getElementById('mute-label');
+
+    muteBtn.addEventListener('click', () => {
+      audioEngine.init();
+      synthState.isMuted = !synthState.isMuted;
+      audioEngine.syncParams();
+      iconVolOn.classList.toggle('hidden', synthState.isMuted);
+      iconVolOff.classList.toggle('hidden', !synthState.isMuted);
+      muteLabel.textContent = synthState.isMuted ? 'Muted' : 'Sound On';
+      showOledPopup(synthState.isMuted ? 'MUTED' : 'AUDIO ON', '');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // 10. ANIMATION LOOP (STARTED ON WINDOW LOAD)
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const elapsed = clock.getElapsedTime();
+
+      // Smooth spring animation for every button press & latch state
+      for (let i = 0; i < animatedButtons.length; i++) {
+        const b = animatedButtons[i];
+        const restTarget = (b === activeButton || pressedKeys.has(b.keyBind))
+          ? b.maxDepth
+          : (b.latched ? b.maxDepth * 0.36 : 0);
+
+        b.targetDepth = restTarget;
+        b.currentDepth += (b.targetDepth - b.currentDepth) * Math.min(1, dt * 24);
+        b.group.position.z = b.baseZ - b.currentDepth;
+      }
+
+      // Smooth camera reset lerp
+      if (camResetting) {
+        camera.position.lerp(DEFAULT_CAM_POS, Math.min(1, dt * 6));
+        controls.target.lerp(DEFAULT_TARGET, Math.min(1, dt * 6));
+        if (camera.position.distanceTo(DEFAULT_CAM_POS) < 0.04) {
+          camera.position.copy(DEFAULT_CAM_POS);
+          controls.target.copy(DEFAULT_TARGET);
+          camResetting = false;
+        }
+      }
+
+      controls.update();
+
+      // Update live OLED CanvasTexture
+      drawOledScreen(elapsed, dt);
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
