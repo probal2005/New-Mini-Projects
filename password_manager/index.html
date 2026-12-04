@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Password Vault · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <script type="module" src="../assets/phase-three.js"></script>
+</head>
+<body>
+  <main data-project="vault">
+    <a href="../index.html">← All tools</a>
+    <h1>Local Password Vault</h1>
+    <p class="intro">Encrypt demo credentials in this browser with a master password.</p>
+    <section class="panel workspace-panel">
+      <form data-form="unlock">
+  <h2>Unlock or create vault</h2>
+  <label>Master password<input name="master" type="password" required minlength="12" maxlength="180" autocomplete="off"></label>
+  <button>Unlock or create</button>
+</form><div id="vault-content" hidden><form data-form="add">
+  <h2>Add a credential</h2>
+  <div class="grid"><label>Account<input name="name" type="text" required maxlength="120"></label>
+<label>Password<input name="password" type="password" required maxlength="512" autocomplete="off"></label></div>
+  <button>Save credential</button>
+</form><button type="button" data-action="lock" class="secondary">Lock vault</button><details>
+  <summary>Import a legacy vault</summary>
+  <form data-form="legacy">
+    <label>Legacy Fernet key (key.key)<input name="keyfile" type="file" required accept=".key"></label>
+    <label>Legacy records (password.txt)<input name="recordsfile" type="file" required accept=".txt"></label>
+    <button>Import encrypted records</button>
+  </form>
+</details><section class="records"><h2>Accounts</h2><ul id="records"></ul></section></div>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

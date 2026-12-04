@@ -14,7 +14,7 @@ await rm(output, { recursive: true, force: true });
 for (const file of [
   'index.html', 'docs/reengineering-projects.csv', 'assets/theme.css', 'assets/catalog.css',
   'assets/catalog.js', 'assets/tools.js', 'assets/phase-one.js', 'assets/fernet.js',
-  'assets/phase-one-dependencies.js', 'assets/phase-two.js', 'qr_code_generator/CREDITS.txt', 'assets/phase-one-dependencies/THIRD-PARTY-NOTICES.txt', ...routes,
+  'assets/phase-one-dependencies.js', 'assets/phase-two.js', 'assets/phase-three.js', 'assets/phase-three-special.js', 'assets/phase-three.css', 'qr_code_generator/CREDITS.txt', 'assets/phase-one-dependencies/THIRD-PARTY-NOTICES.txt', ...routes,
 ]) {
   const destination = resolve(output, file);
   await mkdir(dirname(destination), { recursive: true });

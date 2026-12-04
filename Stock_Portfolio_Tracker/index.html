@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock Portfolio Simulator · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <script type="module" src="../assets/phase-three.js"></script>
+</head>
+<body>
+  <main data-project="portfolio">
+    <a href="../index.html">← All tools</a>
+    <h1>Stock Portfolio Simulator</h1>
+    <p class="intro">Build a sample portfolio using fixed demo prices.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+  <h2>Add shares</h2>
+  <div class="grid"><label>Company<select name="symbol"><option value="AAPL">Apple · $180</option><option value="TSLA">Tesla · $250</option><option value="GOOGL">Google · $150</option><option value="AMZN">Amazon · $200</option></select></label>
+<label>Shares<input name="shares" type="number" required min="1" max="100000" step="1" value="1"></label></div>
+  <button>Add shares</button>
+</form>
+      <output role="status"></output>
+      <p id="portfolio-total"></p><section class="records"><h2>Positions</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>
