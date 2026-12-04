@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sound sphere</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+  <canvas id="gl"></canvas>
+  <div class="file" id="name">No file loaded</div>
+  <div class="hint" id="hint">Choose an audio file or drop one anywhere. MP3, WAV, AAC and OGG work.</div>
+
+  <div class="bar" role="group" aria-label="Playback">
+    <button class="ib" id="up" aria-label="Upload audio file" title="Upload audio file"><i data-lucide="upload"></i></button>
+    <button class="ib" id="pp" aria-label="Play" title="Play (space)" disabled><i data-lucide="play"></i></button>
+    <span class="time" id="cur">0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0" step="1" aria-label="Seek" disabled>
+    <span class="time" id="dur">0:00</span>
+  </div>
+
+  <input type="file" id="file" accept="audio/*" hidden>
+  <audio id="audio" preload="auto" crossorigin="anonymous"></audio>
+  <div class="drop" id="drop">Drop to visualize</div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Sohrab Zia — Product Designer &amp; Frontend Developer</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Sohrab Zia — UI/UX Designer &amp; Creative Frontend Engineer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#1c1c1e',
+            charcoal: '#202022',
+            ivory: '#f4f4f1',
+          },
+          fontFamily: {
+            display: ['"Anton"', '"Bebas Neue"', 'sans-serif'],
+            condensed: ['"Bebas Neue"', 'sans-serif'],
+            sans: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-base: #1c1c1e;
+      --text-primary: #f4f4f1;
+      --text-muted: rgba(244, 244, 241, 0.46);
+      --hairline: rgba(255, 255, 255, 0.2);
+      --card-radius: 18px;
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Space Grotesk', sans-serif;
+      user-select: none;
+    }
+
+    /* Ambient Architectural Spotlight & Film Grain */
+    .studio-bg {
+      background: radial-gradient(
+        circle at 50% 48%,
+        #2b2b2f 0%,
+        #202022 45%,
+        #19191b 82%,
+        #151517 100%
+      );
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0.036;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Editorial Micro-Typography */
+    .micro-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.56rem, 0.72vw, 0.68rem);
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      line-height: 1.85;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Staggered Entrance Choreography */
+    .intro-fade {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.85s var(--spring-ease), transform 0.85s var(--spring-ease);
+    }
+    body.is-ready .intro-fade {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .intro-line-x {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.9s var(--spring-ease);
+    }
+    .intro-line-x.origin-right {
+      transform-origin: right center;
+    }
+    body.is-ready .intro-line-x {
+      transform: scaleX(1);
+    }
+
+    .intro-line-y {
+      transform: scaleY(0);
+      transform-origin: top center;
+      transition: transform 0.95s var(--spring-ease) 0.2s;
+    }
+    body.is-ready .intro-line-y {
+      transform: scaleY(1);
+    }
+
+    /* 3D Perspective Carousel Stage */
+    .drum-viewport {
+      perspective: 1180px;
+      perspective-origin: 50% 50%;
+      transform-style: preserve-3d;
+    }
+
+    .drum-card {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(270px, 34vw, 445px);
+      height: clamp(255px, 32vw, 420px);
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      transform-origin: center center;
+      backface-visibility: hidden;
+      will-change: transform, opacity, filter;
+      cursor: pointer;
+      background: #141416;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    /* Tablet adaptive card proportions */
+    @media (min-width: 768px) and (max-width: 1024px) {
+      .drum-card {
+        width: clamp(275px, 41vw, 390px);
+        height: clamp(260px, 39vw, 370px);
+      }
+    }
+
+    /* Mobile adaptive card proportions (86vw cleanly framed in upper-center zone) */
+    @media (max-width: 767px) {
+      .drum-card {
+        width: min(86vw, 340px);
+        height: min(56vw, 230px);
+        border-radius: 15px;
+      }
+    }
+
+    .drum-card .card-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    /* Specular Light Glare Overlay for Active Card 3D Tilt */
+    .card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.05) 38%,
+        transparent 70%
+      );
+      mix-blend-mode: screen;
+    }
+    .drum-card.is-active:hover .card-glare {
+      opacity: 1;
+    }
+
+    /* Masked Vertical Text Reveal */
+    .mask-line {
+      overflow: hidden;
+      display: block;
+    }
+
+    .mask-inner {
+      display: block;
+      transform: translateY(0%);
+      opacity: 1;
+      transition:
+        transform 0.56s var(--spring-ease),
+        opacity 0.42s ease;
+    }
+
+    .mask-inner.is-exiting {
+      transform: translateY(-112%);
+      opacity: 0;
+    }
+
+    .mask-inner.is-entering {
+      transform: translateY(112%);
+      opacity: 0;
+      transition: none;
+    }
+
+    /* Magnetic Editorial Cursor (Desktop Pointer Devices Only) */
+    #editorial-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 1px solid rgba(244, 244, 241, 0.55);
+      background: rgba(28, 28, 30, 0.15);
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate3d(-100px, -100px, 0);
+      transition:
+        width 0.32s var(--spring-ease),
+        height 0.32s var(--spring-ease),
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    #editorial-cursor.is-visible {
+      opacity: 1;
+    }
+
+    #editorial-cursor.cursor-view {
+      width: 68px;
+      height: 68px;
+      background: rgba(244, 244, 241, 0.94);
+      border-color: #f4f4f1;
+    }
+
+    #editorial-cursor.cursor-focus {
+      width: 62px;
+      height: 62px;
+      background: rgba(28, 28, 30, 0.82);
+      border-color: rgba(244, 244, 241, 0.75);
+    }
+
+    #cursor-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #editorial-cursor.cursor-view #cursor-text {
+      opacity: 1;
+      color: #141416;
+    }
+
+    #editorial-cursor.cursor-focus #cursor-text {
+      opacity: 1;
+      color: #f4f4f1;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #editorial-cursor {
+        display: none !important;
+      }
+    }
+
+    /* Custom Scrollbar inside Modal Drawer */
+    .editorial-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .editorial-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .editorial-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+
+    /* Responsive Drawer / Sheet Transitions */
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.42s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      transform: translateY(100%);
+      transition: transform 0.58s var(--spring-ease);
+    }
+    @media (min-width: 768px) {
+      .drawer-panel {
+        transform: translateX(100%);
+      }
+    }
+    .drawer-backdrop.open .drawer-panel {
+      transform: translate3d(0, 0, 0);
+    }
+  </style>
+</head>
+<body class="studio-bg antialiased selection:bg-ivory selection:text-obsidian">
+  <div class="noise-overlay"></div>
+
+  <!-- Custom Magnetic Editorial Cursor -->
+  <div id="editorial-cursor" aria-hidden="true">
+    <span id="cursor-text">VIEW</span>
+  </div>
+
+  <!-- MAIN FULL-VIEWPORT ARCHITECTURAL STAGE -->
+  <main
+    id="app-stage"
+    class="relative w-screen h-[100dvh] overflow-hidden flex flex-col justify-between p-4 sm:p-7 md:p-9 lg:p-12 xl:p-14"
+  >
+    <!-- =====================================================================
+         1. TOP EDITORIAL HEADER ROW (Responsive across Mobile / Tablet / Desktop)
+    ====================================================================== -->
+    <header class="relative z-30 flex items-start justify-between w-full pointer-events-none">
+      <!-- Top-Left Identity Corner -->
+      <div class="pointer-events-auto intro-fade" style="transition-delay: 0.05s;">
+        <div class="w-7 sm:w-9 h-[1px] bg-white/45 mb-2.5 intro-line-x"></div>
+        <button
+          id="brand-home-btn"
+          class="text-left group focus:outline-none"
+          title="Return to 01 — Kuwait Drug Prices"
+        >
+          <!-- Mobile Compact Identity -->
+          <div class="md:hidden">
+            <div class="font-mono text-[10px] tracking-[0.24em] uppercase text-ivory font-semibold">
+              SOHRAB ZIA — UI/UX &amp; DEV
+            </div>
+            <div class="font-mono text-[9px] tracking-[0.22em] uppercase text-white/45 mt-0.5">
+              SALMIYA, KW &middot; FRONTEND
+            </div>
+          </div>
+
+          <!-- Tablet & Desktop 4-Line Architectural Stack -->
+          <ul class="hidden md:block micro-label space-y-0.5 group-hover:text-white/85 transition-colors">
+            <li class="text-ivory font-semibold">SOHRAB ZIA</li>
+            <li>DESIGNER / DEVELOPER</li>
+            <li>FRONTEND ENGINEER</li>
+            <li>SALMIYA, KW</li>
+          </ul>
+        </button>
+      </div>
+
+      <!-- Top-Right Metadata & Navigation Drawer Triggers -->
+      <div class="flex flex-col items-end text-right pointer-events-auto intro-fade" style="transition-delay: 0.12s;">
+        <div class="micro-label">
+          <span class="text-white/80">EST.</span> <span>2026</span>
+        </div>
+        <div class="w-7 sm:w-9 h-[1px] bg-white/45 my-2 intro-line-x origin-right"></div>
+
+        <nav aria-label="Portfolio Navigation" class="flex items-center gap-3 sm:gap-4 mt-0.5">
+          <button
+            data-drawer="index"
+            class="nav-trigger font-mono text-[9px] sm:text-[10px] tracking-[0.22em] uppercase text-white/55 hover:text-ivory transition-colors py-1"
+          >
+            INDEX (05)
+          </button>
+          <button
+            data-drawer="about"
+            class="nav-trigger font-mono text-[9px] sm:text-[10px] tracking-[0.22em] uppercase text-white/55 hover:text-ivory transition-colors py-1"
+          >
+            ABOUT
+          </button>
+          <button
+            data-drawer="contact"
+            class="nav-trigger font-mono text-[9px] sm:text-[10px] tracking-[0.22em] uppercase text-ivory border-b border-white/35 hover:border-ivory transition-colors py-1"
+          >
+            CONTACT
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         2. CENTER 3D PERSPECTIVE CAROUSEL STAGE
+         Positioned in upper-center on mobile (<768px) and dead-center on >=768px
+    ====================================================================== -->
+    <section
+      id="drum-stage"
+      aria-label="3D Interactive Project Stack"
+      class="drum-viewport fixed inset-x-0 top-[11dvh] h-[47dvh] md:inset-0 md:top-0 md:h-full z-10 flex items-center justify-center touch-none"
+    >
+      <!-- 5 Perspective Cards injected & physics-animated via JS -->
+    </section>
+
+    <!-- =====================================================================
+         3. TABLET & DESKTOP FLANKING EDITORIAL COLUMNS (>= 768px)
+    ====================================================================== -->
+    <div class="hidden md:flex relative z-20 items-center justify-between w-full my-auto pointer-events-none">
+      <!-- Left Editorial Column: Large Index + Hairline + 2-Line Condensed Title + Disciplines -->
+      <div class="max-w-[31vw] lg:max-w-[27vw] pointer-events-auto intro-fade" style="transition-delay: 0.18s;">
+        <div class="font-condensed text-[4.5rem] lg:text-[6rem] xl:text-[6.75rem] leading-[0.84] tracking-[-0.02em] text-white/55">
+          <span class="mask-line">
+            <span id="desktop-index" class="mask-inner">01</span>
+          </span>
+        </div>
+
+        <!-- Animated Progress Hairline Rule -->
+        <div class="relative w-12 lg:w-14 h-[1px] bg-white/20 my-3.5 lg:my-4 overflow-hidden intro-line-x">
+          <div
+            id="desktop-progress-bar"
+            class="absolute inset-y-0 left-0 bg-ivory transition-all duration-500 ease-out"
+            style="width: 20%;"
+          ></div>
+        </div>
+
+        <!-- 2-Line Bold Condensed Project Title -->
+        <h1
+          id="desktop-title"
+          class="font-display text-[2.65rem] lg:text-[3.5rem] xl:text-[4.15rem] leading-[0.93] tracking-[0.01em] uppercase text-ivory"
+        >
+          <span class="mask-line"><span class="mask-inner">WEB</span></span>
+          <span class="mask-line"><span class="mask-inner">DESIGN</span></span>
+        </h1>
+
+        <!-- Uppercase Tracked Subtitle / Disciplines -->
+        <div id="desktop-subtitle" class="micro-label mt-3.5 lg:mt-4 text-white/55">
+          <span class="mask-line"><span class="mask-inner">KUWAIT DRUG PRICES</span></span>
+          <span class="mask-line"><span class="mask-inner">SEARCH-FIRST HEALTH UX</span></span>
+          <span class="mask-line"><span class="mask-inner">REACT &amp; TAILWIND</span></span>
+        </div>
+
+        <!-- Inspect Project CTA -->
+        <button
+          id="desktop-inspect-btn"
+          class="mt-5 lg:mt-6 inline-flex items-center gap-2.5 font-mono text-[10px] lg:text-[11px] tracking-[0.22em] uppercase text-ivory/85 hover:text-obsidian bg-white/[0.04] hover:bg-ivory border border-white/25 hover:border-ivory px-4 py-2 rounded-full transition-all duration-300"
+        >
+          <span>INSPECT PROJECT</span>
+          <span aria-hidden="true">&nearr;</span>
+        </button>
+      </div>
+
+      <!-- Right Editorial Column: Vertical Hairline Rule + Tracked Manifesto Copy -->
+      <div class="flex items-center gap-5 lg:gap-7 pr-1 lg:pr-3 intro-fade" style="transition-delay: 0.24s;">
+        <div class="w-[1px] h-28 lg:h-36 bg-white/25 intro-line-y"></div>
+        <div id="desktop-manifesto" class="micro-label text-white/55">
+          <span class="mask-line"><span class="mask-inner">CRAFTING</span></span>
+          <span class="mask-line"><span class="mask-inner">DIGITAL</span></span>
+          <span class="mask-line"><span class="mask-inner">EXPERIENCES</span></span>
+          <span class="mask-line"><span class="mask-inner">MINIMAL</span></span>
+          <span class="mask-line"><span class="mask-inner">SYSTEMS</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         4. MOBILE EDITORIAL DOCK (< 768px) — Zero Overlap Below 3D Stack
+    ====================================================================== -->
+    <section
+      aria-label="Mobile Project Details"
+      class="md:hidden relative z-20 mt-auto mb-2 pt-3 border-t border-white/10 pointer-events-auto intro-fade"
+      style="transition-delay: 0.18s;"
+    >
+      <div class="flex items-end justify-between gap-3">
+        <!-- Left: Index + Condensed 2-Line Title -->
+        <div class="flex items-baseline gap-3.5 min-w-0">
+          <div class="font-condensed text-[3.35rem] leading-[0.82] text-white/50 shrink-0">
+            <span class="mask-line">
+              <span id="mobile-index" class="mask-inner">01</span>
+            </span>
+          </div>
+          <div class="min-w-0">
+            <h2
+              id="mobile-title"
+              class="font-display text-[1.85rem] leading-[0.94] tracking-[0.01em] uppercase text-ivory truncate"
+            >
+              <span class="mask-line"><span class="mask-inner">WEB DESIGN</span></span>
+            </h2>
+            <p
+              id="mobile-subtitle"
+              class="font-mono text-[9px] tracking-[0.2em] uppercase text-white/55 mt-1 truncate"
+            >
+              KUWAIT DRUG PRICES &middot; HEALTH UX
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Compact Case Study Trigger -->
+        <button
+          id="mobile-inspect-btn"
+          class="shrink-0 inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.2em] uppercase bg-ivory text-obsidian font-semibold px-3.5 py-2.5 rounded-full active:scale-95 transition-transform shadow-lg"
+        >
+          <span>CASE STUDY</span>
+          <span aria-hidden="true">&nearr;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. BOTTOM EDITORIAL FOOTER & PAGINATION RAIL
+    ====================================================================== -->
+    <footer class="relative z-30 flex items-end justify-between w-full pointer-events-none intro-fade" style="transition-delay: 0.28s;">
+      <!-- Bottom-Left: Interactive Slide Pill Dots + Prev/Next Controls -->
+      <div class="pointer-events-auto flex flex-col gap-2">
+        <div id="pagination-pills" class="flex items-center gap-1.5" role="tablist" aria-label="Project Slides">
+          <!-- 01..05 pills rendered via JS -->
+        </div>
+
+        <div class="flex items-center gap-2.5 font-mono text-[9px] sm:text-[10px] tracking-[0.22em] uppercase text-white/45">
+          <button id="prev-slide-btn" class="hover:text-ivory transition-colors py-0.5" aria-label="Previous slide">
+            &uarr; PREV
+          </button>
+          <span class="text-white/20">/</span>
+          <button id="next-slide-btn" class="hover:text-ivory transition-colors py-0.5" aria-label="Next slide">
+            NEXT &darr;
+          </button>
+          <span class="hidden lg:inline text-white/25">&middot; SCROLL, DRAG OR ARROWS</span>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Editorial Corner Badge -->
+      <div class="flex flex-col items-end text-right pointer-events-auto">
+        <ul class="micro-label space-y-0.5 mb-2 hidden sm:block">
+          <li>PIXELS MOVE</li>
+          <li>IDEAS STAY</li>
+        </ul>
+        <div class="sm:hidden font-mono text-[8px] tracking-[0.24em] uppercase text-white/45 mb-1.5">
+          PIXELS MOVE &middot; IDEAS STAY
+        </div>
+        <div class="w-7 sm:w-9 h-[1px] bg-white/45 intro-line-x origin-right"></div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =======================================================================
+       RESPONSIVE CASE STUDY / INDEX / ABOUT / CONTACT DRAWER
+  ======================================================================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex flex-col md:flex-row justify-end">
+    <!-- Dismiss Overlay -->
+    <div id="drawer-close-area" class="h-[10dvh] md:h-full md:flex-1 cursor-pointer"></div>
+
+    <!-- Architectural Sheet (Bottom sheet on Mobile, Split-pane Right Drawer on Tablet/Desktop) -->
+    <aside
+      id="drawer-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-kicker"
+      class="drawer-panel relative w-full md:max-w-2xl h-[90dvh] md:h-full rounded-t-3xl md:rounded-none bg-[#18181a] border-t md:border-t-0 md:border-l border-white/15 text-ivory flex flex-col shadow-2xl"
+    >
+      <!-- Mobile Drag Handle Indicator -->
+      <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-3 mb-1"></div>
+
+      <!-- Sticky Header -->
+      <div class="flex items-center justify-between px-5 sm:px-9 py-4 sm:py-5 border-b border-white/10 bg-[#18181a]/95 backdrop-blur-md">
+        <span id="drawer-kicker" class="font-mono text-[10px] sm:text-[11px] tracking-[0.26em] uppercase text-white/50">
+          CASE DOSSIER &middot; 01
+        </span>
+        <button
+          id="drawer-close-btn"
+          class="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-white/80 hover:text-obsidian hover:bg-ivory border border-white/25 hover:border-ivory px-3.5 py-1.5 rounded-full transition-all"
+        >
+          <span>CLOSE</span>
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div id="drawer-content" class="editorial-scroll flex-1 overflow-y-auto px-5 sm:px-9 py-6 sm:py-8 space-y-7">
+        <!-- Injected dynamically -->
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /**
+     * 5-Card Curated Portfolio Data for Sohrab Zia (https://sohrabzia.github.io/)
+     * Featuring authentic Kuwait digital products, enterprise portals, and creative frontend labs.
+     */
+    const PROJECTS = [
+      {
+        id: '01',
+        titleLines: ['WEB', 'DESIGN'],
+        mobileTitle: 'WEB DESIGN',
+        subtitleLines: ['KUWAIT DRUG PRICES', 'SEARCH-FIRST HEALTH UX', 'REACT & TAILWIND'],
+        mobileSubtitle: 'KUWAIT DRUG PRICES · PUBLIC HEALTH UX',
+        manifestoLines: ['CRAFTING', 'DIGITAL', 'EXPERIENCES', 'MINIMAL', 'SYSTEMS'],
+        projectName: 'Kuwait Drug Prices',
+        category: 'PUBLIC HEALTH WEB UTILITY · KUWAIT',
+        year: '2026',
+        role: 'Product Designer & Frontend Engineer',
+        client: 'Kuwait Healthcare Transparency Initiative',
+        image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=85',
+        imageAlt: 'Minimalist pharmaceutical capsules and clean clinical geometry',
+        headline: 'Instant mobile lookup for official Ministry of Health medication pricing across Kuwait.',
+        summary:
+          'Transformed dense pharmaceutical registry tables into a sub-second, search-first mobile web utility. Engineered with high-contrast clinical typography and zero visual noise so patients and pharmacists can verify official KWD retail prices at the counter.',
+        highlights: [
+          'Instant fuzzy filtering across brand names, generic active ingredients, and KWD prices',
+          'Ergonomic thumb-zone search bar and legible numeric hierarchy built for mobile screens',
+          'Zero-bloat React & Tailwind architecture achieving near-instant first paint',
+        ],
+        tags: ['UI/UX Design', 'React', 'Tailwind CSS', 'Search UX', 'Public Utility'],
+        liveUrl: 'https://sohrabzia.github.io/',
+      },
+      {
+        id: '02',
+        titleLines: ['CREATIVE', 'DEV'],
+        mobileTitle: 'CREATIVE DEV',
+        subtitleLines: ['KDIPA & BAREEDI', 'KUWAIT DIGITAL MAIL', 'BILINGUAL CIVIC UX'],
+        mobileSubtitle: 'KDIPA & BAREEDI · DIGITAL PLATFORMS',
+        manifestoLines: ['BILINGUAL', 'CLARITY', 'AT CIVIC', 'NATIONAL', 'SCALE'],
+        projectName: 'KDIPA & Bareedi Kuwait Digital Mail',
+        category: 'NATIONAL INVESTMENT & DIGITAL POSTAL PLATFORMS',
+        year: '2023 — 2025',
+        role: 'Lead UI/UX Designer & Frontend Specialist',
+        client: 'KDIPA & Kuwait Ministry of Communications',
+        image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1200&q=85',
+        imageAlt: 'Modern Gulf architectural skyline at twilight',
+        headline: 'Streamlining foreign direct investment portals and national digital mail experiences in Kuwait.',
+        summary:
+          'Architected clean, trustworthy digital journeys for KDIPA (Kuwait Direct Investment Promotion Authority) and Bareedi Kuwait Digital Mail—turning multi-step civic and investor workflows into intuitive bilingual interfaces.',
+        highlights: [
+          'Bidirectional Arabic (RTL) and English (LTR) design tokens with seamless layout parity',
+          'Structured investor onboarding guides, licensing pathways, and digital mailbox dashboards',
+          'Accessible government-grade UI components built for high-trust public adoption',
+        ],
+        tags: ['Bilingual RTL/LTR', 'Civic UX', 'Design Systems', 'KDIPA', 'Bareedi Kuwait'],
+        liveUrl: 'https://sohrabzia.github.io/',
+      },
+      {
+        id: '03',
+        titleLines: ['ENTERPRISE', 'UI'],
+        mobileTitle: 'ENTERPRISE UI',
+        subtitleLines: ['KOC BILINGUAL PORTAL', 'SHAREPOINT & POWERAPPS', 'ENERGY SECTOR SCALE'],
+        mobileSubtitle: 'KOC · BILINGUAL SHAREPOINT & POWERAPPS',
+        manifestoLines: ['SYSTEMS', 'ENGINEERED', 'FOR DAILY', 'WORKFLOW', 'PRECISION'],
+        projectName: 'KOC Bilingual SharePoint & PowerApps',
+        category: 'ENTERPRISE INTRANET & LOW-CODE APPS · ENERGY',
+        year: '2020 — 2024',
+        role: 'Senior UI/UX & Frontend Engineer',
+        client: 'Kuwait Oil Company (KOC)',
+        image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=85',
+        imageAlt: 'Architectural steel and glass corporate tower facade',
+        headline: 'Modular bilingual SharePoint web portals and custom PowerApps workflows for enterprise teams.',
+        summary:
+          'Designed and engineered responsive bilingual corporate portals and tailored Microsoft PowerApps operational tools for Kuwait Oil Company, unifying internal communications and field approvals under one cohesive visual system.',
+        highlights: [
+          'Custom responsive SharePoint master layouts supporting effortless Arabic/English publishing',
+          'Streamlined internal request & approval interfaces built in Microsoft PowerApps',
+          'WCAG-compliant contrast, semantic markup, and cross-browser enterprise stability',
+        ],
+        tags: ['SharePoint CMS', 'PowerApps', 'Enterprise UX', 'Bilingual RTL', 'Frontend Architecture'],
+        liveUrl: 'https://sohrabzia.github.io/',
+      },
+      {
+        id: '04',
+        titleLines: ['KUWAIT', 'DIGITAL'],
+        mobileTitle: 'KUWAIT DIGITAL',
+        subtitleLines: ['WEB DESIGN TIME MACHINE', 'INTERACTIVE ARCHIVE', 'EDITORIAL STORYTELLING'],
+        mobileSubtitle: 'WEB DESIGN TIME MACHINE · ARCHIVE',
+        manifestoLines: ['HONORING', 'CRAFT', 'EVOLUTION', 'ACROSS', 'DECADES'],
+        projectName: 'The Web Design Time Machine',
+        category: 'INTERACTIVE EDITORIAL CHRONICLE',
+        year: '2024',
+        role: 'Creator, Designer & Frontend Developer',
+        client: 'Independent Creative Engineering Lab',
+        image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=85',
+        imageAlt: 'Retro-modern hardware and illuminated kinetic typography aesthetic',
+        headline: 'An interactive chronological journey through the visual eras of web design and frontend craft.',
+        summary:
+          'Conceived, designed, and coded an interactive timeline chronicling the evolution of web interfaces—from early table-based portals and skeuomorphic interfaces to modern Swiss editorial grids and fluid motion systems.',
+        highlights: [
+          'Interactive era-switching engine transforming layout grid, typography, and UI chrome live',
+          'Curated commentary comparing historical constraints with contemporary CSS & WebGL capabilities',
+          'Crafted with pure semantic HTML, modern CSS variables, and smooth spring transitions',
+        ],
+        tags: ['Creative Coding', 'Interactive Timeline', 'Editorial UI', 'CSS Architecture', 'Storytelling'],
+        liveUrl: 'https://sohrabzia.github.io/',
+      },
+      {
+        id: '05',
+        titleLines: ['3D &', 'SHADERS'],
+        mobileTitle: '3D & SHADERS',
+        subtitleLines: ['INTERACTIVE GLSL LABS', 'KINETIC TYPOGRAPHY', 'SPRING PHYSICS UI'],
+        mobileSubtitle: 'GLSL SHADERS · KINETIC TYPOGRAPHY LABS',
+        manifestoLines: ['MINIMAL', 'SYSTEMS', '& FLUID', 'KINETIC', 'MOTION'],
+        projectName: 'Interactive 3D / GLSL & Typography Labs',
+        category: 'EXPERIMENTAL FRONTEND & MOTION R&D',
+        year: '2022 — 2026',
+        role: 'Creative Frontend Engineer',
+        client: 'Open Experiments · CodePen & GitHub',
+        image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=85',
+        imageAlt: 'Sculptural dark 3D fluid waves and specular reflections',
+        headline: 'Exploring real-time shaders, 3D CSS perspective stacks, and physics-driven micro-interactions.',
+        summary:
+          'An ongoing sandbox of creative frontend studies investigating how spring physics, WebGL/GLSL fragment shaders, and kinetic variable typography can elevate digital interfaces without sacrificing clarity or 60fps performance.',
+        highlights: [
+          'Custom damped-spring physics engines for tactile drag, momentum, and magnetic snapping',
+          'Real-time GLSL displacement shaders and lighting experiments for editorial hero stages',
+          'Open-source interaction patterns shared across GitHub and CodePen',
+        ],
+        tags: ['WebGL / GLSL', '3D CSS Transforms', 'Spring Physics', 'Kinetic Type', '60fps Motion'],
+        liveUrl: 'https://sohrabzia.github.io/',
+      },
+    ];
+
+    /**
+     * Spring-Damped Physics & Interaction Engine State
+     */
+    const physics = {
+      // Continuous scroll position in slide units (can be fractional during drag/spring)
+      currentPos: 0,
+      targetPos: 0,
+      velocity: 0,
+      stiffness: 0.085,
+      damping: 0.78,
+      activeDiscreteIndex: 0,
+
+      // Touch & Pointer Drag State
+      isDragging: false,
+      dragStartY: 0,
+      dragStartPos: 0,
+      lastDragY: 0,
+      lastDragTime: 0,
+      dragVelocity: 0,
+
+      // Active Card 3D Mouse Tilt & Inner Image Parallax
+      tiltCurrent: { x: 0, y: 0 },
+      tiltTarget: { x: 0, y: 0 },
+      glarePos: { x: 50, y: 50 },
+
+      // Custom Magnetic Cursor
+      cursorCurrent: { x: -100, y: -100 },
+      cursorTarget: { x: -100, y: -100 },
+      cursorVisible: false,
+
+      // Modal State
+      drawerOpen: false,
+    };
+
+    // DOM References
+    const drumStage = document.getElementById('drum-stage');
+    const paginationPillsEl = document.getElementById('pagination-pills');
+    const editorialCursor = document.getElementById('editorial-cursor');
+    const cursorText = document.getElementById('cursor-text');
+
+    // Desktop Flanking Elements
+    const desktopIndexEl = document.getElementById('desktop-index');
+    const desktopTitleEl = document.getElementById('desktop-title');
+    const desktopSubtitleEl = document.getElementById('desktop-subtitle');
+    const desktopManifestoEl = document.getElementById('desktop-manifesto');
+    const desktopProgressBar = document.getElementById('desktop-progress-bar');
+
+    // Mobile Dock Elements
+    const mobileIndexEl = document.getElementById('mobile-index');
+    const mobileTitleEl = document.getElementById('mobile-title');
+    const mobileSubtitleEl = document.getElementById('mobile-subtitle');
+
+    // Drawer Elements
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const drawerKicker = document.getElementById('drawer-kicker');
+    const drawerContent = document.getElementById('drawer-content');
+
+    const cardNodes = [];
+
+    /**
+     * Shortest signed circular distance on a 5-card ring [-2.5, +2.5]
+     */
+    function wrapOffset(rawDiff, total) {
+      let d = ((rawDiff % total) + total) % total;
+      if (d > total / 2) d -= total;
+      return d;
+    }
+
+    /**
+     * Build the 5-Card 3D Perspective Stack & Pagination Pills
+     */
+    function initPortfolioStage() {
+      drumStage.innerHTML = '';
+      paginationPillsEl.innerHTML = '';
+
+      PROJECTS.forEach((proj, idx) => {
+        const card = document.createElement('article');
+        card.className = 'drum-card shadow-2xl';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `${proj.id} ${proj.projectName}`);
+
+        card.innerHTML = `
+          <img
+            src="${proj.image}"
+            alt="${proj.imageAlt}"
+            class="card-media"
+            loading="eager"
+          />
+          <div class="card-vignette absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/20 pointer-events-none"></div>
+          <div class="card-dimmer absolute inset-0 bg-black/55 pointer-events-none"></div>
+          <div class="card-glare"></div>
+
+          <!-- Top Card Chrome -->
+          <div class="absolute top-3.5 sm:top-4 left-3.5 sm:left-4 right-3.5 sm:right-4 flex items-center justify-between pointer-events-none">
+            <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.24em] uppercase text-ivory/85 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
+              ${proj.id} / 05
+            </span>
+            <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.22em] uppercase text-ivory/75 bg-black/45 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">
+              ${proj.year}
+            </span>
+          </div>
+
+          <!-- Bottom Card Project Title & Tag -->
+          <div class="card-footer-info absolute bottom-3.5 sm:bottom-5 left-3.5 sm:left-5 right-3.5 sm:right-5 flex items-end justify-between gap-2 pointer-events-none">
+            <div>
+              <div class="font-mono text-[8px] sm:text-[9px] tracking-[0.24em] uppercase text-white/60">
+                ${proj.client}
+              </div>
+              <div class="font-condensed text-xl sm:text-2xl lg:text-3xl tracking-wide uppercase text-ivory leading-none mt-1">
+                ${proj.projectName}
+              </div>
+            </div>
+            <span class="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full bg-ivory/95 text-obsidian font-mono text-xs font-bold shadow-md">
+              &nearr;
+            </span>
+          </div>
+        `;
+
+        // Click active card -> Open Drawer; Click peripheral card -> Spring-snap to focus
+        card.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (Math.abs(physics.dragVelocity) > 0.08) return;
+          if (idx === physics.activeDiscreteIndex) {
+            openProjectDrawer(proj);
+          } else {
+            snapToIndex(idx);
+          }
+        });
+
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (idx === physics.activeDiscreteIndex) {
+              openProjectDrawer(proj);
+            } else {
+              snapToIndex(idx);
+            }
+          }
+        });
+
+        // 3D Mouse Tilt + Specular Glare on Active Card
+        card.addEventListener('mousemove', (e) => {
+          if (idx !== physics.activeDiscreteIndex) return;
+          const rect = card.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          physics.tiltTarget.x = nx * 9;
+          physics.tiltTarget.y = -ny * 9;
+          physics.glarePos.x = ((nx + 0.5) * 100).toFixed(1);
+          physics.glarePos.y = ((ny + 0.5) * 100).toFixed(1);
+          card.style.setProperty('--glare-x', `${physics.glarePos.x}%`);
+          card.style.setProperty('--glare-y', `${physics.glarePos.y}%`);
+        });
+
+        card.addEventListener('mouseleave', () => {
+          if (idx === physics.activeDiscreteIndex) {
+            physics.tiltTarget.x = 0;
+            physics.tiltTarget.y = 0;
+          }
+        });
+
+        // Magnetic Cursor Hover States
+        card.addEventListener('mouseenter', () => {
+          if (idx === physics.activeDiscreteIndex) {
+            setCursorMode('view', 'VIEW');
+          } else {
+            setCursorMode('focus', 'FOCUS');
+          }
+        });
+        card.addEventListener('mouseleave', () => setCursorMode('default', ''));
+
+        drumStage.appendChild(card);
+        cardNodes.push({
+          el: card,
+          img: card.querySelector('.card-media'),
+          dimmer: card.querySelector('.card-dimmer'),
+          footer: card.querySelector('.card-footer-info'),
+        });
+
+        // Bottom Pagination Pill
+        const pill = document.createElement('button');
+        pill.setAttribute('aria-label', `Focus project ${proj.id}`);
+        pill.textContent = proj.id;
+        pill.addEventListener('click', () => snapToIndex(idx));
+        paginationPillsEl.appendChild(pill);
+      });
+
+      syncEditorialUI(PROJECTS[0], true);
+      updatePaginationPills(0);
+
+      // Trigger Staggered Entrance Choreography
+      requestAnimationFrame(() => {
+        document.body.classList.add('is-ready');
+      });
+
+      // Start 60fps Physics Loop
+      requestAnimationFrame(physicsTick);
+    }
+
+    /**
+     * Continuous 60fps Spring-Damped Physics Loop
+     * Smoothly interpolates card positions, 3D rotateX angles, optical depth-of-field,
+     * active card tilt, and magnetic cursor coordinates.
+     */
+    function physicsTick() {
+      const total = PROJECTS.length;
+
+      // 1. Integrate Spring Physics when not actively dragging
+      if (!physics.isDragging) {
+        const displacement = physics.targetPos - physics.currentPos;
+        const springForce = displacement * physics.stiffness;
+        physics.velocity = (physics.velocity + springForce) * physics.damping;
+        physics.currentPos += physics.velocity;
+
+        // Micro-snap settle when very close to rest
+        if (Math.abs(displacement) < 0.0004 && Math.abs(physics.velocity) < 0.0004) {
+          physics.currentPos = physics.targetPos;
+          physics.velocity = 0;
+        }
+      }
+
+      // 2. Smoothly interpolate 3D active card mouse tilt
+      physics.tiltCurrent.x += (physics.tiltTarget.x - physics.tiltCurrent.x) * 0.14;
+      physics.tiltCurrent.y += (physics.tiltTarget.y - physics.tiltCurrent.y) * 0.14;
+
+      // 3. Determine nearest discrete active slide for masked typography updates
+      const nearestIndex = ((Math.round(physics.currentPos) % total) + total) % total;
+      if (nearestIndex !== physics.activeDiscreteIndex) {
+        physics.activeDiscreteIndex = nearestIndex;
+        syncEditorialUI(PROJECTS[nearestIndex], false);
+        updatePaginationPills(nearestIndex);
+      }
+
+      // 4. Responsive Vertical Cylinder Geometry
+      const vw = window.innerWidth;
+      const isMobile = vw < 768;
+      const isTablet = vw >= 768 && vw <= 1024;
+      const baseSpacingY = isMobile ? 122 : isTablet ? 185 : 220;
+
+      // 5. Render each of the 5 cards along the 3D cylindrical curve
+      cardNodes.forEach((node, idx) => {
+        // Signed circular offset in [-2.5, +2.5]
+        const offset = wrapOffset(idx - physics.currentPos, total);
+        const absOffset = Math.abs(offset);
+
+        // Smooth continuous curves for 3D depth-of-field
+        // Active card (offset 0): flat rotateX(0), scale 1, blur 0
+        // Adjacent cards (+/-1): tilted rotateX(-/+ 28deg), scale ~0.77, blur ~1.5px
+        // Outer cards (+/-2): tilted rotateX(-/+ 46deg), scale ~0.58, blur ~3.2px
+        const translateY =
+          Math.sign(offset) * (Math.pow(absOffset, 0.86) * baseSpacingY);
+        const translateZ = -Math.pow(absOffset, 1.35) * (isMobile ? 75 : 105);
+        const baseRotateX = -offset * (isMobile ? 22 : 26);
+        const scale = Math.max(0.48, 1 - absOffset * 0.215);
+        const opacity = Math.max(0, 1 - Math.pow(absOffset / 2.65, 2.2));
+        const blurPx = Math.min(4.2, Math.max(0, (absOffset - 0.12) * 1.65));
+        const brightness = Math.max(0.55, 1 - absOffset * 0.18);
+
+        const isCenterFocus = absOffset < 0.35;
+        node.el.classList.toggle('is-active', isCenterFocus);
+
+        // Apply mouse-tilt only proportional to how close to center focus the card is
+        const focusWeight = Math.max(0, 1 - absOffset * 2.2);
+        const tiltX = physics.tiltCurrent.y * focusWeight;
+        const tiltY = physics.tiltCurrent.x * focusWeight;
+
+        node.el.style.zIndex = Math.round(100 - absOffset * 25);
+        node.el.style.opacity = opacity.toFixed(3);
+        node.el.style.filter = `blur(${blurPx.toFixed(2)}px) brightness(${brightness.toFixed(2)})`;
+        node.el.style.boxShadow = isCenterFocus
+          ? '0 34px 75px -16px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255,255,255,0.16)'
+          : '0 16px 36px -10px rgba(0, 0, 0, 0.65)';
+
+        node.el.style.transform = `translate3d(-50%, calc(-50% + ${translateY.toFixed(
+          2
+        )}px), ${translateZ.toFixed(2)}px) rotateX(${(baseRotateX + tiltX).toFixed(
+          2
+        )}deg) rotateY(${tiltY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+
+        // Counter-parallax zoom on inner Unsplash photograph
+        const imgScale = 1 + focusWeight * 0.055;
+        const imgShiftX = -tiltY * 1.4;
+        const imgShiftY = tiltX * 1.4;
+        node.img.style.transform = `scale(${imgScale.toFixed(4)}) translate3d(${imgShiftX.toFixed(
+          2
+        )}px, ${imgShiftY.toFixed(2)}px, 0)`;
+
+        // Dimmer & Footer opacity proportional to focus
+        node.dimmer.style.opacity = Math.min(0.65, absOffset * 0.32).toFixed(2);
+        node.footer.style.opacity = Math.max(0, 1 - absOffset * 1.45).toFixed(2);
+      });
+
+      // 6. Smooth Magnetic Cursor Follower
+      if (physics.cursorVisible) {
+        physics.cursorCurrent.x += (physics.cursorTarget.x - physics.cursorCurrent.x) * 0.22;
+        physics.cursorCurrent.y += (physics.cursorTarget.y - physics.cursorCurrent.y) * 0.22;
+        editorialCursor.style.transform = `translate3d(${physics.cursorCurrent.x}px, ${physics.cursorCurrent.y}px, 0) translate(-50%, -50%)`;
+      }
+
+      requestAnimationFrame(physicsTick);
+    }
+
+    /**
+     * Snap targetPos cleanly to the shortest equivalent ring position for targetIndex
+     */
+    function snapToIndex(targetIndex) {
+      const total = PROJECTS.length;
+      const currentWrapped = ((Math.round(physics.targetPos) % total) + total) % total;
+      const diff = wrapOffset(targetIndex - currentWrapped, total);
+      physics.targetPos = Math.round(physics.targetPos) + diff;
+      physics.tiltTarget = { x: 0, y: 0 };
+    }
+
+    function stepSlide(delta) {
+      physics.targetPos = Math.round(physics.targetPos) + delta;
+      physics.tiltTarget = { x: 0, y: 0 };
+    }
+
+    /**
+     * Kinetic Masked Typography Synchronization (Desktop Flanking Rails + Mobile Dock)
+     */
+    function syncEditorialUI(project, immediate = false) {
+      const renderMaskLines = (lines, entering) =>
+        lines
+          .map(
+            (line) =>
+              `<span class="mask-line"><span class="mask-inner ${entering ? 'is-entering' : ''}">${line}</span></span>`
+          )
+          .join('');
+
+      const progressPct = ((parseInt(project.id, 10) / PROJECTS.length) * 100).toFixed(0);
+      if (desktopProgressBar) {
+        desktopProgressBar.style.width = `${progressPct}%`;
+      }
+
+      if (immediate) {
+        desktopIndexEl.textContent = project.id;
+        desktopTitleEl.innerHTML = renderMaskLines(project.titleLines, false);
+        desktopSubtitleEl.innerHTML = renderMaskLines(project.subtitleLines, false);
+        desktopManifestoEl.innerHTML = renderMaskLines(project.manifestoLines, false);
+
+        mobileIndexEl.textContent = project.id;
+        mobileTitleEl.innerHTML = renderMaskLines([project.mobileTitle], false);
+        mobileSubtitleEl.textContent = project.mobileSubtitle;
+        return;
+      }
+
+      // Slide existing text lines upward out of mask
+      const activeMasks = document.querySelectorAll(
+        '#desktop-index, #desktop-title .mask-inner, #desktop-subtitle .mask-inner, #desktop-manifesto .mask-inner, #mobile-index, #mobile-title .mask-inner'
+      );
+      activeMasks.forEach((el) => el.classList.add('is-exiting'));
+
+      setTimeout(() => {
+        desktopIndexEl.classList.remove('is-exiting');
+        desktopIndexEl.classList.add('is-entering');
+        desktopIndexEl.textContent = project.id;
+
+        mobileIndexEl.classList.remove('is-exiting');
+        mobileIndexEl.classList.add('is-entering');
+        mobileIndexEl.textContent = project.id;
+
+        desktopTitleEl.innerHTML = renderMaskLines(project.titleLines, true);
+        desktopSubtitleEl.innerHTML = renderMaskLines(project.subtitleLines, true);
+        desktopManifestoEl.innerHTML = renderMaskLines(project.manifestoLines, true);
+
+        mobileTitleEl.innerHTML = renderMaskLines([project.mobileTitle], true);
+        mobileSubtitleEl.textContent = project.mobileSubtitle;
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.querySelectorAll('.is-entering').forEach((el) => {
+              el.classList.remove('is-entering');
+            });
+          });
+        });
+      }, 190);
+    }
+
+    function updatePaginationPills(activeIdx) {
+      const pills = paginationPillsEl.querySelectorAll('button');
+      pills.forEach((pill, i) => {
+        if (i === activeIdx) {
+          pill.className =
+            'h-6 px-2.5 rounded-full font-mono text-[10px] tracking-[0.18em] transition-all duration-300 border border-ivory bg-ivory text-obsidian font-semibold shadow-sm';
+        } else {
+          pill.className =
+            'h-6 px-2 rounded-full font-mono text-[10px] tracking-[0.18em] transition-all duration-300 border border-white/15 bg-transparent text-white/45 hover:text-ivory hover:border-white/40';
+        }
+      });
+    }
+
+    /**
+     * Custom Magnetic Cursor Helpers
+     */
+    function setCursorMode(mode, label) {
+      editorialCursor.classList.remove('cursor-view', 'cursor-focus');
+      if (mode === 'view') editorialCursor.classList.add('cursor-view');
+      if (mode === 'focus') editorialCursor.classList.add('cursor-focus');
+      cursorText.textContent = label;
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      physics.cursorTarget.x = e.clientX;
+      physics.cursorTarget.y = e.clientY;
+      if (!physics.cursorVisible) {
+        physics.cursorCurrent.x = e.clientX;
+        physics.cursorCurrent.y = e.clientY;
+        physics.cursorVisible = true;
+        editorialCursor.classList.add('is-visible');
+      }
+    });
+
+    /**
+     * Wheel, Touch-Drag with Rubber-Band Inertia, & Keyboard Navigation
+     */
+    let wheelThrottle = 0;
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (physics.drawerOpen) return;
+        e.preventDefault();
+
+        const now = performance.now();
+        if (now - wheelThrottle < 220) return;
+        if (Math.abs(e.deltaY) > 12) {
+          wheelThrottle = now;
+          stepSlide(e.deltaY > 0 ? 1 : -1);
+        }
+      },
+      { passive: false }
+    );
+
+    // Touch Drag with Direct 1:1 Tracking + Velocity Flick Inertia
+    drumStage.addEventListener(
+      'touchstart',
+      (e) => {
+        if (physics.drawerOpen) return;
+        physics.isDragging = true;
+        physics.dragStartY = e.touches[0].clientY;
+        physics.lastDragY = e.touches[0].clientY;
+        physics.lastDragTime = performance.now();
+        physics.dragStartPos = physics.currentPos;
+        physics.dragVelocity = 0;
+        physics.velocity = 0;
+      },
+      { passive: true }
+    );
+
+    drumStage.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!physics.isDragging || physics.drawerOpen) return;
+        const y = e.touches[0].clientY;
+        const now = performance.now();
+        const dt = Math.max(1, now - physics.lastDragTime);
+
+        const sensitivity = window.innerWidth < 768 ? 165 : 230;
+        const deltaSlides = (physics.dragStartY - y) / sensitivity;
+        physics.currentPos = physics.dragStartPos + deltaSlides;
+        physics.targetPos = physics.currentPos;
+
+        physics.dragVelocity = ((physics.lastDragY - y) / sensitivity) / (dt / 16.67);
+        physics.lastDragY = y;
+        physics.lastDragTime = now;
+      },
+      { passive: true }
+    );
+
+    drumStage.addEventListener(
+      'touchend',
+      () => {
+        if (!physics.isDragging) return;
+        physics.isDragging = false;
+
+        // Project momentum flick and magnetic snap to nearest card detent
+        const projected = physics.currentPos + physics.dragVelocity * 2.4;
+        physics.targetPos = Math.round(projected);
+        physics.velocity = physics.dragVelocity * 0.45;
+      },
+      { passive: true }
+    );
+
+    // Keyboard Controls
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && physics.drawerOpen) {
+        closeDrawer();
+        return;
+      }
+      if (physics.drawerOpen) return;
+
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault();
+        stepSlide(1);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        e.preventDefault();
+        stepSlide(-1);
+      } else if (e.key === 'Enter') {
+        openProjectDrawer(PROJECTS[physics.activeDiscreteIndex]);
+      }
+    });
+
+    // Button Bindings
+    document.getElementById('prev-slide-btn').addEventListener('click', () => stepSlide(-1));
+    document.getElementById('next-slide-btn').addEventListener('click', () => stepSlide(1));
+    document.getElementById('brand-home-btn').addEventListener('click', () => snapToIndex(0));
+    document.getElementById('desktop-inspect-btn').addEventListener('click', () => {
+      openProjectDrawer(PROJECTS[physics.activeDiscreteIndex]);
+    });
+    document.getElementById('mobile-inspect-btn').addEventListener('click', () => {
+      openProjectDrawer(PROJECTS[physics.activeDiscreteIndex]);
+    });
+
+    /**
+     * Architectural Case Study / Index / About / Contact Drawers
+     */
+    function openDrawer(kicker, bodyHtml) {
+      drawerKicker.textContent = kicker;
+      drawerContent.innerHTML = bodyHtml;
+      drawerContent.scrollTop = 0;
+      physics.drawerOpen = true;
+      drawerBackdrop.classList.add('open');
+    }
+
+    function closeDrawer() {
+      physics.drawerOpen = false;
+      drawerBackdrop.classList.remove('open');
+    }
+
+    document.getElementById('drawer-close-btn').addEventListener('click', closeDrawer);
+    document.getElementById('drawer-close-area').addEventListener('click', closeDrawer);
+
+    function openProjectDrawer(project) {
+      const html = `
+        <div class="space-y-6">
+          <div class="relative w-full h-52 sm:h-72 rounded-2xl overflow-hidden border border-white/15">
+            <img src="${project.image}" alt="${project.imageAlt}" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#18181a] via-transparent to-black/25"></div>
+            <span class="absolute bottom-3.5 left-3.5 font-mono text-[9px] sm:text-[10px] tracking-[0.24em] uppercase bg-black/65 backdrop-blur-md text-ivory/90 px-3 py-1 rounded-full border border-white/15">
+              ${project.category}
+            </span>
+          </div>
+
+          <div>
+            <div class="font-mono text-[10px] tracking-[0.26em] uppercase text-white/45">
+              PROJECT ${project.id} &middot; ${project.titleLines.join(' ')}
+            </div>
+            <h2 class="font-condensed text-4xl sm:text-6xl uppercase tracking-tight leading-none text-ivory mt-1">
+              ${project.projectName}
+            </h2>
+            <p class="mt-3 text-base sm:text-xl font-light text-white/90 leading-snug">
+              ${project.headline}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-y border-white/10">
+            <div>
+              <div class="font-mono text-[9px] tracking-[0.24em] uppercase text-white/40">ROLE</div>
+              <div class="mt-1 text-sm text-ivory font-medium">${project.role}</div>
+            </div>
+            <div>
+              <div class="font-mono text-[9px] tracking-[0.24em] uppercase text-white/40">CLIENT / DOMAIN</div>
+              <div class="mt-1 text-sm text-ivory font-medium">${project.client}</div>
+            </div>
+            <div>
+              <div class="font-mono text-[9px] tracking-[0.24em] uppercase text-white/40">YEAR</div>
+              <div class="mt-1 text-sm text-ivory font-medium">${project.year}</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="font-mono text-[10px] tracking-[0.25em] uppercase text-white/45">ARCHITECTURAL APPROACH</h3>
+            <p class="text-sm sm:text-base text-white/75 leading-relaxed">
+              ${project.summary}
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="font-mono text-[10px] tracking-[0.25em] uppercase text-white/45">KEY OUTCOMES &amp; SYSTEMS</h3>
+            <ul class="space-y-2.5">
+              ${project.highlights
+                .map(
+                  (h) => `
+                <li class="flex items-start gap-3 text-sm text-white/85 leading-relaxed bg-white/[0.03] border border-white/10 rounded-xl p-3.5">
+                  <span class="font-mono text-xs text-white/45 mt-0.5">&rarr;</span>
+                  <span>${h}</span>
+                </li>
+              `
+                )
+                .join('')}
+            </ul>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${project.tags
+              .map(
+                (tag) =>
+                  `<span class="font-mono text-[10px] tracking-[0.2em] uppercase px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/15 text-white/80">${tag}</span>`
+              )
+              .join('')}
+          </div>
+
+          <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10">
+            <a
+              href="${project.liveUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase bg-ivory text-obsidian font-semibold px-5 py-3 rounded-full hover:bg-white transition-colors"
+            >
+              <span>VISIT SOHRABZIA.GITHUB.IO</span>
+              <span>&nearr;</span>
+            </a>
+
+            <div class="flex items-center gap-2">
+              <button
+                onclick="closeDrawer(); stepSlide(-1);"
+                class="font-mono text-[10px] tracking-[0.2em] uppercase px-3.5 py-2 rounded-full border border-white/20 text-white/80 hover:text-ivory hover:border-white/50 transition-colors"
+              >
+                &larr; PREV
+              </button>
+              <button
+                onclick="closeDrawer(); stepSlide(1);"
+                class="font-mono text-[10px] tracking-[0.2em] uppercase px-3.5 py-2 rounded-full border border-white/20 text-white/80 hover:text-ivory hover:border-white/50 transition-colors"
+              >
+                NEXT &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      openDrawer(`CASE DOSSIER · ${project.id}`, html);
+    }
+
+    function openIndexDrawer() {
+      const html = `
+        <div class="space-y-6">
+          <div>
+            <h2 class="font-condensed text-4xl sm:text-5xl uppercase tracking-tight text-ivory">
+              SELECTED WORKS (01—05)
+            </h2>
+            <p class="mt-2 text-sm text-white/60">
+              Jump directly to any project in the 3D perspective stack or inspect its full architectural dossier.
+            </p>
+          </div>
+
+          <div class="divide-y divide-white/10 border-y border-white/10">
+            ${PROJECTS.map(
+              (p, idx) => `
+              <div class="py-4 flex items-center justify-between gap-3 group">
+                <button
+                  onclick="closeDrawer(); snapToIndex(${idx});"
+                  class="flex items-center gap-3.5 text-left flex-1 min-w-0 focus:outline-none"
+                >
+                  <span class="font-condensed text-3xl text-white/40 group-hover:text-ivory transition-colors w-7 shrink-0">${p.id}</span>
+                  <img src="${p.image}" alt="" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-white/15 shrink-0" />
+                  <div class="min-w-0">
+                    <div class="font-condensed text-xl sm:text-2xl uppercase tracking-wide text-ivory truncate group-hover:translate-x-1 transition-transform">
+                      ${p.projectName}
+                    </div>
+                    <div class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-white/45 truncate">
+                      ${p.titleLines.join(' ')} &middot; ${p.year}
+                    </div>
+                  </div>
+                </button>
+                <button
+                  onclick="openProjectDrawer(PROJECTS[${idx}])"
+                  class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] uppercase px-3 py-1.5 rounded-full border border-white/20 text-white/80 hover:bg-ivory hover:text-obsidian transition-colors shrink-0"
+                >
+                  DOSSIER &nearr;
+                </button>
+              </div>
+            `
+            ).join('')}
+          </div>
+        </div>
+      `;
+      openDrawer('ARCHIVE INDEX · 05', html);
+    }
+
+    function openAboutDrawer() {
+      const html = `
+        <div class="space-y-7">
+          <div>
+            <h2 class="font-condensed text-4xl sm:text-5xl uppercase tracking-tight text-ivory">
+              SOHRAB ZIA — SALMIYA, KW
+            </h2>
+            <p class="mt-3 text-base text-white/80 leading-relaxed">
+              UI/UX Designer, Creative Developer, and Frontend Engineer with 14+ years of experience crafting clear, resilient bilingual digital products, public platforms, and interactive web systems in Kuwait.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+              <div class="font-mono text-[10px] tracking-[0.24em] uppercase text-white/45">01 &middot; UI/UX &amp; SYSTEMS</div>
+              <p class="text-sm text-white/75 leading-relaxed">
+                Information architecture, interactive Figma prototypes, multi-brand design systems, and native Arabic/English RTL parity.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+              <div class="font-mono text-[10px] tracking-[0.24em] uppercase text-white/45">02 &middot; CREATIVE FRONTEND</div>
+              <p class="text-sm text-white/75 leading-relaxed">
+                Production React, Tailwind CSS, SharePoint &amp; PowerApps enterprise interfaces, 3D CSS perspective motion, and GLSL shaders.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white/[0.04] border border-white/15 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-ivory">Diyar United Company &middot; Kuwait</span>
+              <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-white/60">2015 — PRESENT</span>
+            </div>
+            <p class="text-sm text-white/70 leading-relaxed">
+              Leading product design and frontend engineering across national initiatives including KDIPA, Bareedi Kuwait Digital Mail, Kuwait Oil Company (KOC), and public health utilities.
+            </p>
+          </div>
+
+          <a
+            href="https://sohrabzia.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase bg-ivory text-obsidian font-semibold px-5 py-3 rounded-full hover:bg-white transition-colors"
+          >
+            <span>EXPLORE FULL PORTFOLIO</span>
+            <span>&nearr;</span>
+          </a>
+        </div>
+      `;
+      openDrawer('ABOUT · SOHRAB ZIA', html);
+    }
+
+    function openContactDrawer() {
+      const links = [
+        { label: 'LIVE PORTFOLIO', handle: 'sohrabzia.github.io', url: 'https://sohrabzia.github.io/' },
+        { label: 'GITHUB', handle: 'github.com/sohrabzia', url: 'https://github.com/sohrabzia' },
+        { label: 'BEHANCE', handle: 'behance.net/sohrabzia', url: 'https://www.behance.net/sohrabzia' },
+        { label: 'DRIBBBLE', handle: 'dribbble.com/sohrabzia', url: 'https://dribbble.com/sohrabzia' },
+        { label: 'CODEPEN', handle: 'codepen.io/sohrabzia', url: 'https://codepen.io/sohrabzia' },
+      ];
+
+      const html = `
+        <div class="space-y-7">
+          <div>
+            <h2 class="font-condensed text-4xl sm:text-5xl uppercase tracking-tight text-ivory">
+              INITIATE A CONVERSATION
+            </h2>
+            <p class="mt-3 text-base text-white/75 leading-relaxed">
+              Available for UI/UX product leadership, design systems architecture, and creative frontend engineering collaborations in Salmiya, Kuwait and globally.
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            ${links
+              .map(
+                (l) => `
+              <a
+                href="${l.url}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-white/35 transition-all group"
+              >
+                <div>
+                  <div class="font-mono text-[9px] tracking-[0.24em] uppercase text-white/45">${l.label}</div>
+                  <div class="text-sm sm:text-base text-ivory font-medium mt-0.5">${l.handle}</div>
+                </div>
+                <span class="font-mono text-sm text-white/50 group-hover:text-ivory group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">&nearr;</span>
+              </a>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/[0.04] border border-white/15 flex items-center justify-between">
+            <div>
+              <div class="font-mono text-[9px] tracking-[0.24em] uppercase text-white/45">STUDIO BASE</div>
+              <div class="text-sm text-ivory mt-0.5">Salmiya, Kuwait (AST &middot; UTC+3)</div>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+        </div>
+      `;
+      openDrawer('CONTACT · SALMIYA, KW', html);
+    }
+
+    document.querySelectorAll('.nav-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-drawer');
+        if (target === 'index') openIndexDrawer();
+        if (target === 'about') openAboutDrawer();
+        if (target === 'contact') openContactDrawer();
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', initPortfolioStage);
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>

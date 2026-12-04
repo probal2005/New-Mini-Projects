@@ -1,0 +1,211 @@
+:root {
+  --bg: #000;
+  --fg: #e9e7ee;
+  --dim: #8a8794;
+  --line: rgba(255, 255, 255, 0.16);
+  --panel: rgba(10, 9, 14, 0.72);
+  --accent: #ff8a4c;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  font: 500 14px/1.4 "Hanken Grotesk", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+}
+canvas#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.file {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 18px);
+  left: 20px;
+  max-width: 55vw;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 104px;
+  text-align: center;
+  color: var(--dim);
+  padding: 0 24px;
+  transition: opacity 0.4s;
+}
+.hint.off {
+  opacity: 0;
+  pointer-events: none;
+}
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.ib {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+.ib:hover {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.05);
+}
+.ib:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ib svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+.time {
+  flex: none;
+  min-width: 38px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--accent) var(--p, 0%),
+    var(--line) var(--p, 0%)
+  );
+}
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--line);
+}
+input[type="range"]::-moz-range-progress {
+  height: 2px;
+  background: var(--accent);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 14px;
+  margin-top: -6px;
+  background: var(--fg);
+  border: 0;
+  border-radius: 1px;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 14px;
+  background: var(--fg);
+  border: 0;
+  border-radius: 1px;
+}
+.drop {
+  position: fixed;
+  inset: 12px;
+  border: 1px dashed var(--accent);
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.drop.on {
+  opacity: 1;
+}
+/* dat.GUI restyle: flat, sharp, hairline */
+.dg.main {
+  font-family: "Hanken Grotesk", system-ui, sans-serif !important;
+}
+.dg.main .close-button {
+  border-radius: 0;
+  background: rgba(10, 9, 14, 0.9) !important;
+}
+.dg.main ul.closed .close-button {
+  background: rgba(10, 9, 14, 0.9);
+}
+.dg .cr input[type="text"],
+.dg .c .slider,
+.dg .c select {
+  border-radius: 0 !important;
+}
+.dg li:not(.folder) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.dg.a {
+  margin-top: calc(env(safe-area-inset-top, 0px));
+}
+.bar,
+.file,
+.dg.ac {
+  transition: opacity 0.5s;
+}
+body.quiet .bar:not(:focus-within),
+body.quiet .file,
+body.quiet .dg.ac {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hint,
+  .bar,
+  .file,
+  .dg.ac {
+    transition: none;
+  }
+}

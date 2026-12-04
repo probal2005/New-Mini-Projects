@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Sohrab Zia — Tactile 3D Clay Portfolio</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+<link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sohrab Zia — UI/UX Designer & Creative Developer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (Chunky Clay Headings) & Nunito (Clean Soft UI Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+</head>
+
+<body class="relative antialiased selection:bg-[#C85A32] selection:text-white">
+
+  <!-- Sculpted Masculine Edge Clay Blocks -->
+  <div class="edge-blob hidden xl:block -left-12 top-36 w-24 h-80 bg-gradient-to-b from-[#3B4F64] to-[#263443] opacity-85 shadow-xl"></div>
+  <div class="edge-blob hidden xl:block -right-14 top-52 w-32 h-96 bg-gradient-to-b from-[#DC6E46] to-[#B84C26] opacity-85 shadow-xl"></div>
+  <div class="edge-blob hidden xl:block -left-10 top-[540px] w-36 h-24 bg-[#F5F1E8] opacity-95 shadow-lg"></div>
+
+  <!-- Main Centered Bento Wrapper -->
+  <main class="relative z-10 max-w-[1040px] mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-7">
+
+    <!-- =========================================================
+         SECTION 1 & 2: HERO CARD (TOP NAV + HERO SPLIT + 3D DIORAMA)
+    ========================================================== -->
+    <section id="home" class="clay-card-alabaster relative overflow-hidden pt-5 sm:pt-7 px-5 sm:px-10 pb-0">
+      <!-- Top Navigation Bar -->
+      <header class="relative z-20 flex flex-wrap items-center justify-between gap-4">
+        <!-- Left Brand Mark with 3D Geometric Cube Emblem -->
+        <a href="#home" class="flex items-center gap-2.5 group">
+          <div id="brand-emblem-canvas" class="w-11 h-11 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"></div>
+          <span class="font-clay text-2xl sm:text-[26px] font-bold tracking-tight text-[#26221E]">
+            Sohrab Zia
+          </span>
+        </a>
+
+        <!-- Center Navigation Pills -->
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-2 lg:gap-4">
+          <a href="#home" class="clay-pill-slate font-clay text-sm font-semibold px-5 py-2 rounded-full">
+            Home
+          </a>
+          <a href="#disciplines" class="font-clay text-[15px] font-semibold text-[#26221E] hover:text-[#C85A32] px-3 py-2 rounded-full transition-colors">
+            Skills
+          </a>
+          <a href="#projects" class="font-clay text-[15px] font-semibold text-[#26221E] hover:text-[#C85A32] px-3 py-2 rounded-full transition-colors">
+            Work
+          </a>
+          <a href="#philosophy" class="font-clay text-[15px] font-semibold text-[#26221E] hover:text-[#C85A32] px-3 py-2 rounded-full transition-colors">
+            About
+          </a>
+        </nav>
+
+        <!-- Right CTA Pill Button -->
+        <button type="button" onclick="openContactModal()" class="clay-pill-terracotta font-clay text-sm sm:text-[15px] font-semibold px-5 py-2.5 rounded-full flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+          </svg>
+          <span>Let's Talk</span>
+        </button>
+      </header>
+
+      <!-- Hero Grid Content -->
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 pt-6 sm:pt-8">
+        <!-- Left Typography & Primary CTA -->
+        <div class="lg:col-span-5 pb-6 lg:pb-14 text-left">
+          <h1 class="font-clay text-[48px] sm:text-[62px] leading-[1.03] font-bold select-none">
+            <span class="block clay-text-charcoal">Crafted</span>
+            <span class="inline-flex items-center gap-3 clay-text-charcoal">
+              <span>with</span>
+              <!-- Interactive 3D Clay Geometric Emblem Canvas -->
+              <span id="hero-emblem-canvas" title="Click to spin!" class="inline-block w-14 h-14 sm:w-16 sm:h-16 cursor-pointer align-middle"></span>
+            </span>
+            <span class="block clay-text-terracotta">Code</span>
+          </h1>
+
+          <p class="mt-4 sm:mt-5 text-[#4A433C] text-[15px] sm:text-[16.5px] leading-relaxed font-semibold max-w-md">
+            UI/UX Designer, Creative Developer &amp; Frontend Engineer crafting minimal interfaces, Three.js worlds, and bilingual web apps.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3.5">
+            <button type="button" onclick="openProjectsModal()" class="clay-pill-slate font-clay text-base sm:text-[17px] font-semibold pl-6 pr-3 py-2.5 rounded-full inline-flex items-center gap-3.5 cursor-pointer">
+              <span>Explore Work</span>
+              <span class="w-8 h-8 rounded-full bg-[#FAF7F0] text-[#26221E] flex items-center justify-center shadow-inner">
+                <svg class="w-4 h-4 stroke-[2.8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                </svg>
+              </span>
+            </button>
+
+            <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer" class="clay-pill-alabaster font-clay text-sm font-semibold px-4 py-3 rounded-full inline-flex items-center gap-1.5" title="Visit live GitHub Pages portfolio">
+              <span>sohrabzia.github.io</span>
+              <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M10 14L19 5" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Clay Male Developer Diorama + Floating 3D Calendar -->
+        <div class="lg:col-span-7 relative h-[360px] sm:h-[430px] lg:h-[450px] flex items-end justify-center">
+          <!-- Floating Tactile Clay Calendar Card (Slate Navy & Terracotta) -->
+          <div onclick="triggerHeroWave()" title="Click to wave!" class="hidden sm:block absolute top-1 right-1 sm:right-3 z-20 w-[168px] rounded-[24px] bg-[#FAF7F0] shadow-[0_14px_26px_rgba(38,34,30,0.20),inset_0_-5px_10px_rgba(198,187,168,0.48)] overflow-hidden cursor-pointer transition-transform duration-300 hover:scale-105">
+            <div class="bg-gradient-to-r from-[#384B60] to-[#263443] text-[#F7F4ED] font-clay text-center text-sm font-semibold py-2 shadow-inner">
+              Nov 2026
+            </div>
+            <div class="p-2.5 text-[10px] font-extrabold text-[#4A433C]">
+              <div class="grid grid-cols-7 text-center opacity-60 mb-1">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+              </div>
+              <div class="grid grid-cols-7 gap-y-1 text-center items-center">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+                <span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+                <span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span>
+                <span>22</span><span>23</span><span>24</span>
+                <span class="w-5 h-5 mx-auto rounded-full bg-[#C85A32] text-white flex items-center justify-center shadow-sm">25</span>
+                <span>26</span><span>27</span><span>28</span>
+                <span>29</span><span>30</span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Hint Pill -->
+          <div class="absolute bottom-3 right-3 z-20 pointer-events-none bg-[#FAF7F0]/90 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-bold text-[#26221E] shadow-sm border border-white">
+            Click developer to wave ⚡
+          </div>
+
+          <!-- Full Three.js Male Developer, Gunmetal Laptop, Snake Plant, Espresso & Slate Desk -->
+          <div id="hero-diorama-canvas" class="three-canvas-wrap cursor-pointer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: 4-COLUMN CORE DISCIPLINES BENTO STRIP
+    ========================================================== -->
+    <section id="disciplines" class="clay-card-alabaster px-5 sm:px-9 py-7 sm:py-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-5">
+        <!-- Item 1: UI/UX Systems (Slate Navy) -->
+        <div onclick="openSkillDetail('uiux')" class="flex flex-col items-center text-center group cursor-pointer">
+          <div class="clay-tile tile-slate w-24 h-24 sm:w-[104px] sm:h-[104px] flex items-center justify-center p-2">
+            <div id="icon-canvas-0" class="three-canvas-wrap"></div>
+          </div>
+          <h2 class="font-clay text-[18px] font-bold text-[#26221E] mt-3.5 group-hover:text-[#2B3A4A] transition-colors">
+            UI/UX Systems
+          </h2>
+          <p class="text-[13px] font-semibold text-[#4A433C] leading-snug mt-1 max-w-[190px]">
+            Swiss-grid clarity, Figma prototypes &amp; clean design tokens.
+          </p>
+        </div>
+
+        <!-- Item 2: Creative Coding (Terracotta) -->
+        <div onclick="openSkillDetail('creative')" class="flex flex-col items-center text-center group cursor-pointer">
+          <div class="clay-tile tile-terracotta w-24 h-24 sm:w-[104px] sm:h-[104px] flex items-center justify-center p-2">
+            <div id="icon-canvas-1" class="three-canvas-wrap"></div>
+          </div>
+          <h2 class="font-clay text-[18px] font-bold text-[#26221E] mt-3.5 group-hover:text-[#C85A32] transition-colors">
+            Creative Coding
+          </h2>
+          <p class="text-[13px] font-semibold text-[#4A433C] leading-snug mt-1 max-w-[190px]">
+            Three.js 3D worlds, WebGL shaders &amp; tactile motion.
+          </p>
+        </div>
+
+        <!-- Item 3: Enterprise Platforms (Forest Olive) -->
+        <div onclick="openSkillDetail('enterprise')" class="flex flex-col items-center text-center group cursor-pointer">
+          <div class="clay-tile tile-forest w-24 h-24 sm:w-[104px] sm:h-[104px] flex items-center justify-center p-2">
+            <div id="icon-canvas-2" class="three-canvas-wrap"></div>
+          </div>
+          <h2 class="font-clay text-[18px] font-bold text-[#26221E] mt-3.5 group-hover:text-[#4E7A5B] transition-colors">
+            Enterprise Apps
+          </h2>
+          <p class="text-[13px] font-semibold text-[#4A433C] leading-snug mt-1 max-w-[190px]">
+            Bilingual SharePoint portals, PowerApps &amp; dashboards.
+          </p>
+        </div>
+
+        <!-- Item 4: Frontend Engineering (Warm Ochre) -->
+        <div onclick="openSkillDetail('frontend')" class="flex flex-col items-center text-center group cursor-pointer">
+          <div class="clay-tile tile-ochre w-24 h-24 sm:w-[104px] sm:h-[104px] flex items-center justify-center p-2">
+            <div id="icon-canvas-3" class="three-canvas-wrap"></div>
+          </div>
+          <h2 class="font-clay text-[18px] font-bold text-[#26221E] mt-3.5 group-hover:text-[#B57B1C] transition-colors">
+            Frontend Craft
+          </h2>
+          <p class="text-[13px] font-semibold text-[#4A433C] leading-snug mt-1 max-w-[190px]">
+            React, Astro, Vite, GSAP &amp; fast accessible web apps.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: TWO-COLUMN SPLIT BENTO ROW (PROJECTS + STATUS)
+    ========================================================== -->
+    <section id="projects" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7">
+      <!-- Left Card: Deep Slate Navy Clay ("Selected Builds") -->
+      <div class="lg:col-span-6 clay-card-slate p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+        <div class="z-10 text-left max-w-[235px]">
+          <h2 class="font-clay text-[28px] sm:text-[31px] leading-[1.1] font-bold clay-text-white">
+            Selected Builds
+          </h2>
+          <p class="mt-3 text-[#DCE4EC] text-[13.5px] font-semibold leading-relaxed">
+            Explore real-world apps, interactive experiments, and enterprise platforms built by Sohrab.
+          </p>
+          <button type="button" onclick="openProjectsModal()" class="mt-5 clay-pill-alabaster font-clay text-sm font-bold px-4 py-2.5 rounded-full inline-flex items-center gap-2 cursor-pointer">
+            <span>View Projects</span>
+            <span class="text-[#C85A32]">⚡</span>
+          </button>
+        </div>
+
+        <!-- Right Connected Circular Project Badges -->
+        <div class="relative w-[220px] h-[200px] shrink-0 flex items-center justify-center">
+          <!-- Dashed SVG Connector Lines + Center Terracotta Cube Node -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 220 200">
+            <line x1="48" y1="95" x2="152" y2="44" stroke="rgba(247,244,237,0.55)" stroke-width="2.5" stroke-dasharray="5 5" />
+            <line x1="48" y1="95" x2="146" y2="156" stroke="rgba(247,244,237,0.55)" stroke-width="2.5" stroke-dasharray="5 5" />
+            <line x1="152" y1="44" x2="146" y2="156" stroke="rgba(247,244,237,0.55)" stroke-width="2.5" stroke-dasharray="5 5" />
+          </svg>
+
+          <!-- Center Mini Terracotta Diamond Badge -->
+          <div class="w-6 h-6 rounded-lg rotate-45 bg-[#C85A32] shadow-md flex items-center justify-center text-white text-[10px] font-bold z-10">
+            <span class="-rotate-45">❖</span>
+          </div>
+
+          <!-- Node 1 (Left Ochre Ring): Kuwait Drug Prices -->
+          <button type="button" onclick="openProjectsModal('drugprices')" title="Kuwait Drug Prices (React Pharmaceutical Directory)" class="project-node absolute left-1 top-[56px] w-[74px] h-[74px] bg-gradient-to-b from-[#E8B152] to-[#C78926] p-1.5 shadow-[0_10px_18px_rgba(16,22,30,0.42),inset_0_3px_6px_rgba(255,240,204,0.85)] flex flex-col items-center justify-center">
+            <div class="w-full h-full rounded-full bg-[#FAF7F0] flex flex-col items-center justify-center px-1">
+              <span class="text-xl leading-none">💊</span>
+              <span class="font-clay text-[9px] font-bold text-[#26221E] mt-0.5 leading-tight">Drug Index</span>
+            </div>
+          </button>
+
+          <!-- Node 2 (Top Right Terracotta Ring): Web Design Time Machine -->
+          <button type="button" onclick="openProjectsModal('timemachine')" title="Web Design Time Machine (45 Years of Web Eras)" class="project-node absolute right-2 top-1 w-[74px] h-[74px] bg-gradient-to-b from-[#DC6E46] to-[#B84C26] p-1.5 shadow-[0_10px_18px_rgba(16,22,30,0.42),inset_0_3px_6px_rgba(248,184,158,0.8)] flex flex-col items-center justify-center">
+            <div class="w-full h-full rounded-full bg-[#FAF7F0] flex flex-col items-center justify-center px-1">
+              <span class="text-xl leading-none">🕰️</span>
+              <span class="font-clay text-[9px] font-bold text-[#26221E] mt-0.5 leading-tight">Time Web</span>
+            </div>
+          </button>
+
+          <!-- Node 3 (Bottom Right Forest Ring): Visit Kuwait & Enterprise -->
+          <button type="button" onclick="openProjectsModal('visitkuwait')" title="Visit Kuwait & KOC Bilingual Portals" class="project-node absolute right-3 bottom-1 w-[74px] h-[74px] bg-gradient-to-b from-[#699C78] to-[#446E50] p-1.5 shadow-[0_10px_18px_rgba(16,22,30,0.42),inset_0_3px_6px_rgba(178,222,190,0.8)] flex flex-col items-center justify-center">
+            <div class="w-full h-full rounded-full bg-[#FAF7F0] flex flex-col items-center justify-center px-1">
+              <span class="text-xl leading-none">🇰🇼</span>
+              <span class="font-clay text-[9px] font-bold text-[#26221E] mt-0.5 leading-tight">Kuwait UI</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Card: Forest Olive Clay ("Open for Select Projects" with 3D Isometric Mountain & Compass Sun) -->
+      <div class="lg:col-span-6 clay-card-forest p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4 relative overflow-hidden">
+        <div class="z-10 text-left max-w-[235px]">
+          <h2 class="font-clay text-[26px] sm:text-[29px] leading-[1.12] font-bold text-[#FAF7F0] drop-shadow-[0_2px_0_rgba(32,56,40,0.45)]">
+            Open for Select<br />Projects
+          </h2>
+          <p class="mt-3 text-[#E6F2E9] text-[13.5px] font-bold leading-relaxed">
+            Based in Salmiya, Kuwait. Let's build something iconic with UI/UX, React &amp; Three.js.
+          </p>
+          <div class="mt-4 inline-flex items-center gap-2 bg-[#FAF7F0]/90 px-3 py-1.5 rounded-full text-xs font-extrabold text-[#26221E] shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#4E7A5B] animate-ping"></span>
+            <span>Available for Freelance &amp; Roles</span>
+          </div>
+        </div>
+
+        <!-- Interactive 3D Clay Isometric Mountain Peak & Sun Sculpture -->
+        <div class="relative w-[210px] h-[185px] shrink-0">
+          <div id="mountain-canvas" title="Click the 3D peak!" class="three-canvas-wrap cursor-pointer"></div>
+        </div>
+
+        <!-- Bottom-Right Ochre/Slate Action Checkmark Badge -->
+        <button type="button" onclick="openContactModal()" title="Start a Conversation" class="absolute bottom-4 right-5 w-11 h-11 rounded-full bg-gradient-to-b from-[#E8B152] to-[#C78926] text-[#26221E] flex items-center justify-center shadow-[0_8px_16px_rgba(32,56,40,0.42),inset_0_3px_6px_rgba(255,238,196,0.85)] transition-transform hover:scale-110 active:scale-95 cursor-pointer">
+          <svg class="w-5 h-5 stroke-[3.2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: BOTTOM FULL-WIDTH TERRACOTTA SANDSTONE BANNER (QUOTE + 3D ARCHITECTURAL ARCH & POLYHEDRON)
+    ========================================================== -->
+    <section id="philosophy" class="clay-card-terracotta relative overflow-hidden px-6 sm:px-10 pt-7 pb-6 sm:py-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+        <!-- Left Quote & Attribution -->
+        <div class="lg:col-span-7 flex items-start gap-4 z-10">
+          <!-- 3D Clay Quotation Mark Icon -->
+          <div class="shrink-0 select-none font-clay text-[64px] leading-[0.8] text-[#B84C26] drop-shadow-[0_4px_6px_rgba(122,46,20,0.34)]">
+            “
+          </div>
+          <div>
+            <p class="text-[#26221E] text-[15px] sm:text-[17px] font-bold leading-relaxed">
+              Great digital products feel effortless — blending Swiss-grid clarity, tactile motion, and clean frontend architecture into experiences people genuinely enjoy using.
+            </p>
+            <p class="mt-3 font-clay text-[15px] sm:text-[16px] font-bold text-[#8E3516]">
+              — Sohrab Zia, UI/UX Designer &amp; Creative Developer
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Interactive 3D Clay Architectural Arch, Geometric Polyhedron & Horizon Sculpture -->
+        <div class="lg:col-span-5 relative h-[210px] sm:h-[230px] flex items-end justify-center">
+          <div id="architecture-canvas" title="Click the 3D sculpture!" class="three-canvas-wrap cursor-pointer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle Footer -->
+    <footer class="text-center pb-4 pt-1 text-xs font-bold text-[#5A5147]">
+      <span>Crafted in 3D Clay with Three.js for </span>
+      <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer" class="underline decoration-[#C85A32] decoration-2 hover:text-[#26221E]">
+        Sohrab Zia
+      </a>
+      <span> • Salmiya, Kuwait</span>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       INTERACTIVE MODAL: SELECTED PROJECTS & PORTFOLIO SHOWCASE
+  ========================================================== -->
+  <div id="projects-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 clay-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="projects-modal-title">
+    <div class="clay-card-alabaster clay-modal-panel w-full max-w-3xl max-h-[88vh] overflow-y-auto p-6 sm:p-8 relative">
+      <div class="flex items-center justify-between gap-4 pb-4 border-b border-[#D8CFC0]">
+        <div>
+          <span class="inline-block bg-[#2B3A4A] text-[#F7F4ED] font-clay text-xs font-bold px-3 py-1 rounded-full mb-1">
+            Portfolio Archive • sohrabzia.github.io
+          </span>
+          <h3 id="projects-modal-title" class="font-clay text-2xl sm:text-3xl font-bold text-[#26221E]">
+            Selected Work &amp; Experiments
+          </h3>
+        </div>
+        <button type="button" onclick="closeModal('projects-modal')" class="w-10 h-10 rounded-full bg-[#E3B69E] text-[#26221E] font-clay font-bold text-lg flex items-center justify-center shadow-md hover:scale-105 cursor-pointer" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <!-- Project Cards Grid -->
+      <div id="projects-grid" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Project 1 -->
+        <article id="proj-drugprices" class="rounded-[26px] bg-[#FAF7F0] p-5 border border-[#DDD4C4] shadow-[0_10px_20px_rgba(38,34,30,0.08)] transition-all">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-2xl bg-[#E8B152] flex items-center justify-center text-2xl shadow-inner">💊</span>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#F5E4C3] text-[#7A5212]">React • Vite • UX</span>
+          </div>
+          <h4 class="font-clay text-xl font-bold text-[#26221E] mt-3">Kuwait Drug Prices</h4>
+          <p class="text-sm font-semibold text-[#4A433C] mt-1.5 leading-relaxed">
+            Fast, searchable web directory of Kuwait Ministry of Health pharmaceutical pricing, dosage data, and instant filtering for patients and pharmacists.
+          </p>
+          <div class="mt-4 flex items-center gap-3">
+            <a href="https://kuwaitdrugprices.pages.dev/" target="_blank" rel="noopener noreferrer" class="clay-pill-slate font-clay text-xs font-bold px-4 py-2 rounded-full">
+              Live App ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article id="proj-timemachine" class="rounded-[26px] bg-[#FAF7F0] p-5 border border-[#DDD4C4] shadow-[0_10px_20px_rgba(38,34,30,0.08)] transition-all">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-2xl bg-[#DC6E46] flex items-center justify-center text-2xl shadow-inner">🕰️</span>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#F5DDD4] text-[#943D1E]">Creative Dev • CSS</span>
+          </div>
+          <h4 class="font-clay text-xl font-bold text-[#26221E] mt-3">Web Design Time Machine</h4>
+          <p class="text-sm font-semibold text-[#4A433C] mt-1.5 leading-relaxed">
+            Interactive chronological journey through 45 years of web design eras—from 1990s hypertext tables and Web 2.0 gloss to modern spatial UI.
+          </p>
+          <div class="mt-4 flex items-center gap-3">
+            <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer" class="clay-pill-terracotta font-clay text-xs font-bold px-4 py-2 rounded-full">
+              Explore on Portfolio ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article id="proj-visitkuwait" class="rounded-[26px] bg-[#FAF7F0] p-5 border border-[#DDD4C4] shadow-[0_10px_20px_rgba(38,34,30,0.08)] transition-all">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-2xl bg-[#629370] flex items-center justify-center text-2xl shadow-inner">🇰🇼</span>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#DCECE0] text-[#2F593B]">Bilingual EN/AR • UI</span>
+          </div>
+          <h4 class="font-clay text-xl font-bold text-[#26221E] mt-3">Visit Kuwait &amp; Enterprise Portals</h4>
+          <p class="text-sm font-semibold text-[#4A433C] mt-1.5 leading-relaxed">
+            Bilingual English/Arabic digital experiences, executive dashboards, and custom SharePoint &amp; PowerApps interfaces built for enterprise teams in Kuwait.
+          </p>
+          <div class="mt-4 flex items-center gap-3">
+            <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer" class="clay-pill-alabaster font-clay text-xs font-bold px-4 py-2 rounded-full">
+              Case Studies ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- Project 4 -->
+        <article id="proj-creative3d" class="rounded-[26px] bg-[#FAF7F0] p-5 border border-[#DDD4C4] shadow-[0_10px_20px_rgba(38,34,30,0.08)] transition-all">
+          <div class="flex items-center justify-between">
+            <span class="w-11 h-11 rounded-2xl bg-[#3D5268] flex items-center justify-center text-2xl shadow-inner">🧊</span>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#DCE4EC] text-[#263443]">Three.js • GSAP</span>
+          </div>
+          <h4 class="font-clay text-xl font-bold text-[#26221E] mt-3">Interactive 3D &amp; Kinetic Web Lab</h4>
+          <p class="text-sm font-semibold text-[#4A433C] mt-1.5 leading-relaxed">
+            Tactile WebGL scenes, GSAP scroll choreography, Astro static architectures, and clean design systems engineered with high performance.
+          </p>
+          <div class="mt-4 flex items-center gap-3">
+            <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer" class="clay-pill-slate font-clay text-xs font-bold px-4 py-2 rounded-full">
+              Visit GitHub Pages ↗
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       INTERACTIVE MODAL: SKILL / DISCIPLINE DETAIL
+  ========================================================== -->
+  <div id="skill-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 clay-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="clay-card-alabaster clay-modal-panel w-full max-w-md p-6 sm:p-7 relative">
+      <button type="button" onclick="closeModal('skill-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#E3B69E] text-[#26221E] font-clay font-bold flex items-center justify-center shadow cursor-pointer">
+        ✕
+      </button>
+      <div id="skill-modal-badge" class="inline-block font-clay text-xs font-bold px-3 py-1 rounded-full mb-2"></div>
+      <h3 id="skill-modal-title" class="font-clay text-2xl font-bold text-[#26221E]"></h3>
+      <p id="skill-modal-desc" class="mt-2.5 text-sm font-semibold text-[#4A433C] leading-relaxed"></p>
+      <div id="skill-modal-tags" class="mt-4 flex flex-wrap gap-2"></div>
+      <div class="mt-6 flex justify-end">
+        <button type="button" onclick="closeModal('skill-modal'); openContactModal();" class="clay-pill-slate font-clay text-sm font-bold px-5 py-2.5 rounded-full cursor-pointer">
+          Discuss a Project
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       INTERACTIVE MODAL: CONTACT SOHRAB ZIA
+  ========================================================== -->
+  <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 clay-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+    <div class="clay-card-alabaster clay-modal-panel w-full max-w-md p-6 sm:p-8 relative">
+      <button type="button" onclick="closeModal('contact-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#E3B69E] text-[#26221E] font-clay font-bold flex items-center justify-center shadow cursor-pointer" aria-label="Close contact dialog">
+        ✕
+      </button>
+
+      <span class="inline-block bg-[#DCECE0] text-[#2F593B] font-clay text-xs font-bold px-3 py-1 rounded-full">
+        Salmiya, Kuwait • Open for Work
+      </span>
+      <h3 id="contact-modal-title" class="font-clay text-2xl sm:text-3xl font-bold text-[#26221E] mt-2">
+        Let's Build Together
+      </h3>
+      <p class="text-sm font-semibold text-[#4A433C] mt-1.5">
+        Have a UI/UX project, Three.js experience, or frontend role in mind? Reach out directly:
+      </p>
+
+      <div class="mt-5 space-y-3">
+        <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF7F0] border border-[#DDD4C4] hover:border-[#2B3A4A] transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#DCE4EC] flex items-center justify-center text-lg">🌐</span>
+            <div>
+              <div class="font-clay text-sm font-bold text-[#26221E]">Official Portfolio</div>
+              <div class="text-xs font-semibold text-[#4A433C]">sohrabzia.github.io</div>
+            </div>
+          </div>
+          <span class="font-clay text-xs font-bold text-[#2B3A4A]">Visit ↗</span>
+        </a>
+
+        <a href="https://github.com/sohrabzia" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF7F0] border border-[#DDD4C4] hover:border-[#C85A32] transition-colors">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#F5DDD4] flex items-center justify-center text-lg">💻</span>
+            <div>
+              <div class="font-clay text-sm font-bold text-[#26221E]">GitHub Profile</div>
+              <div class="text-xs font-semibold text-[#4A433C]">github.com/sohrabzia</div>
+            </div>
+          </div>
+          <span class="font-clay text-xs font-bold text-[#C85A32]">Code ↗</span>
+        </a>
+
+        <button type="button" onclick="copyPortfolioUrl()" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF7F0] border border-[#DDD4C4] hover:border-[#4E7A5B] transition-colors text-left cursor-pointer">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-[#DCECE0] flex items-center justify-center text-lg">📋</span>
+            <div>
+              <div class="font-clay text-sm font-bold text-[#26221E]">Copy Portfolio Link</div>
+              <div id="copy-status-text" class="text-xs font-semibold text-[#4A433C]">Click to copy https://sohrabzia.github.io/</div>
+            </div>
+          </div>
+          <span class="font-clay text-xs font-bold text-[#4E7A5B]">Copy</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
