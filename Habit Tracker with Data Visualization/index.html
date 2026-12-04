@@ -17,12 +17,12 @@
       <form data-form="create">
   <h2>New habit</h2>
   <label>Habit name<input name="name" type="text" required maxlength="120"></label>
-  <button>Add habit</button>
+  <button disabled>Add habit</button>
 </form><form data-form="mark">
   <h2>Record a completion</h2>
   <div class="grid"><label>Habit<select name="habit"></select></label>
 <label>Date<input name="date" type="date" required></label></div>
-  <button>Mark completed</button>
+  <button disabled>Mark completed</button>
 </form>
       <output role="status"></output>
       <section class="records"><h2>Habits</h2><ul id="records"></ul></section><details><summary>Import or export habits</summary><label>Import .json file <input id="legacy" type="file" accept=".json"></label><button type="button" data-action="export" class="secondary">Export JSON</button></details>

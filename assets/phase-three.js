@@ -701,6 +701,7 @@ try {
       } catch (error) { say(error.message || 'Could not complete the operation.'); }
       finally { submit.disabled = false; }
     });
+    form.querySelector('button:not([type])').disabled = false;
   }
 } catch (error) {
   say('Could not initialize: ' + error.message);
