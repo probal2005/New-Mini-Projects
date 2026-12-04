@@ -1,0 +1,82 @@
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">
+                Dashboard of Infinite Wisdom™
+            </h1>
+            <div class="flex items-center space-x-4">
+                <i data-feather="bell" class="w-6 h-6 text-gray-400 hover:text-purple-400 cursor-pointer"></i>
+                <i data-feather="settings" class="w-6 h-6 text-gray-400 hover:text-purple-400 cursor-pointer animate-spin-slow"></i>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Ticket Stats -->
+            <div class="bg-gray-800 rounded-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-gray-400">Tickets Ignored</h3>
+                    <i data-feather="alert-circle" class="w-5 h-5 text-red-400"></i>
+                </div>
+                <p class="text-3xl font-bold mt-2" id="ignoredTickets">0</p>
+                <div class="mt-4 bg-gray-700 h-2 rounded-full">
+                    <div class="bg-red-400 h-2 rounded-full" style="width: 85%" id="ignoredProgress"></div>
+                </div>
+            </div>
+
+            <!-- Coffee Stats -->
+            <div class="bg-gray-800 rounded-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-gray-400">Coffee Consumed</h3>
+                    <i data-feather="coffee" class="w-5 h-5 text-yellow-400"></i>
+                </div>
+                <p class="text-3xl font-bold mt-2" id="coffeeCount">0</p>
+                <div class="mt-4 bg-gray-700 h-2 rounded-full">
+                    <div class="bg-yellow-400 h-2 rounded-full" style="width: 95%" id="coffeeProgress"></div>
+                </div>
+            </div>
+
+            <!-- Server Health -->
+            <div class="bg-gray-800 rounded-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-gray-400">Server Health</h3>
+                    <i data-feather="heart" class="w-5 h-5 text-green-400"></i>
+                </div>
+                <p class="text-3xl font-bold mt-2" id="serverHealth">0</p>
+                <div class="mt-4 bg-gray-700 h-2 rounded-full">
+                    <div class="bg-green-400 h-2 rounded-full" style="width: 42%" id="serverProgress"></div>
+                </div>
+            </div>
+
+            <!-- Meetings Avoided -->
+            <div class="bg-gray-800 rounded-lg p-6 transform hover:scale-105 transition-transform duration-300">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-gray-400">Meetings Avoided</h3>
+                    <i data-feather="video-off" class="w-5 h-5 text-purple-400"></i>
+                </div>
+                <p class="text-3xl font-bold mt-2" id="meetingsAvoided">0</p>
+                <div class="mt-4 bg-gray-700 h-2 rounded-full">
+                    <div class="bg-purple-400 h-2 rounded-full" style="width: 75%" id="meetingsProgress"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Productivity Chart -->
+            <div class="bg-gray-800 rounded-lg p-6">
+                <h3 class="text-xl font-bold mb-4">Productivity vs. Coffee Intake</h3>
+                <canvas id="productivityChart" class="w-full h-64"></canvas>
+            </div>
+
+            <!-- Ticket Resolution Chart -->
+            <div class="bg-gray-800 rounded-lg p-6">
+                <h3 class="text-xl font-bold mb-4">Tickets vs. Excuses Made</h3>
+                <canvas id="ticketChart" class="w-full h-64"></canvas>
+            </div>
+        </div>
+    </div>
+
+   
+</body>

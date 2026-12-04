@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aperture – 360° site view</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fg:#f3ede6;--mute:#a1968a;--ember:#ff5a00;--amber:#ffb21a;--line:#2e2924;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:#000;color:var(--fg);font:400 16px/1.55 "Chakra Petch",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+i[data-lucide],svg.lucide{width:18px;height:18px;stroke-width:1.75;flex:none}
+#track{height:400vh;position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 18px) clamp(18px,4vw,48px) 18px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600;font-size:1.05rem;letter-spacing:.02em;color:var(--fg);text-decoration:none}
+.brand i,.brand svg{color:var(--amber)}
+button,.btn{font:inherit;display:inline-flex;align-items:center;gap:10px;padding:11px 18px;border:1px solid var(--line);border-radius:2px;background:rgba(0,0,0,.55);color:var(--fg);text-decoration:none;cursor:pointer;backdrop-filter:blur(6px);transition:border-color .2s,background .2s}
+button:hover,.btn:hover{border-color:var(--amber)}
+.btn.pri{background:var(--ember);border-color:var(--ember);color:#000;font-weight:600}
+.btn.pri:hover{background:var(--amber);border-color:var(--amber)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.copy{position:absolute;z-index:5;left:clamp(18px,4vw,48px);top:clamp(96px,17vh,170px);max-width:min(560px,88vw)}
+h1{margin:0 0 18px;font-weight:300;font-size:clamp(2.2rem,5.6vw,4.6rem);line-height:1.02;letter-spacing:-.015em}
+.copy p{margin:0 0 28px;max-width:46ch;color:var(--mute);font-size:1.05rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.read{position:absolute;z-index:5;left:clamp(18px,4vw,48px);bottom:clamp(20px,5vh,48px);width:min(260px,60vw)}
+#deg{display:block;font-weight:300;font-size:clamp(2.4rem,6vw,4.4rem);line-height:1;font-variant-numeric:tabular-nums}
+.bar{height:2px;background:var(--line);margin:14px 0 12px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--amber))}
+.hint{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:.88rem}
+.dg.ac{z-index:30!important;top:calc(env(safe-area-inset-top,0px) + 66px)!important}
+.dg.main{font-family:"Chakra Petch",sans-serif!important}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#"><i data-lucide="aperture"></i>Aperture</a>
+  <button id="tune" aria-label="Toggle animation settings"><i data-lucide="sliders-horizontal"></i>Tune</button>
+</header>
+<main id="track">
+  <section class="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div class="copy">
+      <h1>Walk the whole site from one screen</h1>
+      <p>Aperture joins every camera on your facility into one 360° view you can turn, zoom and share with the field team.</p>
+      <div class="cta">
+        <a class="btn pri" href="#">Book a demo<i data-lucide="arrow-up-right"></i></a>
+        <a class="btn" href="#"><i data-lucide="play"></i>Watch the tour</a>
+      </div>
+    </div>
+    <div class="read" aria-live="off">
+      <span id="deg">000°</span>
+      <div class="bar"><i id="fill"></i></div>
+      <span class="hint"><i data-lucide="mouse"></i>Scroll to rotate the view</span>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), R=3, TAU=Math.PI*2;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.lucide&&lucide.createIcons();
+
+const P={
+  autoSpeed:reduce?0:.12, scrollTurns:1.25, pulse:reduce?0:.45, parallax:.12,
+  tilt:-1.05, yaw:.15, scale:1, x:.9, y:-1.5, dolly:1.2,
+  ticks:120, segments:18, gap:.14, drumH:.9,
+  primary:'#ff4d00', secondary:'#ffb21a', tint:'#7a5cff',
+  bloom:1.15, radius:.55, threshold:.04
+};
+
+const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'});
+renderer.setClearColor(0x000000,1);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,.1,100); cam.position.set(0,0,9);
+const rig=new THREE.Group(), spin=new THREE.Group(), halo=new THREE.Group(), inner=new THREE.Group();
+rig.add(spin,halo,inner); scene.add(rig);
+
+const composer=new THREE.EffectComposer(renderer);
+composer.addPass(new THREE.RenderPass(scene,cam));
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),P.bloom,P.radius,P.threshold);
+composer.addPass(bloom);
+
+const labelCache={};
+function label(t){
+  if(labelCache[t])return labelCache[t];
+  const c=document.createElement('canvas'); c.width=256; c.height=96;
+  const x=c.getContext('2d'); x.font='500 62px "Chakra Petch",sans-serif';
+  x.fillStyle='#fff'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,128,50);
+  return labelCache[t]=new THREE.CanvasTexture(c);
+}
+function clear(g){
+  [...g.children].forEach(o=>{g.remove(o);o.geometry&&o.geometry.dispose();if(o.material&&!o.material.map)o.material.dispose();});
+}
+const add=(c,r,w,a0,al,col)=>{
+  const m=new THREE.Mesh(new THREE.RingGeometry(r,r+w,96,1,a0,al),
+    new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  c.add(m); return m;
+};
+const sweeps=[];
+
+function build(){
+  [spin,halo,inner].forEach(clear); sweeps.length=0;
+  const H=P.drumH, cT=new THREE.Color(P.tint), cW=new THREE.Color('#fff');
+
+  // drum wall + dot matrix
+  spin.add(new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,96,1,true).rotateX(Math.PI/2),
+    new THREE.MeshBasicMaterial({color:0x06060a,side:THREE.DoubleSide})));
+  const pos=[], rows=16, cols=300;
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+    const a=j/cols*TAU, z=(i/(rows-1)-.5)*H;
+    pos.push(Math.cos(a)*(R-.01),Math.sin(a)*(R-.01),z);
+  }
+  spin.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3)),
+    new THREE.PointsMaterial({color:0x9b97b8,size:.018,transparent:true,opacity:.55})));
+
+  // bezel + ticks
+  const bez=new THREE.Mesh(new THREE.RingGeometry(R-.42,R,128),new THREE.MeshBasicMaterial({color:0x09090d,side:THREE.DoubleSide}));
+  bez.position.z=H/2; spin.add(bez);
+  const N=P.ticks, ticks=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.022,.004),new THREE.MeshBasicMaterial({color:0xffffff}),N);
+  const o=new THREE.Object3D(), col=new THREE.Color();
+  for(let i=0;i<N;i++){
+    const a=i/N*TAU, long=i%5===0, L=long?.3:.14, r=R-.05-L/2;
+    o.position.set(Math.cos(a)*r,Math.sin(a)*r,H/2+.006); o.rotation.z=a; o.scale.set(L,long?1.6:1,1); o.updateMatrix();
+    ticks.setMatrixAt(i,o.matrix);
+    ticks.setColorAt(i,col.copy(cT).lerp(cW,.5+.5*Math.cos(a-.6)).multiplyScalar(long?1.4:.8));
+  }
+  spin.add(ticks);
+
+  // degree labels
+  ['360°','90°','180°','270°'].forEach((t,k)=>{
+    const a=k*TAU/4, r=R-.72;
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(.8,.3),new THREE.MeshBasicMaterial({map:label(t),transparent:true,depthWrite:false}));
+    p.position.set(Math.cos(a)*r,Math.sin(a)*r,H/2+.012); p.rotation.z=a+Math.PI/2; spin.add(p);
+  });
+
+  // inner glowing arcs (counter-rotating)
+  add(inner,R*.72,.05,.1,2.3,P.primary).position.z=0;
+  add(inner,R*.72,.05,2.7,1.5,P.secondary).position.z=0;
+  add(inner,R*.56,.035,3.9,1.9,P.primary).position.z=-.05;
+
+  // outer segmented glow ring
+  const n=P.segments, seg=TAU/n;
+  for(let i=0;i<n;i++){
+    const m=add(halo,R+.2,1.5,i*seg+seg*P.gap/2,seg*(1-P.gap),P.primary);
+    m.position.z=-H/2-.1; m.userData.i=i;
+  }
+  // light sweeps
+  [[R+1.85,.014,TAU*.72,'#ffffff',.5],[R+2.7,.01,TAU*.35,P.tint,-.8],[R+.08,.01,TAU*.5,P.secondary,1.1]].forEach(([r,w,arc,c,s])=>{
+    const t=new THREE.Mesh(new THREE.TorusGeometry(r,w,8,256,arc),
+      new THREE.MeshBasicMaterial({color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+    t.position.z=-H/2-.1; t.userData.s=s; halo.add(t); sweeps.push(t);
+  });
+}
+
+// layout / sizing
+function fit(){
+  const w=innerWidth,h=innerHeight,a=w/h, f=Math.min(1,a/1.3), portrait=a<1;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(w,h,false); composer.setSize(w,h);
+  cam.aspect=a; cam.updateProjectionMatrix();
+  rig.userData.f=f; rig.userData.portrait=portrait;
+}
+addEventListener('resize',fit);
+
+// input
+let sp=0,mx=0,my=0,tx=0,ty=0;
+addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;});
+const track=$('#track'),deg=$('#deg'),fill=$('#fill');
+const c1=new THREE.Color(),c2=new THREE.Color();
+let last=0;
+
+function frame(ms){
+  const t=ms/1000, dt=Math.min(.05,t-last); last=t;
+  const max=track.offsetHeight-innerHeight, p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+  sp+=(p-sp)*Math.min(1,dt*6); mx+=(tx-mx)*.05; my+=(ty-my)*.05;
+
+  const f=rig.userData.f, pt=rig.userData.portrait, scroll=sp*P.scrollTurns*TAU;
+  spin.rotation.z=-scroll-t*P.autoSpeed;
+  inner.rotation.z=scroll*.7+t*P.autoSpeed*1.6;
+  halo.rotation.z=scroll*.45+t*P.autoSpeed*.5;
+  sweeps.forEach(s=>s.rotation.z=t*s.userData.s*(.4+P.autoSpeed*2)+scroll*.9);
+
+  rig.rotation.x=P.tilt+sp*.55+my*P.parallax*.5;
+  rig.rotation.y=P.yaw+mx*P.parallax+sp*.5;
+  rig.position.set(P.x*f,pt?-2.3:P.y,0);
+  rig.scale.setScalar(P.scale*(pt?Math.max(.5,f*.9):1));
+  cam.position.z=9-sp*P.dolly*2.4;
+
+  c1.set(P.primary); c2.set(P.secondary);
+  halo.children.forEach(m=>{
+    if(m.userData.i===undefined)return;
+    const w=Math.sin(t*2-m.userData.i*.55)*.5+.5, k=(1-P.pulse)+P.pulse*w;
+    m.material.color.copy(c1).lerp(c2,m.userData.i/P.segments*.8+w*.2).multiplyScalar(.5+.9*k);
+  });
+  bloom.strength=P.bloom; bloom.radius=P.radius; bloom.threshold=P.threshold;
+
+  deg.textContent=String(Math.round(sp*360)).padStart(3,'0')+'°';
+  fill.style.width=(sp*100).toFixed(1)+'%';
+  composer.render(); requestAnimationFrame(frame);
+}
+
+// settings panel
+const gui=new dat.GUI({width:290});
+const m=gui.addFolder('Motion');
+m.add(P,'autoSpeed',0,1,.01).name('Idle spin'); m.add(P,'scrollTurns',0,4,.05).name('Scroll turns');
+m.add(P,'pulse',0,1,.01).name('Glow pulse'); m.add(P,'parallax',0,.6,.01).name('Pointer tilt');
+const v=gui.addFolder('View');
+v.add(P,'tilt',-1.5,0,.01).name('Tilt'); v.add(P,'yaw',-1,1,.01).name('Turn');
+v.add(P,'scale',.4,1.6,.01).name('Scale'); v.add(P,'x',-4,4,.01).name('Offset X');
+v.add(P,'y',-4,2,.01).name('Offset Y'); v.add(P,'dolly',0,3,.01).name('Scroll zoom');
+const s=gui.addFolder('Structure');
+s.add(P,'ticks',40,240,4).name('Tick marks').onFinishChange(build);
+s.add(P,'segments',6,40,1).name('Glow segments').onFinishChange(build);
+s.add(P,'gap',0,.6,.01).name('Segment gap').onFinishChange(build);
+s.add(P,'drumH',.3,2,.01).name('Drum depth').onFinishChange(build);
+const c=gui.addFolder('Colour');
+c.addColor(P,'primary').name('Primary').onChange(build);
+c.addColor(P,'secondary').name('Secondary').onChange(build);
+c.addColor(P,'tint').name('Tick tint').onChange(build);
+const b=gui.addFolder('Glow');
+b.add(P,'bloom',0,3,.01).name('Strength'); b.add(P,'radius',0,1.5,.01).name('Radius'); b.add(P,'threshold',0,1,.01).name('Threshold');
+[m,v,s,c,b].forEach(f=>f.open());
+const wrap=gui.domElement.parentElement;
+if(innerWidth<800)wrap.style.display='none';
+$('#tune').addEventListener('click',()=>{wrap.style.display=wrap.style.display==='none'?'':'none';});
+
+fit();
+const go=()=>{build();requestAnimationFrame(frame);};
+(document.fonts&&document.fonts.load('500 62px "Chakra Petch"')||Promise.resolve()).then(go,go);
+})();
+</script>
+</body>
+</html>

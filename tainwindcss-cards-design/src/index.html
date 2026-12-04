@@ -1,0 +1,247 @@
+<body class="bg-gray-50 min-h-screen max-w-[512px] m-auto ">
+    <!-- Mobile Header -->
+    <header class="bg-accent-blue text-white sticky top-0 z-50 shadow-lg">
+        <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center space-x-3">
+                <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <div>
+                    <h1 class="text-lg font-semibold">Training</h1>
+                    <div class="text-xs text-blue-100">Professional Development</div>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                    </svg>
+                </button>
+                <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5l-5-5h5v-12"/>
+                    </svg>
+                </button>
+                <button class="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Course Filter Tabs -->
+    <div class="bg-white shadow-sm border-b">
+        <div class="px-4 py-3">
+            <div class="flex space-x-1 bg-gray-100 p-1 rounded-xl">
+                <button class="flex-1 py-2.5 px-4 text-sm font-medium text-white bg-accent-blue rounded-lg shadow-sm transition-all duration-200">
+                    Upcoming Courses
+                </button>
+                <button class="flex-1 py-2.5 px-4 text-sm font-medium text-gray-600 hover:text-gray-800 rounded-lg transition-all duration-200">
+                    Previous Courses
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="px-4 py-6 space-y-4">
+        <!-- Course Card 1 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-300">
+            <div class="p-6">
+                <!-- Course Header -->
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <div class="w-2 h-2 bg-success-green rounded-full"></div>
+                            <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Course Name</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 leading-tight mb-1">
+                            Leading and Managing Virtual Teams 280123
+                        </h3>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-success-green/10 text-success-green">
+                            Booked
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Course Details -->
+                <div class="space-y-3">
+                    <div class="flex items-center text-gray-600">
+                        <svg class="w-4 h-4 mr-3 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span class="text-sm font-medium text-accent-blue">London, U.K</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center text-gray-600">
+                            <svg class="w-4 h-4 mr-3 text-success-green flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-sm">From: <span class="font-medium">28/Mar/22</span></span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <svg class="w-4 h-4 mr-3 text-warning-orange flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-sm">To: <span class="font-medium">01/Apr/22</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <button class="w-full bg-accent-blue text-white py-3 px-4 rounded-xl font-medium hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">
+                        View Course Details
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Card 2 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-300">
+            <div class="p-6">
+                <!-- Course Header -->
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <div class="w-2 h-2 bg-success-green rounded-full"></div>
+                            <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Course Name</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 leading-tight mb-1">
+                            Leading and Managing Virtual Teams 280123
+                        </h3>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-success-green/10 text-success-green">
+                            Booked
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Course Details -->
+                <div class="space-y-3">
+                    <div class="flex items-center text-gray-600">
+                        <svg class="w-4 h-4 mr-3 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span class="text-sm font-medium text-accent-blue">London, U.K</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center text-gray-600">
+                            <svg class="w-4 h-4 mr-3 text-success-green flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-sm">From: <span class="font-medium">28/Mar/22</span></span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <svg class="w-4 h-4 mr-3 text-warning-orange flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-sm">To: <span class="font-medium">01/Apr/22</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <button class="w-full bg-accent-blue text-white py-3 px-4 rounded-xl font-medium hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">
+                        View Course Details
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Card 3 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-300">
+            <div class="p-6">
+                <!-- Course Header -->
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <div class="w-2 h-2 bg-success-green rounded-full"></div>
+                            <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Course Name</span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900 leading-tight mb-1">
+                            Leading and Managing Virtual Teams 280123
+                        </h3>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-success-green/10 text-success-green">
+                            Booked
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Course Details -->
+                <div class="space-y-3">
+                    <div class="flex items-center text-gray-600">
+                        <svg class="w-4 h-4 mr-3 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span class="text-sm font-medium text-accent-blue">London, U.K</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center text-gray-600">
+                            <svg class="w-4 h-4 mr-3 text-success-green flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-sm">From: <span class="font-medium">28/Mar/22</span></span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <svg class="w-4 h-4 mr-3 text-warning-orange flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <span class="text-sm">To: <span class="font-medium">01/Apr/22</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <button class="w-full bg-accent-blue text-white py-3 px-4 rounded-xl font-medium hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">
+                        View Course Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed max-w-[512px] m-auto bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2 shadow-lg">
+        <div class="flex justify-around items-center">
+            <button class="flex flex-col items-center py-2 px-3 text-gray-400 hover:text-accent-blue transition-colors">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 2v20M14 2v20M4 7h16M4 17h16"/>
+                </svg>
+                <span class="text-xs font-medium">Digital ID</span>
+            </button>
+            <button class="flex flex-col items-center py-2 px-3 text-accent-blue transition-colors">
+                <svg class="w-5 h-5 mb-1" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+                <span class="text-xs font-medium">Home</span>
+            </button>
+            <button class="flex flex-col items-center py-2 px-3 text-gray-400 hover:text-accent-blue transition-colors">
+                <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                <span class="text-xs font-medium">Apps</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Spacer for bottom navigation -->
+    <div class="h-20"></div>
+</body>

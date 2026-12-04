@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turath - Authentic Kuwaiti Souvenirs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #F9F6F0; 
+            --primary-text: #0B2B5E; 
+            --accent-gold: #D4AF37; 
+            --white: #FFFFFF;
+            --gray-light: #E5E5E5;
+            --gray-text: #7A869A;
+            --transition: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); color: var(--primary-text); font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+        html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(11, 43, 94, 0.2); border-radius: 4px; }
+
+        .app-wrapper { max-width: 1440px; margin: 0 auto; position: relative; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* --- HEADER --- */
+        .header { position: sticky; top: 0; background: rgba(249, 246, 240, 0.85); backdrop-filter: blur(12px); padding: 24px; display: flex; justify-content: space-between; align-items: center; z-index: 5; }
+        .brand h1 { font-size: 28px; font-weight: 700; }
+        .header-actions { display: flex; gap: 16px; align-items: center; }
+        .lang-btn { background: transparent; border: 1px solid var(--primary-text); color: var(--primary-text); padding: 6px 12px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+        .lang-btn:hover { background: var(--primary-text); color: var(--white); }
+        .header-actions i { font-size: 22px; cursor: pointer; }
+
+        /* --- CATEGORIES & FILTERS --- */
+        .greeting { padding: 16px 24px 24px; }
+        .greeting p { color: var(--gray-text); font-size: 16px; margin-bottom: 4px; }
+        .greeting h2 { font-size: 32px; font-weight: 600; }
+
+        .categories { display: flex; padding: 0 24px 24px; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+        .chip { padding: 10px 20px; border-radius: 30px; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; border: 1px solid var(--accent-gold); color: var(--primary-text); transition: 0.2s; }
+        .chip.active { background-color: var(--primary-text); color: var(--white); border-color: var(--primary-text); }
+
+        /* --- PRODUCT GRID --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; padding: 0 24px; }
+        .product-card { background: var(--white); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); cursor: pointer; position: relative; transition: transform 0.3s ease; }
+        .product-img-wrapper { position: relative; width: 100%; padding-top: 100%; overflow: hidden; }
+        .product-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        
+        .fav-btn { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.8); backdrop-filter: blur(4px); width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: var(--gray-text); z-index: 2; transition: 0.2s; }
+        html[dir="rtl"] .fav-btn { right: auto; left: 12px; }
+        
+        .product-info { padding: 16px; }
+        .product-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .product-info p { color: var(--accent-gold); font-weight: 700; font-size: 15px; }
+
+        /* --- PAGINATION --- */
+        .pagination { display: flex; justify-content: center; gap: 8px; padding: 32px 24px 60px; margin-top: auto; }
+        .page-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--gray-light); background: var(--white); color: var(--primary-text); font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .page-btn.active { background: var(--primary-text); color: var(--white); border-color: var(--primary-text); }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* --- BOTTOM SHEET / MODAL --- */
+        #detail-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(11, 43, 94, 0.4); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 99; }
+        #detail-backdrop.active { opacity: 1; pointer-events: auto; }
+
+        #detail-sheet { position: fixed; bottom: 0; left: 0; width: 100%; height: 85vh; background-color: var(--white); border-radius: 32px 32px 0 0; transform: translateY(100%); transition: transform var(--transition); z-index: 100; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 -10px 40px rgba(0,0,0,0.1); }
+        #detail-sheet.active { transform: translateY(0); }
+
+        .sheet-hero { position: relative; height: 35%; width: 100%; }
+        .sheet-hero img { width: 100%; height: 100%; object-fit: cover; }
+        .sheet-nav { position: absolute; top: 16px; left: 0; width: 100%; padding: 0 24px; display: flex; justify-content: space-between; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); display: flex; justify-content: center; align-items: center; cursor: pointer; }
+
+        .sheet-content { padding: 24px; overflow-y: auto; flex-grow: 1; padding-bottom: 100px; }
+        .handle { width: 40px; height: 5px; background: var(--gray-light); border-radius: 3px; margin: 0 auto 16px; }
+        
+        .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 16px;}
+        .sheet-title { font-size: 24px; font-weight: 700; line-height: 1.2;}
+        .sheet-price { font-size: 20px; color: var(--accent-gold); font-weight: 700; white-space: nowrap;}
+        .sheet-desc { color: var(--gray-text); font-size: 15px; line-height: 1.6; margin-bottom: 24px; }
+
+        /* DETAILED CONTACT LIST */
+        .contact-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; background: var(--bg-color); padding: 16px; border-radius: 16px; }
+        .contact-item { display: flex; align-items: center; gap: 16px; text-decoration: none; color: var(--primary-text); }
+        .contact-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--white); display: flex; justify-content: center; align-items: center; font-size: 18px; color: var(--primary-text); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .contact-text { display: flex; flex-direction: column; }
+        .contact-label { font-size: 12px; color: var(--gray-text); }
+        .contact-value { font-size: 15px; font-weight: 600; direction: ltr; text-align: left; } /* Keep LTR for phone numbers */
+        html[dir="rtl"] .contact-value { text-align: right; }
+
+        .sticky-footer { position: absolute; bottom: 0; left: 0; width: 100%; padding: 16px 24px 24px; background: linear-gradient(to top, rgba(255,255,255,1) 80%, rgba(255,255,255,0)); display: flex; gap: 12px; }
+        .btn { border: none; border-radius: 12px; padding: 16px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .btn-primary { flex: 2; background-color: var(--primary-text); color: var(--white); }
+        .btn-secondary { flex: 1; background-color: transparent; border: 2px solid var(--accent-gold); color: var(--primary-text); }
+
+        @media (min-width: 768px) {
+            .header { padding: 32px 48px; }
+            .greeting { padding: 24px 48px; }
+            .categories { padding: 0 48px 32px; }
+            .product-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); padding: 0 48px; }
+            
+            #detail-sheet { height: 80vh; max-height: 800px; width: 900px; max-width: 90vw; top: 50%; left: 50%; bottom: auto; transform: translate(-50%, -45%) scale(0.95); opacity: 0; pointer-events: none; border-radius: 24px; flex-direction: row; }
+            #detail-sheet.active { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+            .sheet-hero { width: 50%; height: 100%; }
+            .sheet-content { width: 50%; padding: 40px; position: relative; }
+            .handle { display: none; }
+            .sticky-footer { position: relative; padding: 24px 0 0; background: none; margin-top: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <header class="header">
+        <div class="brand"><h1>Turath.</h1></div>
+        <div class="header-actions">
+            <button class="lang-btn" id="lang-toggle" onclick="toggleLanguage()">عربي</button>
+            <i class="fa-solid fa-cart-shopping"></i>
+        </div>
+    </header>
+
+    <div class="greeting">
+        <p id="ui-greeting">Marhaba!</p>
+        <h2 id="ui-title">Discover Authentic Kuwait</h2>
+    </div>
+
+    <div class="categories" id="filter-container">
+        <div class="chip active" data-filter="all" id="ui-cat-all">All</div>
+        <div class="chip" data-filter="sadu" id="ui-cat-sadu">Sadu</div>
+        <div class="chip" data-filter="dallahs" id="ui-cat-dallah">Dallahs</div>
+        <div class="chip" data-filter="oud" id="ui-cat-oud">Oud & Perfumes</div>
+        <div class="chip" data-filter="miniatures" id="ui-cat-minis">Miniatures</div>
+    </div>
+
+    <div class="product-grid" id="product-grid"></div>
+
+    <div class="pagination" id="pagination-controls"></div>
+</div>
+
+<div id="detail-backdrop" onclick="closeSheet()"></div>
+
+<div id="detail-sheet">
+    <div class="sheet-hero">
+        <img id="detail-img" src="" alt="Product">
+        <div class="sheet-nav">
+            <div class="icon-btn" onclick="closeSheet()"><i class="fa-solid fa-xmark"></i></div>
+        </div>
+    </div>
+    <div class="sheet-content">
+        <div class="handle"></div>
+        <div class="sheet-header">
+            <h2 class="sheet-title" id="detail-title">Title</h2>
+            <div class="sheet-price" id="detail-price">0.000 KWD</div>
+        </div>
+        <p class="sheet-desc" id="detail-desc">Description</p>
+        
+        <div class="contact-list">
+            <a href="tel:+96599990000" class="contact-item">
+                <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
+                <div class="contact-text">
+                    <span class="contact-label" id="ui-lbl-phone">Phone</span>
+                    <span class="contact-value">+965 9999 0000</span>
+                </div>
+            </a>
+            <a href="https://wa.me/96599990000" target="_blank" class="contact-item">
+                <div class="contact-icon"><i class="fa-brands fa-whatsapp" style="color: #25D366;"></i></div>
+                <div class="contact-text">
+                    <span class="contact-label" id="ui-lbl-wa">WhatsApp</span>
+                    <span class="contact-value">+965 9999 0000</span>
+                </div>
+            </a>
+            <a href="https://instagram.com/turath_kw" target="_blank" class="contact-item">
+                <div class="contact-icon"><i class="fa-brands fa-instagram" style="color: #E1306C;"></i></div>
+                <div class="contact-text">
+                    <span class="contact-label" id="ui-lbl-insta">Instagram</span>
+                    <span class="contact-value">@turath_kw</span>
+                </div>
+            </a>
+            <div class="contact-item">
+                <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <div class="contact-text">
+                    <span class="contact-label" id="ui-lbl-loc">Location</span>
+                    <span class="contact-value" id="ui-val-loc">Souq Al Mubarakiya, Kuwait City</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sticky-footer">
+            <button class="btn btn-secondary" id="ui-btn-contact">Contact</button>
+            <button class="btn btn-primary" id="ui-btn-cart">Add to Cart</button>
+        </div>
+    </div>
+</div>
+
+  
+  
+<script>
+    // --- 1. STATE & DATA ---
+    let currentLang = 'en';
+    let currentFilter = 'all';
+    let currentPage = 1;
+    const itemsPerPage = 4; // Set to 4 to demonstrate pagination clearly
+
+    const productsJSON = [
+        { id: 1, category: "dallahs", price: "25.000", img: "https://images.unsplash.com/photo-1574958190772-520f01a88b5e?ixlib=rb-4.0.3&w=800&q=80", en: { title: "Brass Kuwaiti Dallah", desc: "A masterpiece of traditional craftsmanship." }, ar: { title: "دلة كويتية نحاسية", desc: "تحفة من الحرفية التقليدية." } },
+        { id: 2, category: "sadu", price: "18.500", img: "https://images.unsplash.com/photo-1600166898405-da9535204843?ixlib=rb-4.0.3&w=800&q=80", en: { title: "Handwoven Sadu Runner", desc: "Authentic Bedouin Sadu weaving." }, ar: { title: "مفرش سدو منسوج يدوياً", desc: "نسيج السدو البدوي الأصيل." } },
+        { id: 3, category: "oud", price: "45.000", img: "https://images.unsplash.com/photo-1615484476632-1547edba8dd5?ixlib=rb-4.0.3&w=800&q=80", en: { title: "Premium Oud Wood", desc: "Aged agarwood chips offering a deep scent." }, ar: { title: "خشب عود فاخر", desc: "رقائق خشب العود المعتقة." } },
+        { id: 4, category: "miniatures", price: "12.000", img: "https://images.unsplash.com/photo-1546412414-8035e1776c9a?ixlib=rb-4.0.3&w=800&q=80", en: { title: "Kuwait Towers Miniature", desc: "Beautifully crafted desktop miniature." }, ar: { title: "مجسم أبراج الكويت", desc: "مجسم مكتبي مصنوع بجمال." } },
+        { id: 5, category: "oud", price: "15.000", img: "https://images.unsplash.com/photo-1610992015732-280790f331bd?ixlib=rb-4.0.3&w=800&q=80", en: { title: "Ceramic Mabkhara", desc: "Traditional incense burner." }, ar: { title: "مبخر سيراميك", desc: "مبخرة بخور تقليدية." } },
+        { id: 6, category: "sadu", price: "22.000", img: "https://plus.unsplash.com/premium_photo-1675806655694-8ceb52eb4b7b?ixlib=rb-4.0.3&w=800&q=80", en: { title: "Sadu Floor Cushion", desc: "Comfortable traditional floor seating." }, ar: { title: "وسادة أرضية سدو", desc: "جلسة أرضية تقليدية مريحة." } },
+        { id: 7, category: "dallahs", price: "35.000", img: "https://images.unsplash.com/photo-1589363460779-cb40742187dc?ixlib=rb-4.0.3&w=800&q=80", en: { title: "Silver Plated Dallah", desc: "Elegant silver-finished coffee pot." }, ar: { title: "دلة مطلية بالفضة", desc: "وعاء قهوة أنيق مطلي بالفضة." } },
+        { id: 8, category: "miniatures", price: "8.000", img: "https://images.unsplash.com/photo-1572004276162-811c056d6852?ixlib=rb-4.0.3&w=800&q=80", en: { title: "Camel Leather Keychain", desc: "Hand-stitched leather souvenir." }, ar: { title: "ميدالية جلد جمل", desc: "تذكار جلدي مخيط يدوياً." } }
+    ];
+
+    const uiTranslations = {
+        en: { toggleBtn: "عربي", greeting: "Marhaba!", title: "Discover Authentic Kuwait", catAll: "All", catSadu: "Sadu", catDallah: "Dallahs", catOud: "Oud & Perfumes", catMinis: "Miniatures", btnContact: "Contact", btnCart: "Add to Cart", kwd: "KWD", lblPhone: "Phone", lblWa: "WhatsApp", lblInsta: "Instagram", lblLoc: "Location", valLoc: "Souq Al Mubarakiya, Kuwait City" },
+        ar: { toggleBtn: "English", greeting: "مرحباً!", title: "اكتشف الكويت الأصيلة", catAll: "الكل", catSadu: "سدو", catDallah: "دلال", catOud: "عود وعطور", catMinis: "مجسمات", btnContact: "تواصل", btnCart: "أضف للسلة", kwd: "د.ك", lblPhone: "الهاتف", lblWa: "واتساب", lblInsta: "إنستغرام", lblLoc: "الموقع", valLoc: "سوق المباركية، مدينة الكويت" }
+    };
+
+    // --- 2. COOKIE LOGIC (LIKES) ---
+    function getLikes() {
+        const match = document.cookie.match(new RegExp('(^| )turath_likes=([^;]+)'));
+        return match ? JSON.parse(match[2]) : [];
+    }
+
+    function toggleFav(event, id) {
+        event.stopPropagation();
+        let likes = getLikes();
+        const icon = event.currentTarget.querySelector('i');
+        
+        if (likes.includes(id)) {
+            likes = likes.filter(l => l !== id); // Remove like
+            icon.className = 'fa-regular fa-heart';
+            icon.style.color = 'var(--gray-text)';
+        } else {
+            likes.push(id); // Add like
+            icon.className = 'fa-solid fa-heart';
+            icon.style.color = '#e74c3c';
+        }
+        
+        // Save cookie for 30 days
+        document.cookie = `turath_likes=${JSON.stringify(likes)}; path=/; max-age=2592000`; 
+    }
+
+    // --- 3. FILTER & PAGINATION ENGINE ---
+    function renderProducts() {
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = ''; 
+
+        // 1. Filter
+        const filteredProducts = currentFilter === 'all' 
+            ? productsJSON 
+            : productsJSON.filter(p => p.category === currentFilter);
+
+        // 2. Paginate
+        const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const pagedProducts = filteredProducts.slice(startIndex, startIndex + itemsPerPage);
+        const savedLikes = getLikes();
+
+        // 3. Render Items
+        pagedProducts.forEach(product => {
+            const data = product[currentLang];
+            const currency = uiTranslations[currentLang].kwd;
+            const isLiked = savedLikes.includes(product.id);
+            
+            const heartClass = isLiked ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+            const heartColor = isLiked ? '#e74c3c' : 'var(--gray-text)';
+
+            grid.innerHTML += `
+                <div class="product-card" onclick="openSheet(${product.id})">
+                    <div class="fav-btn" onclick="toggleFav(event, ${product.id})">
+                        <i class="${heartClass}" style="color: ${heartColor}"></i>
+                    </div>
+                    <div class="product-img-wrapper">
+                        <img src="${product.img}" class="product-img" alt="${data.title}">
+                    </div>
+                    <div class="product-info">
+                        <h3>${data.title}</h3>
+                        <p>${product.price} ${currency}</p>
+                    </div>
+                </div>
+            `;
+        });
+
+        renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+        const controls = document.getElementById('pagination-controls');
+        controls.innerHTML = '';
+        
+        if (totalPages <= 1) return; // Hide pagination if only 1 page
+
+        // Prev Button
+        controls.innerHTML += `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})"><i class="fa-solid fa-chevron-${currentLang === 'en' ? 'left' : 'right'}"></i></button>`;
+
+        // Page Numbers
+        for (let i = 1; i <= totalPages; i++) {
+            controls.innerHTML += `<button class="page-btn ${currentPage === i ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+        }
+
+        // Next Button
+        controls.innerHTML += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})"><i class="fa-solid fa-chevron-${currentLang === 'en' ? 'right' : 'left'}"></i></button>`;
+    }
+
+    function changePage(page) {
+        currentPage = page;
+        renderProducts();
+        window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll back to top on page change
+    }
+
+    // Filter Click Listener
+    document.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', (e) => {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            e.target.classList.add('active');
+            
+            currentFilter = e.target.getAttribute('data-filter');
+            currentPage = 1; // Reset to page 1 when filtering
+            renderProducts();
+        });
+    });
+
+    // --- 4. LANGUAGE & UI TRANSLATION ---
+    function updateUIText() {
+        const t = uiTranslations[currentLang];
+        document.getElementById('lang-toggle').innerText = t.toggleBtn;
+        document.getElementById('ui-greeting').innerText = t.greeting;
+        document.getElementById('ui-title').innerText = t.title;
+        document.getElementById('ui-cat-all').innerText = t.catAll;
+        document.getElementById('ui-cat-sadu').innerText = t.catSadu;
+        document.getElementById('ui-cat-dallah').innerText = t.catDallah;
+        document.getElementById('ui-cat-oud').innerText = t.catOud;
+        document.getElementById('ui-cat-minis').innerText = t.catMinis;
+        document.getElementById('ui-btn-contact').innerText = t.btnContact;
+        document.getElementById('ui-btn-cart').innerText = t.btnCart;
+        
+        // Detail Screen Labels
+        document.getElementById('ui-lbl-phone').innerText = t.lblPhone;
+        document.getElementById('ui-lbl-wa').innerText = t.lblWa;
+        document.getElementById('ui-lbl-insta').innerText = t.lblInsta;
+        document.getElementById('ui-lbl-loc').innerText = t.lblLoc;
+        document.getElementById('ui-val-loc').innerText = t.valLoc;
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'en' ? 'ar' : 'en';
+        document.documentElement.dir = currentLang === 'en' ? 'ltr' : 'rtl';
+        updateUIText();
+        renderProducts(); // Re-render to update pagination arrows & product text
+    }
+
+    // --- 5. BOTTOM SHEET ---
+    function openSheet(productId) {
+        const product = productsJSON.find(p => p.id === productId);
+        const data = product[currentLang];
+        
+        document.getElementById('detail-img').src = product.img;
+        document.getElementById('detail-title').innerText = data.title;
+        document.getElementById('detail-desc').innerText = data.desc;
+        document.getElementById('detail-price').innerText = `${product.price} ${uiTranslations[currentLang].kwd}`;
+
+        document.body.style.overflow = 'hidden';
+        document.getElementById('detail-backdrop').classList.add('active');
+        document.getElementById('detail-sheet').classList.add('active');
+    }
+
+    function closeSheet() {
+        document.body.style.overflow = 'auto';
+        document.getElementById('detail-backdrop').classList.remove('active');
+        document.getElementById('detail-sheet').classList.remove('active');
+    }
+
+    // Initialization
+    updateUIText();
+    renderProducts();
+</script>
+  
+</body>
+</html>
+    
+  </body>
+  
+</html>

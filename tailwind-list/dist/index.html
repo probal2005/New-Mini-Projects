@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Tailwind list</title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'>
+
+  </head>
+    
+  <body>
+  <body class="bg-gray-50 m-auto min-h-screen max-w-md">
+    <!-- Header with search -->
+    <header class="bg-white sticky top-0 z-10 shadow-sm">
+        <div class="px-4 py-4">
+            <div class="flex items-center justify-between mb-4">
+                <h1 class="text-xl font-semibold text-gray-900">Approvals</h1>
+                <div class="flex gap-3">
+                    <button class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-bell text-lg"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-filter text-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="relative">
+                <input 
+                    type="search" 
+                    placeholder="Search requests..." 
+                    class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm"
+                >
+                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats Overview -->
+    <div class="px-4 py-3 bg-white mt-2 shadow-sm">
+        <div class="flex justify-between text-sm">
+            <div class="text-center">
+                <p class="text-gray-500">Pending</p>
+                <p class="font-semibold text-lg text-blue-600">12</p>
+            </div>
+            <div class="text-center">
+                <p class="text-gray-500">Due Today</p>
+                <p class="font-semibold text-lg text-red-600">5</p>
+            </div>
+            <div class="text-center">
+                <p class="text-gray-500">Approved</p>
+                <p class="font-semibold text-lg text-green-600">28</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approval List -->
+    <main class="px-4 py-4">
+        <h2 class="text-sm font-medium text-gray-500 mb-3">Pending Approvals</h2>
+        <div class="space-y-3">
+            <!-- Approval Item 1 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 hover:border-blue-500 transition-all duration-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-blue-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900">Sarah Johnson</h3>
+                                <div class="flex items-center mt-1">
+                                    <i class="fas fa-calendar-alt text-gray-400 text-xs"></i>
+                                    <span class="text-xs text-gray-500 ml-1">5 days</span>
+                                </div>
+                            </div>
+                            <button class="text-blue-600 hover:text-blue-700">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                <i class="fas fa-plane-departure text-xs"></i>
+                                Annual Leave
+                            </span>
+                            <span class="inline-flex items-center gap-1 bg-yellow-50 text-yellow-700 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                <i class="fas fa-clock text-xs"></i>
+                                Due in 2 days
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval Item 2 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 hover:border-blue-500 transition-all duration-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-red-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900">Michael Chen</h3>
+                                <div class="flex items-center mt-1">
+                                    <i class="fas fa-calendar-alt text-gray-400 text-xs"></i>
+                                    <span class="text-xs text-gray-500 ml-1">2 days</span>
+                                </div>
+                            </div>
+                            <button class="text-blue-600 hover:text-blue-700">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="inline-flex items-center gap-1 bg-red-50 text-red-700 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                <i class="fas fa-notes-medical text-xs"></i>
+                                Sick Leave
+                            </span>
+                            <span class="inline-flex items-center gap-1 bg-red-50 text-red-700 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                <i class="fas fa-exclamation-circle text-xs"></i>
+                                Due Today
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approval Item 3 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 hover:border-blue-500 transition-all duration-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-green-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900">Emma Wilson</h3>
+                                <div class="flex items-center mt-1">
+                                    <i class="fas fa-calendar-alt text-gray-400 text-xs"></i>
+                                    <span class="text-xs text-gray-500 ml-1">1 day</span>
+                                </div>
+                            </div>
+                            <button class="text-blue-600 hover:text-blue-700">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="inline-flex items-center gap-1 bg-green-50 text-green-700 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                <i class="fas fa-user-clock text-xs"></i>
+                                Personal Leave
+                            </span>
+                            <span class="inline-flex items-center gap-1 bg-gray-50 text-gray-700 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                                <i class="fas fa-clock text-xs"></i>
+                                Due in 3 days
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed  max-w-md	bottom-0 w-full bg-white border-t border-gray-200 py-3">
+        <div class="flex justify-around">
+            <button class="text-blue-600">
+                <i class="fas fa-home text-lg"></i>
+            </button>
+            <button class="text-gray-400">
+                <i class="fas fa-check-square text-lg"></i>
+            </button>
+            <button class="text-gray-400">
+                <i class="fas fa-history text-lg"></i>
+            </button>
+            <button class="text-gray-400">
+                <i class="fas fa-user text-lg"></i>
+            </button>
+        </div>
+    </nav>
+</body>
+    <script src='https://cdn.tailwindcss.com'></script>
+  </body>
+  
+</html>

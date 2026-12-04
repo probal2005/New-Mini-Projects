@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zen Sequence | Mindful Memory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-cream: #faf9f6;
+            --bg-soft: #f5f3f0;
+            --text-primary: #2c2c2c;
+            --text-secondary: #6b6b6b;
+            --accent-sage: #9db5a0;
+            --accent-rose: #e8c4c4;
+            --accent-sky: #a8c8d8;
+            --accent-lavender: #d4c5e4;
+            --accent-sand: #e6d5b8;
+            --glass: rgba(255, 255, 255, 0.7);
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.05);
+            --shadow-medium: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #faf9f6 0%, #f0f4f1 50%, #f5f0f5 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Floating ambient background shapes */
+        .ambient {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .ambient-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-rose);
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .ambient-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-sky);
+            bottom: 10%;
+            right: -50px;
+            animation-delay: -5s;
+        }
+
+        .ambient-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--accent-sage);
+            top: 40%;
+            left: 20%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            text-align: center;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 600px;
+            margin-bottom: 3rem;
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: var(--shadow-soft);
+            max-width: 800px;
+            width: 100%;
+            transition: var(--transition-smooth);
+        }
+
+        .glass-card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-2px);
+        }
+
+        /* Intro Screen */
+        .intro-content {
+            text-align: center;
+        }
+
+        .breathing-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-sage), var(--accent-sky));
+            margin: 2rem auto;
+            opacity: 0.6;
+            animation: breathe 4s ease-in-out infinite;
+            box-shadow: 0 0 40px rgba(157, 181, 160, 0.3);
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .btn-primary {
+            background: var(--text-primary);
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            margin-top: 2rem;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-sage);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(157, 181, 160, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Game Screen */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 2rem;
+            padding: 1.5rem 2rem;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lives {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .life {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-rose);
+            transition: var(--transition-smooth);
+        }
+
+        .life.lost {
+            background: rgba(0, 0, 0, 0.1);
+            transform: scale(0.8);
+        }
+
+        /* Puzzle Grid - Organic Layout */
+        #puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            max-width: 500px;
+            width: 100%;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .node {
+            aspect-ratio: 1;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            box-shadow: var(--shadow-soft);
+            backdrop-filter: blur(10px);
+        }
+
+        .node::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.4));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .node:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: var(--shadow-medium);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .node:active {
+            transform: scale(0.95);
+        }
+
+        /* Color assignments for nodes */
+        .node[data-index="0"] { background: linear-gradient(135deg, rgba(168, 200, 216, 0.3), rgba(168, 200, 216, 0.1)); }
+        .node[data-index="1"] { background: linear-gradient(135deg, rgba(157, 181, 160, 0.3), rgba(157, 181, 160, 0.1)); }
+        .node[data-index="2"] { background: linear-gradient(135deg, rgba(232, 196, 196, 0.3), rgba(232, 196, 196, 0.1)); }
+        .node[data-index="3"] { background: linear-gradient(135deg, rgba(212, 197, 228, 0.3), rgba(212, 197, 228, 0.1)); }
+        .node[data-index="4"] { background: linear-gradient(135deg, rgba(230, 213, 184, 0.3), rgba(230, 213, 184, 0.1)); }
+        .node[data-index="5"] { background: linear-gradient(135deg, rgba(168, 200, 216, 0.4), rgba(168, 200, 216, 0.2)); }
+        .node[data-index="6"] { background: linear-gradient(135deg, rgba(157, 181, 160, 0.4), rgba(157, 181, 160, 0.2)); }
+        .node[data-index="7"] { background: linear-gradient(135deg, rgba(232, 196, 196, 0.4), rgba(232, 196, 196, 0.2)); }
+        .node[data-index="8"] { background: linear-gradient(135deg, rgba(212, 197, 228, 0.4), rgba(212, 197, 228, 0.2)); }
+
+        .node.active {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 4px rgba(157, 181, 160, 0.3), var(--shadow-medium);
+        }
+
+        .node.active[data-index="0"] { background: rgba(168, 200, 216, 0.8); }
+        .node.active[data-index="1"] { background: rgba(157, 181, 160, 0.8); }
+        .node.active[data-index="2"] { background: rgba(232, 196, 196, 0.8); }
+        .node.active[data-index="3"] { background: rgba(212, 197, 228, 0.8); }
+        .node.active[data-index="4"] { background: rgba(230, 213, 184, 0.8); }
+        .node.active[data-index="5"] { background: rgba(168, 200, 216, 0.9); }
+        .node.active[data-index="6"] { background: rgba(157, 181, 160, 0.9); }
+        .node.active[data-index="7"] { background: rgba(232, 196, 196, 0.9); }
+        .node.active[data-index="8"] { background: rgba(212, 197, 228, 0.9); }
+
+        .node.gentle-error {
+            animation: gentleShake 0.4s ease-in-out;
+            background: rgba(232, 196, 196, 0.6) !important;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Status Message */
+        #message {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            min-height: 2rem;
+            font-weight: 400;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #message.visible {
+            opacity: 1;
+        }
+
+        /* Ending Screens */
+        .ending-container {
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .ending-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            background: white;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .ending-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 400;
+        }
+
+        .ending-text {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            margin: 1rem 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .secondary-btn {
+            background: transparent;
+            border: 1px solid rgba(0, 0, 0, 0.2);
+            color: var(--text-primary);
+            padding: 1rem 2.5rem;
+            font-size: 0.95rem;
+            font-family: 'DM Sans', sans-serif;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            margin-top: 1rem;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+            border-color: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Progress indicator */
+        .progress-dots {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.1);
+            transition: var(--transition-smooth);
+        }
+
+        .dot.completed {
+            background: var(--accent-sage);
+            transform: scale(1.2);
+        }
+
+        .dot.current {
+            background: var(--accent-sky);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            #puzzle-grid {
+                gap: 1rem;
+            }
+            
+            .glass-card {
+                padding: 2rem;
+            }
+            
+            .game-header {
+                padding: 1rem;
+                gap: 1rem;
+            }
+        }
+
+        /* Success ripple effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(157, 181, 160, 0.3);
+            transform: scale(0);
+            animation: ripple-effect 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-effect {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient ambient-1"></div>
+    <div class="ambient ambient-2"></div>
+    <div class="ambient ambient-3"></div>
+
+    <!-- Intro Screen -->
+    <div id="intro-screen" class="screen active">
+        <div class="glass-card intro-content">
+            <div class="breathing-circle"></div>
+            <h1>Zen Sequence</h1>
+            <p class="subtitle">
+                A mindful memory practice. Observe the pattern. Breathe. Repeat.<br>
+                Follow the sequence to reach a state of flow.
+            </p>
+            <button class="btn-primary" onclick="startGame()">Begin Practice</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="screen">
+        <div class="game-header">
+            <div class="stat">
+                <div class="stat-label">Sequence</div>
+                <div class="stat-value" id="level">1</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Harmony</div>
+                <div class="lives" id="lives">
+                    <div class="life"></div>
+                    <div class="life"></div>
+                    <div class="life"></div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Flow</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+        </div>
+
+        <div id="puzzle-grid">
+            <div class="node" data-index="0" onclick="handleNodeClick(0)"></div>
+            <div class="node" data-index="1" onclick="handleNodeClick(1)"></div>
+            <div class="node" data-index="2" onclick="handleNodeClick(2)"></div>
+            <div class="node" data-index="3" onclick="handleNodeClick(3)"></div>
+            <div class="node" data-index="4" onclick="handleNodeClick(4)"></div>
+            <div class="node" data-index="5" onclick="handleNodeClick(5)"></div>
+            <div class="node" data-index="6" onclick="handleNodeClick(6)"></div>
+            <div class="node" data-index="7" onclick="handleNodeClick(7)"></div>
+            <div class="node" data-index="8" onclick="handleNodeClick(8)"></div>
+        </div>
+
+        <div id="message" class="visible"></div>
+        
+        <div class="progress-dots" id="progress">
+            <div class="dot current"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+
+    <!-- Completion Screen -->
+    <div id="completion-screen" class="screen">
+        <div class="glass-card ending-container">
+            <div class="ending-icon" id="ending-icon">☀</div>
+            <h1 class="ending-title" id="ending-title">Harmony Achieved</h1>
+            <div class="score-display" id="final-score">0</div>
+            <p class="ending-text" id="ending-text">
+                You have completed the sequence with mindful precision.
+            </p>
+            <button class="btn-primary" onclick="resetGame()">Practice Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let sequence = [];
+        let playerSequence = [];
+        let level = 1;
+        let lives = 3;
+        let score = 0;
+        let isInputLocked = true;
+        let perfectRun = true;
+        const maxLevel = 5;
+
+        // Audio Context (soft sine waves)
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+        
+        const frequencies = [
+            329.63, // E4 - blue
+            349.23, // F4 - sage
+            392.00, // G4 - rose
+            440.00, // A4 - lavender
+            493.88, // B4 - sand
+            523.25, // C5 - light blue
+            587.33, // D5 - light sage
+            659.25, // E5 - light rose
+            698.46  // F5 - light lavender
+        ];
+
+        function playTone(freq, duration = 0.3) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = freq;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playError() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 200;
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.4);
+        }
+
+        function playSuccess() {
+            [523.25, 659.25, 783.99].forEach((freq, i) => {
+                setTimeout(() => playTone(freq, 0.4), i * 100);
+            });
+        }
+
+        function startGame() {
+            // Resume audio context if needed
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            document.getElementById('intro-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+            
+            // Reset game state
+            sequence = [];
+            playerSequence = [];
+            level = 1;
+            lives = 3;
+            score = 0;
+            perfectRun = true;
+            
+            updateDisplay();
+            updateProgress();
+            
+            setTimeout(() => {
+                showMessage("Watch the pattern...");
+                setTimeout(nextRound, 1500);
+            }, 400);
+        }
+
+        function nextRound() {
+            playerSequence = [];
+            isInputLocked = true;
+            
+            const messages = ["Observe...", "Remember...", "Breathe...", "Focus..."];
+            showMessage(messages[Math.floor(Math.random() * messages.length)]);
+            
+            // Add new step
+            sequence.push(Math.floor(Math.random() * 9));
+            
+            // Play sequence with smooth timing
+            let i = 0;
+            const baseDelay = Math.max(400, 800 - (level * 100));
+            
+            function playNext() {
+                if (i >= sequence.length) {
+                    isInputLocked = false;
+                    showMessage("Repeat the sequence");
+                    return;
+                }
+                
+                setTimeout(() => {
+                    activateNode(sequence[i]);
+                    i++;
+                    playNext();
+                }, baseDelay);
+            }
+            
+            setTimeout(playNext, 800);
+        }
+
+        function activateNode(index) {
+            const nodes = document.querySelectorAll('.node');
+            const node = nodes[index];
+            
+            // Visual activation
+            node.classList.add('active');
+            playTone(frequencies[index]);
+            
+            // Create ripple effect
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.width = '20px';
+            ripple.style.height = '20px';
+            ripple.style.left = '50%';
+            ripple.style.top = '50%';
+            ripple.style.marginLeft = '-10px';
+            ripple.style.marginTop = '-10px';
+            node.appendChild(ripple);
+            
+            setTimeout(() => {
+                node.classList.remove('active');
+                ripple.remove();
+            }, 400);
+        }
+
+        function handleNodeClick(index) {
+            if (isInputLocked) return;
+            
+            // Visual feedback
+            const nodes = document.querySelectorAll('.node');
+            const node = nodes[index];
+            node.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                node.style.transform = '';
+            }, 100);
+            
+            playTone(frequencies[index], 0.2);
+            playerSequence.push(index);
+            
+            // Check correctness
+            const currentStep = playerSequence.length - 1;
+            
+            if (playerSequence[currentStep] !== sequence[currentStep]) {
+                handleMismatch();
+                return;
+            }
+            
+            // Check completion
+            if (playerSequence.length === sequence.length) {
+                handleSuccess();
+            }
+        }
+
+        function handleMismatch() {
+            isInputLocked = true;
+            perfectRun = false;
+            lives--;
+            score = Math.max(0, score - 50);
+            
+            const nodes = document.querySelectorAll('.node');
+            nodes.forEach(node => {
+                if (node.dataset.index == playerSequence[playerSequence.length - 1]) {
+                    node.classList.add('gentle-error');
+                }
+            });
+            
+            playError();
+            showMessage("Gently try again");
+            updateDisplay();
+            
+            setTimeout(() => {
+                nodes.forEach(node => node.classList.remove('gentle-error'));
+                
+                if (lives <= 0) {
+                    endGame(false);
+                } else {
+                    playerSequence = [];
+                    showMessage("Watch carefully...");
+                    setTimeout(() => {
+                        // Replay sequence
+                        let i = 0;
+                        function replay() {
+                            if (i >= sequence.length) {
+                                isInputLocked = false;
+                                showMessage("Repeat the sequence");
+                                return;
+                            }
+                            setTimeout(() => {
+                                activateNode(sequence[i]);
+                                i++;
+                                replay();
+                            }, 600);
+                        }
+                        replay();
+                    }, 1000);
+                }
+            }, 600);
+        }
+
+        function handleSuccess() {
+            isInputLocked = true;
+            score += 100 * level;
+            
+            if (level >= maxLevel) {
+                playSuccess();
+                setTimeout(() => endGame(true), 500);
+            } else {
+                playTone(783.99, 0.2); // High chime
+                level++;
+                updateDisplay();
+                updateProgress();
+                showMessage("Beautiful. Next sequence...");
+                setTimeout(nextRound, 1500);
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('level').textContent = level;
+            document.getElementById('score').textContent = score;
+            
+            const livesContainer = document.getElementById('lives');
+            const lifeDots = livesContainer.querySelectorAll('.life');
+            lifeDots.forEach((dot, i) => {
+                dot.classList.toggle('lost', i >= lives);
+            });
+        }
+
+        function updateProgress() {
+            const dots = document.querySelectorAll('.dot');
+            dots.forEach((dot, i) => {
+                dot.classList.remove('completed', 'current');
+                if (i < level - 1) dot.classList.add('completed');
+                if (i === level - 1) dot.classList.add('current');
+            });
+        }
+
+        function showMessage(text) {
+            const msgEl = document.getElementById('message');
+            msgEl.style.opacity = '0';
+            setTimeout(() => {
+                msgEl.textContent = text;
+                msgEl.style.opacity = '1';
+            }, 200);
+        }
+
+        function endGame(completed) {
+            document.getElementById('game-screen').classList.remove('active');
+            document.getElementById('completion-screen').classList.add('active');
+            
+            const icon = document.getElementById('ending-icon');
+            const title = document.getElementById('ending-title');
+            const text = document.getElementById('ending-text');
+            const scoreDisplay = document.getElementById('final-score');
+            
+            scoreDisplay.textContent = score;
+            
+            if (completed) {
+                if (perfectRun && lives === 3) {
+                    icon.textContent = '✦';
+                    title.textContent = 'Perfect Harmony';
+                    text.textContent = 'You maintained complete mindfulness throughout all five sequences. A true master of presence.';
+                } else {
+                    icon.textContent = '☀';
+                    title.textContent = 'Harmony Achieved';
+                    text.textContent = 'You completed the practice with mindful precision.';
+                }
+            } else {
+                icon.textContent = '☁';
+                icon.style.color = '#999';
+                title.textContent = 'Practice Interrupted';
+                text.textContent = 'The sequence was lost, but peace remains. Each attempt strengthens awareness.';
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('completion-screen').classList.remove('active');
+            document.getElementById('intro-screen').classList.add('active');
+        }
+
+        // Prevent double-tap zoom on mobile
+        document.addEventListener('touchstart', function(e) {
+            if (e.target.classList.contains('node')) {
+                e.preventDefault();
+                handleNodeClick(parseInt(e.target.dataset.index));
+            }
+        }, {passive: false});
+    </script>
+</body>
+</html>

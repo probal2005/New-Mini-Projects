@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Winter train station </title>
+    <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Japanese Winter Train Station — Pixel Art</title>
+  <style>
+    /* =========================================================
+       BASE & FULL-SCREEN PIXEL CANVAS STYLING
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #141822;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #sceneCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* =========================================================
+       COMPACT COLLAPSIBLE SETTINGS UI (dat.GUI / Control Bar)
+       ========================================================= */
+    .ui-shell {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .ui-toggle-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(16, 21, 33, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(226, 238, 255, 0.16);
+      color: #e6eef8;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .ui-toggle-pill:hover {
+      background: rgba(24, 31, 48, 0.9);
+      border-color: rgba(226, 238, 255, 0.3);
+    }
+
+    .ui-toggle-pill:active {
+      transform: scale(0.97);
+    }
+
+    .ui-toggle-pill svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      transition: transform 0.25s ease;
+    }
+
+    .ui-shell.open .ui-toggle-pill svg {
+      transform: rotate(60deg);
+    }
+
+    .ui-panel {
+      pointer-events: auto;
+      margin-top: 8px;
+      width: 248px;
+      max-height: calc(100vh - 68px);
+      overflow-y: auto;
+      background: rgba(15, 20, 31, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 238, 255, 0.14);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      color: #dce6f5;
+      font-size: 11px;
+      padding: 9px 10px;
+      transform-origin: top right;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    }
+
+    .ui-shell:not(.open) .ui-panel {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.97);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Subtle custom scrollbar */
+    .ui-panel::-webkit-scrollbar {
+      width: 4px;
+    }
+    .ui-panel::-webkit-scrollbar-thumb {
+      background: rgba(200, 218, 240, 0.22);
+      border-radius: 4px;
+    }
+
+    .ui-section {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(226, 238, 255, 0.08);
+    }
+
+    .ui-section:first-child {
+      padding-top: 2px;
+    }
+
+    .ui-section:last-of-type {
+      border-bottom: none;
+    }
+
+    .ui-section-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #8ea3bf;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ui-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      min-height: 20px;
+    }
+
+    .ui-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .ui-label {
+      color: #c8d6ea;
+      font-size: 10.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ui-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      color: #93acc9;
+      min-width: 28px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* Compact Segmented Pills */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px;
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #9eb2cc;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 0;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: #eef4fa;
+    }
+
+    .seg-btn.active {
+      background: rgba(114, 165, 224, 0.28);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(154, 198, 245, 0.35);
+    }
+
+    /* Compact Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 4px;
+      background: rgba(200, 218, 240, 0.18);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #dce9f8;
+      border: 1.5px solid #233044;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+      background: #ffffff;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #dce9f8;
+      border: 1.5px solid #233044;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Compact Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 28px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-track {
+      position: absolute;
+      inset: 0;
+      background: rgba(200, 218, 240, 0.2);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .slider-track::before {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #dce9f8;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .switch input:checked + .slider-track {
+      background: #4e89c9;
+    }
+
+    .switch input:checked + .slider-track::before {
+      transform: translateX(13px);
+      background: #ffffff;
+    }
+
+    /* Train Line Color Swatches */
+    .swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-btn {
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      position: relative;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+      transform: scale(1.08);
+    }
+
+    /* Mini Buttons */
+    .mini-btn {
+      border: 1px solid rgba(226, 238, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e6eef8;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(226, 238, 255, 0.35);
+    }
+
+    .mini-btn.accent {
+      background: rgba(78, 137, 201, 0.32);
+      border-color: rgba(130, 184, 240, 0.42);
+    }
+
+    .mini-btn.accent:hover {
+      background: rgba(78, 137, 201, 0.48);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .credits-footer {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(226, 238, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #8ba0bc;
+    }
+
+    .credits-footer a {
+      color: #b7d3f2;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    .credits-footer a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    /* Subtle corner credit watermark when panel is collapsed */
+    .corner-credit {
+      position: fixed;
+      bottom: 8px;
+      right: 12px;
+      z-index: 40;
+      font-size: 10px;
+      color: rgba(230, 238, 248, 0.62);
+      background: rgba(15, 20, 31, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(230, 238, 248, 0.1);
+      text-decoration: none;
+      transition: opacity 0.2s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .corner-credit:hover {
+      color: #ffffff;
+      background: rgba(15, 20, 31, 0.75);
+    }
+
+    .ui-shell.open ~ .corner-credit {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-screen pixel-art canvas -->
+  <canvas id="sceneCanvas" aria-label="Animated Japanese winter train station pixel art"></canvas>
+
+  <!-- Compact collapsible settings panel -->
+  <div class="ui-shell" id="uiShell">
+    <button class="ui-toggle-pill" id="uiToggleBtn" type="button" aria-expanded="false" aria-controls="uiPanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span>Settings</span>
+    </button>
+
+    <aside class="ui-panel" id="uiPanel">
+      <!-- Time / Mood -->
+      <div class="ui-section">
+        <div class="ui-section-title">Time &amp; Mood</div>
+        <div class="seg-group" id="moodGroup">
+          <button class="seg-btn active" data-mood="day" type="button">Day</button>
+          <button class="seg-btn" data-mood="dusk" type="button">Dusk</button>
+          <button class="seg-btn" data-mood="night" type="button">Night</button>
+        </div>
+      </div>
+
+      <!-- Snowfall -->
+      <div class="ui-section">
+        <div class="ui-section-title">Snowfall</div>
+        <div class="ui-row">
+          <span class="ui-label">Density</span>
+          <input type="range" id="snowDensity" min="0" max="360" step="10" value="150" />
+          <span class="ui-val" id="snowDensityVal">150</span>
+        </div>
+        <div class="ui-row">
+          <span class="ui-label">Speed</span>
+          <input type="range" id="snowSpeed" min="0.2" max="3.0" step="0.1" value="1.0" />
+          <span class="ui-val" id="snowSpeedVal">1.0</span>
+        </div>
+        <div class="ui-row">
+          <span class="ui-label">Wind</span>
+          <input type="range" id="snowWind" min="-3.0" max="3.0" step="0.1" value="-0.6" />
+          <span class="ui-val" id="snowWindVal">-0.6</span>
+        </div>
+      </div>
+
+      <!-- Train -->
+      <div class="ui-section">
+        <div class="ui-section-title">
+          <span>Japanese Train</span>
+          <label class="switch" title="Enable Train">
+            <input type="checkbox" id="trainEnabled" checked />
+            <span class="slider-track"></span>
+          </label>
+        </div>
+        <div class="ui-row">
+          <span class="ui-label">Speed</span>
+          <input type="range" id="trainSpeed" min="45" max="240" step="5" value="125" />
+          <span class="ui-val" id="trainSpeedVal">125</span>
+        </div>
+        <div class="ui-row">
+          <span class="ui-label">Loop Delay</span>
+          <input type="range" id="trainDelay" min="0" max="18" step="0.5" value="4.5" />
+          <span class="ui-val" id="trainDelayVal">4.5s</span>
+        </div>
+        <div class="ui-row">
+          <span class="ui-label">Line</span>
+          <div class="swatch-group" id="lineSwatches">
+            <button class="swatch-btn active" data-line="green" title="JR Yamanote Green" style="background:#6cb33f;" type="button"></button>
+            <button class="swatch-btn" data-line="blue" title="Keihin-Tohoku Blue" style="background:#009ee3;" type="button"></button>
+            <button class="swatch-btn" data-line="orange" title="Chuo Rapid Orange" style="background:#eb5e28;" type="button"></button>
+            <button class="swatch-btn" data-line="red" title="Keiyo Crimson Red" style="background:#c92434;" type="button"></button>
+          </div>
+          <button class="mini-btn accent" id="passNowBtn" type="button">Pass Now</button>
+        </div>
+      </div>
+
+      <!-- Scene Details -->
+      <div class="ui-section">
+        <div class="ui-section-title">Scene Details</div>
+        <div class="ui-row">
+          <span class="ui-label">Pixel Scale</span>
+          <input type="range" id="pixelScale" min="2" max="6" step="1" value="4" />
+          <span class="ui-val" id="pixelScaleVal">4x</span>
+        </div>
+        <div class="ui-row">
+          <span class="ui-label">Clouds</span>
+          <input type="range" id="cloudSpeed" min="0" max="3.0" step="0.1" value="0.6" />
+          <span class="ui-val" id="cloudSpeedVal">0.6</span>
+        </div>
+        <div class="ui-row">
+          <span class="ui-label">Streetlamp Glow</span>
+          <label class="switch">
+            <input type="checkbox" id="lampGlow" checked />
+            <span class="slider-track"></span>
+          </label>
+        </div>
+        <div class="ui-row">
+          <span class="ui-label">Character Breath</span>
+          <label class="switch">
+            <input type="checkbox" id="charBreath" checked />
+            <span class="slider-track"></span>
+          </label>
+        </div>
+        <div class="action-grid">
+          <button class="mini-btn" id="pauseBtn" type="button">Pause</button>
+          <button class="mini-btn" id="resetBtn" type="button">Reset</button>
+        </div>
+      </div>
+
+      <!-- Credits -->
+      <div class="credits-footer">
+        <span>Credits: <a href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer">soharab</a></span>
+        <span>Pixel Canvas</span>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Subtle corner watermark when settings are collapsed -->
+  <a class="corner-credit" href="https://sohrabzia.github.io/" target="_blank" rel="noopener noreferrer">
+    Credits: soharab
+  </a>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+         CANVAS & VIRTUAL PIXEL GRID SETUP
+         ========================================================= */
+      const canvas = document.getElementById("sceneCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      /**
+       * Compute an ideal default pixel scale based on viewport size
+       * so the full winter station scene fits comfortably on desktop & mobile.
+       */
+      function getAutoPixelScale() {
+        const minWScale = Math.floor(window.innerWidth / 340);
+        const minHScale = Math.floor(window.innerHeight / 170);
+        return Math.max(2, Math.min(5, Math.min(minWScale, minHScale) || 2));
+      }
+
+      const DEFAULT_CONFIG = {
+        mood: "day",          // 'day' | 'dusk' | 'night'
+        snowDensity: 150,     // 0 - 360 snowflakes
+        snowSpeed: 1.0,       // multiplier
+        snowWind: -0.6,       // horizontal drift
+        trainEnabled: true,
+        trainSpeed: 125,      // virtual px/sec
+        trainDelay: 4.5,      // seconds between loops
+        trainLine: "green",   // 'green' | 'blue' | 'orange' | 'red'
+        pixelScale: getAutoPixelScale(),
+        cloudSpeed: 0.6,
+        lampGlow: true,
+        charBreath: true,
+        paused: false
+      };
+
+      const config = { ...DEFAULT_CONFIG };
+
+      // Virtual canvas dimensions (updated on resize / pixelScale change)
+      let vw = 360;
+      let vh = 190;
+      let groundY = 174; // top surface of the platform foreground
+
+      // Key layout anchor coordinates (computed responsively)
+      const layout = {
+        shelterX: 10,
+        poleX: 128,
+        signX: 148,
+        treeX: 292
+      };
+
+      /* =========================================================
+         COLOR PALETTES (DAY / DUSK / NIGHT)
+         ========================================================= */
+      const PALETTES = {
+        day: {
+          sky: ["#dce7f5", "#e4edf8", "#ebf2fa", "#e2ebf6", "#d8e4f2"],
+          cloud: "#c5d3e3",
+          cloudLight: "#d6e2f0",
+          mtnFar: "#ccd8e7",
+          mtnMid: "#bac9dc",
+          mtnNear: "#a9bad0",
+          mtnSnow: "#eef4fa",
+          steelDark: "#252a36",
+          steelMid: "#3e4759",
+          steelLight: "#65748a",
+          steelHi: "#8b9bb2",
+          glassFill: "rgba(210, 228, 246, 0.34)",
+          glassStreak: "rgba(255, 255, 255, 0.58)",
+          snow: "#ffffff",
+          snowShade: "#dbe6f2",
+          barkDark: "#1f1b24",
+          barkMid: "#332d3b",
+          barkLight: "#494154",
+          grassDark: "#2d635d",
+          grassLight: "#4b8b82",
+          platformTop: "#363e4f",
+          platformFace: "#1c202b",
+          platformDeep: "#11141c",
+          signBg: "#dde6f0",
+          signBorder: "#9aa9bc",
+          signLine: "#6d7d94",
+          wire: "#2d3545",
+          lampGlowAlpha: 0.14,
+          lampColor: "255, 232, 175",
+          windowLit: "#f3e5bd",
+          windowLitBright: "#fff5d6",
+          trainBody: "#dce4ee",
+          trainShade: "#b4c1d1",
+          trainRoof: "#6a778c",
+          starsAlpha: 0
+        },
+        dusk: {
+          sky: ["#313452", "#4d4769", "#785a76", "#ad7479", "#d99d8b"],
+          cloud: "#695573",
+          cloudLight: "#987182",
+          mtnFar: "#585170",
+          mtnMid: "#474361",
+          mtnNear: "#393852",
+          mtnSnow: "#b89da8",
+          steelDark: "#1b1d29",
+          steelMid: "#313547",
+          steelLight: "#535b73",
+          steelHi: "#7a829c",
+          glassFill: "rgba(182, 162, 194, 0.28)",
+          glassStreak: "rgba(255, 226, 214, 0.42)",
+          snow: "#f4e6eb",
+          snowShade: "#bdaec4",
+          barkDark: "#17131d",
+          barkMid: "#292233",
+          barkLight: "#3f344c",
+          grassDark: "#234a4c",
+          grassLight: "#3b6c6a",
+          platformTop: "#2b2f40",
+          platformFace: "#161824",
+          platformDeep: "#0e1018",
+          signBg: "#c4c2d1",
+          signBorder: "#7a7d94",
+          signLine: "#50556b",
+          wire: "#202333",
+          lampGlowAlpha: 0.42,
+          lampColor: "255, 206, 128",
+          windowLit: "#ffd980",
+          windowLitBright: "#fff0ba",
+          trainBody: "#b8bfcf",
+          trainShade: "#8c93a8",
+          trainRoof: "#50566b",
+          starsAlpha: 0.35
+        },
+        night: {
+          sky: ["#0c1120", "#11192e", "#17223d", "#1e2c4d", "#26375c"],
+          cloud: "#1c2842",
+          cloudLight: "#283859",
+          mtnFar: "#1a2640",
+          mtnMid: "#152036",
+          mtnNear: "#111a2e",
+          mtnSnow: "#4e6285",
+          steelDark: "#111520",
+          steelMid: "#21283b",
+          steelLight: "#3b4763",
+          steelHi: "#5c6e91",
+          glassFill: "rgba(95, 130, 175, 0.22)",
+          glassStreak: "rgba(195, 220, 255, 0.28)",
+          snow: "#cfdcf0",
+          snowShade: "#7c91b2",
+          barkDark: "#0d0c14",
+          barkMid: "#1b1926",
+          barkLight: "#2b283b",
+          grassDark: "#173338",
+          grassLight: "#284f54",
+          platformTop: "#1d2333",
+          platformFace: "#0e111a",
+          platformDeep: "#07090f",
+          signBg: "#8e9eb8",
+          signBorder: "#4e5d78",
+          signLine: "#313c52",
+          wire: "#141a29",
+          lampGlowAlpha: 0.62,
+          lampColor: "255, 208, 122",
+          windowLit: "#ffcf66",
+          windowLitBright: "#fff2bd",
+          trainBody: "#8a99b3",
+          trainShade: "#63728c",
+          trainRoof: "#394459",
+          starsAlpha: 0.9
+        }
+      };
+
+      const TRAIN_LINES = {
+        green:  { main: "#6cb33f", dark: "#4b8528", led: "#9dff6b" },
+        blue:   { main: "#009ee3", dark: "#006fa3", led: "#6be0ff" },
+        orange: { main: "#eb5e28", dark: "#b33f14", led: "#ffaa6b" },
+        red:    { main: "#c92434", dark: "#8f1521", led: "#ff7a88" }
+      };
+
+      /* =========================================================
+         DETERMINISTIC PRNG FOR STABLE PIXEL ART DETAILS
+         ========================================================= */
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /* =========================================================
+         SCENE STATE (CLOUDS, STARS, SNOW, TRAIN, BREATH)
+         ========================================================= */
+      let elapsedTime = 0;
+      let clouds = [];
+      let stars = [];
+      let snowflakes = [];
+      let trainSwirl = [];
+      let breathPuffs = [];
+      let nextBreathTimer = 1.6;
+
+      // Train animation state (right -> left loop)
+      const train = {
+        active: true,
+        x: 0,
+        carCount: 5,
+        carW: 66,
+        carGap: 3,
+        carH: 23,
+        waitTimer: 0.8
+      };
+
+      function getTrainTotalWidth() {
+        return train.carCount * (train.carW + train.carGap) - train.carGap;
+      }
+
+      function triggerTrainNow() {
+        train.active = true;
+        train.x = vw + 24;
+        train.waitTimer = 0;
+      }
+
+      /* =========================================================
+         RESIZE & RESPONSIVE LAYOUT
+         ========================================================= */
+      function resizeCanvas() {
+        const scale = config.pixelScale;
+        vw = Math.max(180, Math.ceil(window.innerWidth / scale));
+        vh = Math.max(120, Math.ceil(window.innerHeight / scale));
+
+        canvas.width = vw;
+        canvas.height = vh;
+        ctx.imageSmoothingEnabled = false;
+
+        // Platform sits cleanly near the bottom
+        groundY = vh - 16;
+
+        // Responsive horizontal placement preserving the reference composition
+        const cx = Math.floor(vw * 0.5);
+        if (vw >= 320) {
+          // Spread nicely around center with proportional breathing room
+          const span = Math.min(vw - 24, Math.max(320, Math.floor(vw * 0.92)));
+          const leftEdge = Math.floor(cx - span / 2);
+          layout.shelterX = leftEdge + 2;
+          layout.poleX = leftEdge + Math.floor(span * 0.36);
+          layout.signX = layout.poleX + 19;
+          layout.treeX = leftEdge + Math.floor(span * 0.85);
+        } else {
+          // Compact mobile framing
+          layout.shelterX = 4;
+          layout.poleX = Math.max(102, Math.floor(vw * 0.44));
+          layout.signX = layout.poleX + 14;
+          layout.treeX = Math.max(layout.signX + 58, vw - 28);
+        }
+
+        initClouds();
+        initStars();
+        syncSnowflakes();
+      }
+
+      function initClouds() {
+        const rand = mulberry32(101);
+        const count = Math.max(6, Math.floor(vw / 52));
+        clouds = [];
+        for (let i = 0; i < count; i++) {
+          clouds.push({
+            x: rand() * (vw + 80) - 40,
+            y: Math.floor(6 + rand() * Math.max(24, vh * 0.34)),
+            w: Math.floor(26 + rand() * 38),
+            h: Math.floor(4 + rand() * 5),
+            speed: 2.2 + rand() * 3.5,
+            variant: Math.floor(rand() * 3)
+          });
+        }
+      }
+
+      function initStars() {
+        const rand = mulberry32(404);
+        const count = Math.floor((vw * vh) / 900);
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.floor(rand() * vw),
+            y: Math.floor(rand() * (groundY * 0.55)),
+            phase: rand() * Math.PI * 2,
+            speed: 1.2 + rand() * 2.5
+          });
+        }
+      }
+
+      function makeSnowflake(randomY) {
+        const layerRoll = Math.random();
+        let layer = 1; // 0 = far, 1 = mid, 2 = near
+        if (layerRoll < 0.36) layer = 0;
+        else if (layerRoll > 0.78) layer = 2;
+
+        return {
+          x: Math.random() * (vw + 40) - 20,
+          y: randomY ? Math.random() * vh : -4 - Math.random() * 14,
+          layer,
+          size: layer === 2 && Math.random() > 0.55 ? 2 : 1,
+          vy: (layer === 0 ? 11 : layer === 1 ? 18 : 26) + Math.random() * 8,
+          wobblePhase: Math.random() * Math.PI * 2,
+          wobbleFreq: 1.2 + Math.random() * 1.8,
+          wobbleAmp: layer === 0 ? 3 : layer === 1 ? 6 : 9
+        };
+      }
+
+      function syncSnowflakes() {
+        const target = config.snowDensity;
+        while (snowflakes.length < target) {
+          snowflakes.push(makeSnowflake(true));
+        }
+        if (snowflakes.length > target) {
+          snowflakes.length = target;
+        }
+      }
+
+      /* =========================================================
+         PIXEL ART DRAWING HELPERS
+         ========================================================= */
+      function px(x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x | 0, y | 0, w | 0, h | 0);
+      }
+
+      /**
+       * Draw a sagging pixel wire between two points (x0,y0) and (x1,y1).
+       */
+      function drawSaggingWire(x0, y0, x1, y1, sag, color, snowColor) {
+        const dx = x1 - x0;
+        const steps = Math.max(1, Math.abs(dx));
+        ctx.fillStyle = color;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = Math.round(x0 + dx * t);
+          const y = Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag);
+          ctx.fillRect(x, y, 1, 1);
+          // Occasional tiny snow flecks resting on power lines
+          if (snowColor && ((x * 13 + y * 7) % 37 === 0 || (x * 13 + y * 7) % 37 === 1)) {
+            ctx.fillStyle = snowColor;
+            ctx.fillRect(x, y - 1, 1, 1);
+            ctx.fillStyle = color;
+          }
+        }
+      }
+
+      /**
+       * Draw a soft pixelated radial glow (dithered rings) for streetlamp / headlights.
+       */
+      function drawPixelGlow(cx, cy, radius, rgbStr, maxAlpha) {
+        if (maxAlpha <= 0.01) return;
+        const rings = 5;
+        for (let i = rings; i >= 1; i--) {
+          const r = Math.round((radius * i) / rings);
+          const alpha = maxAlpha * (1 - (i - 1) / rings) * 0.45;
+          ctx.fillStyle = `rgba(${rgbStr}, ${alpha.toFixed(3)})`;
+          for (let dy = -r; dy <= r; dy++) {
+            const span = Math.floor(Math.sqrt(r * r - dy * dy));
+            ctx.fillRect((cx - span) | 0, (cy + dy) | 0, span * 2 + 1, 1);
+          }
+        }
+      }
+
+      /* =========================================================
+         1. SKY, STARS & CLOUDS
+         ========================================================= */
+      function drawSky(pal) {
+        const bands = pal.sky;
+        const bandH = Math.ceil(groundY / bands.length);
+        for (let i = 0; i < bands.length; i++) {
+          px(0, i * bandH, vw, bandH + 1, bands[i]);
+        }
+
+        // Subtle stars at dusk & night
+        if (pal.starsAlpha > 0) {
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            const twinkle = 0.45 + 0.55 * Math.sin(elapsedTime * s.speed + s.phase);
+            const a = pal.starsAlpha * twinkle;
+            ctx.fillStyle = `rgba(240, 246, 255, ${a.toFixed(2)})`;
+            ctx.fillRect(s.x, s.y, 1, 1);
+          }
+        }
+
+        // Drifting pixel clouds
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+          const x = Math.floor(c.x);
+          const y = c.y;
+          const w = c.w;
+          px(x + 4, y, w - 8, 2, pal.cloudLight);
+          px(x + 2, y + 2, w - 4, 2, pal.cloud);
+          px(x, y + 4, w, Math.max(1, c.h - 3), pal.cloud);
+          if (c.variant === 0) {
+            px(x + Math.floor(w * 0.25), y - 2, Math.floor(w * 0.42), 2, pal.cloudLight);
+          } else if (c.variant === 1) {
+            px(x + Math.floor(w * 0.45), y - 2, Math.floor(w * 0.3), 2, pal.cloudLight);
+          }
+        }
+      }
+
+      /* =========================================================
+         2. DISTANT SNOWY MOUNTAINS
+         ========================================================= */
+      function drawMountainLayer(seed, baseH, amp, freq, fillCol, snowCol) {
+        const rand = mulberry32(seed);
+        // Generate jagged ridge control points spanning the viewport
+        const step = Math.max(22, Math.floor(freq));
+        const pts = [];
+        for (let x = -step; x <= vw + step * 2; x += step) {
+          pts.push({
+            x,
+            y: groundY - baseH - Math.floor(rand() * amp)
+          });
+        }
+
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i];
+          const p1 = pts[i + 1];
+          const dx = p1.x - p0.x;
+          for (let x = Math.max(0, p0.x); x < Math.min(vw, p1.x); x++) {
+            const t = (x - p0.x) / dx;
+            const y = Math.floor(p0.y + (p1.y - p0.y) * t);
+            px(x, y, 1, groundY - y, fillCol);
+            // Subtle snow-dusted ridge near peaks
+            if (snowCol && y < groundY - baseH - amp * 0.55) {
+              px(x, y, 1, 2, snowCol);
+            }
+          }
+        }
+      }
+
+      function drawMountains(pal) {
+        const hScale = Math.min(1.25, Math.max(0.7, vh / 175));
+        drawMountainLayer(71, Math.floor(42 * hScale), Math.floor(46 * hScale), 46, pal.mtnFar, pal.mtnSnow);
+        drawMountainLayer(83, Math.floor(26 * hScale), Math.floor(32 * hScale), 34, pal.mtnMid, null);
+        drawMountainLayer(97, Math.floor(14 * hScale), Math.floor(18 * hScale), 26, pal.mtnNear, null);
+      }
+
+      /* =========================================================
+         3. JAPANESE COMMUTER TRAIN (RIGHT -> LEFT LOOP)
+         ========================================================= */
+      function drawTrain(pal) {
+        if (!config.trainEnabled || !train.active) return;
+
+        const line = TRAIN_LINES[config.trainLine] || TRAIN_LINES.green;
+        const trackY = groundY - 7;
+        const carTop = trackY - train.carH - 3;
+        const totalW = getTrainTotalWidth();
+
+        // Subtle overhead catenary wire for the train
+        px(0, carTop - 9, vw, 1, pal.steelLight);
+
+        // Draw each connected car
+        for (let c = 0; c < train.carCount; c++) {
+          const cx = Math.floor(train.x + c * (train.carW + train.carGap));
+          const cw = train.carW;
+          const ch = train.carH;
+
+          // Skip offscreen cars
+          if (cx + cw < -10 || cx > vw + 10) continue;
+
+          const isLead = c === 0; // Moving right -> left, so car 0 is the front cab
+          const isRear = c === train.carCount - 1;
+
+          // Inter-car black bellows connector
+          if (c < train.carCount - 1) {
+            px(cx + cw, carTop + 3, train.carGap, ch - 4, pal.steelDark);
+          }
+
+          // Undercarriage & bogie wheels
+          px(cx + 3, carTop + ch, cw - 6, 3, pal.steelDark);
+          px(cx + 7, carTop + ch + 1, 10, 3, "#141822");
+          px(cx + cw - 17, carTop + ch + 1, 10, 3, "#141822");
+          // Wheel hubs
+          px(cx + 9, carTop + ch + 2, 2, 1, pal.steelLight);
+          px(cx + 14, carTop + ch + 2, 2, 1, pal.steelLight);
+          px(cx + cw - 15, carTop + ch + 2, 2, 1, pal.steelLight);
+          px(cx + cw - 10, carTop + ch + 2, 2, 1, pal.steelLight);
+
+          // Rooftop AC units
+          px(cx + 12, carTop - 2, 14, 2, pal.trainShade);
+          px(cx + 13, carTop - 3, 12, 1, pal.snow);
+          px(cx + 38, carTop - 2, 14, 2, pal.trainShade);
+          px(cx + 39, carTop - 3, 12, 1, pal.snow);
+
+          // Pantograph on alternating cars (cars 1 and 3)
+          if (c === 1 || c === 3) {
+            const pxBase = cx + Math.floor(cw * 0.5);
+            px(pxBase - 4, carTop - 1, 9, 1, pal.steelDark);
+            // Angled pantograph arms
+            px(pxBase - 1, carTop - 2, 2, 1, pal.steelDark);
+            px(pxBase + 1, carTop - 3, 2, 1, pal.steelDark);
+            px(pxBase + 2, carTop - 4, 2, 1, pal.steelDark);
+            px(pxBase + 1, carTop - 5, 2, 1, pal.steelDark);
+            px(pxBase - 1, carTop - 6, 2, 1, pal.steelDark);
+            px(pxBase - 3, carTop - 7, 2, 1, pal.steelDark);
+            // Collector shoe touching catenary
+            px(pxBase - 6, carTop - 8, 11, 1, pal.steelDark);
+            px(pxBase - 5, carTop - 9, 9, 1, pal.steelLight);
+          }
+
+          // Main metallic car body
+          px(cx, carTop + 1, cw, ch - 1, pal.trainBody);
+          px(cx + 1, carTop, cw - 2, 2, pal.trainRoof);
+          // Lower subtle metallic shadow band
+          px(cx, carTop + ch - 4, cw, 4, pal.trainShade);
+
+          // Signature Japanese commuter horizontal stripe
+          px(cx, carTop + 14, cw, 2, line.main);
+          px(cx, carTop + 16, cw, 1, line.dark);
+          // Thin upper stripe
+          px(cx + 1, carTop + 3, cw - 2, 1, line.main);
+
+          // Windows & Doors
+          const doorXs = isLead ? [14, 30, 46] : isRear ? [12, 28, 44] : [8, 25, 42, 56];
+          // Draw passenger windows with warm interior glow
+          if (isLead) {
+            // Front cab nose detail (left side)
+            px(cx, carTop + 2, 3, ch - 3, pal.steelDark);
+            // Cab windshield
+            px(cx + 1, carTop + 4, 5, 8, "#1e2738");
+            px(cx + 2, carTop + 5, 2, 3, "rgba(180,210,245,0.45)");
+            // Tiny destination LED on front
+            px(cx + 1, carTop + 3, 3, 1, line.led);
+            // Glowing headlight
+            px(cx, carTop + 14, 2, 2, "#fff9d6");
+            if (config.mood !== "day") {
+              drawPixelGlow(cx - 2, carTop + 15, 11, "255, 240, 185", config.mood === "night" ? 0.55 : 0.32);
+            }
+            // Side cab window
+            px(cx + 7, carTop + 5, 5, 7, pal.windowLit);
+          } else {
+            px(cx + 2, carTop + 5, 5, 7, pal.windowLit);
+          }
+
+          // Side doors + wide passenger windows
+          for (let d = 0; d < doorXs.length; d++) {
+            const dx = cx + doorXs[d];
+            // Sliding double door frame
+            px(dx, carTop + 4, 7, ch - 5, pal.trainShade);
+            px(dx + 3, carTop + 4, 1, ch - 5, pal.steelMid);
+            // Door windows
+            px(dx + 1, carTop + 5, 2, 7, pal.windowLit);
+            px(dx + 4, carTop + 5, 2, 7, pal.windowLit);
+
+            // Wide window between doors
+            const nextX = d < doorXs.length - 1 ? cx + doorXs[d + 1] : cx + cw - (isRear ? 10 : 2);
+            const winW = nextX - (dx + 8) - 1;
+            if (winW >= 4) {
+              px(dx + 8, carTop + 5, winW, 7, pal.windowLit);
+              px(dx + 8, carTop + 5, winW, 2, pal.windowLitBright);
+              // Subtle passenger silhouettes inside
+              if ((c + d) % 2 === 0 && winW >= 6) {
+                px(dx + 10, carTop + 8, 2, 4, "#4b5266");
+                px(dx + 10, carTop + 7, 2, 1, "#393f52");
+              }
+              if ((c + d) % 3 === 1 && winW >= 8) {
+                px(dx + 13, carTop + 8, 2, 4, "#4b5266");
+              }
+            }
+          }
+
+          // Rear cab red taillights (right side of last car)
+          if (isRear) {
+            px(cx + cw - 3, carTop + 2, 3, ch - 3, pal.steelDark);
+            px(cx + cw - 2, carTop + 14, 2, 2, "#ff3b47");
+            if (config.mood !== "day") {
+              drawPixelGlow(cx + cw + 1, carTop + 15, 7, "255, 65, 80", 0.45);
+            }
+          }
+        }
+
+        // Subtle wheel-kicked snow swirl particles
+        for (let i = 0; i < trainSwirl.length; i++) {
+          const p = trainSwirl[i];
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, p.life).toFixed(2)})`;
+          ctx.fillRect(p.x | 0, p.y | 0, p.size, p.size);
+        }
+      }
+
+      /* =========================================================
+         4. PLATFORM RAILINGS (FULL WIDTH)
+         ========================================================= */
+      function drawRailings(pal) {
+        const railH = 22;
+        const railTop = groundY - railH;
+        const segW = 24;
+
+        for (let x = -4; x < vw + segW; x += segW) {
+          // Top horizontal bar with rounded ends
+          px(x + 2, railTop, segW - 6, 2, pal.steelMid);
+          px(x + 2, railTop, segW - 6, 1, pal.steelLight);
+          // Side vertical posts of each segment
+          px(x + 1, railTop + 1, 2, railH - 1, pal.steelMid);
+          px(x + segW - 5, railTop + 1, 2, railH - 1, pal.steelMid);
+          px(x + 1, railTop + 1, 1, railH - 1, pal.steelDark);
+
+          // Inner vertical pickets
+          for (let p = 6; p < segW - 6; p += 5) {
+            px(x + p, railTop + 2, 2, railH - 2, pal.steelMid);
+            px(x + p, railTop + 2, 1, railH - 2, pal.steelDark);
+          }
+
+          // Snow cap on top of each railing segment
+          px(x + 3, railTop - 1, segW - 8, 1, pal.snow);
+          px(x + 4, railTop - 2, segW - 11, 1, pal.snow);
+        }
+      }
+
+      /* =========================================================
+         5. WAITING SHELTER, TICKET BOX & SEATED CHARACTER
+         ========================================================= */
+      function drawShelter(pal) {
+        const sx = layout.shelterX;
+        const sw = 104;
+        const sh = 74;
+        const roofY = groundY - sh;
+
+        // --- Translucent Glass Back & Side Panels ---
+        // Left side glass panel
+        px(sx + 4, roofY + 5, 16, sh - 6, pal.glassFill);
+        // Main back glass panel
+        px(sx + 21, roofY + 5, 62, sh - 6, pal.glassFill);
+
+        // Diagonal pixel glass reflection streaks (characteristic of the reference)
+        ctx.fillStyle = pal.glassStreak;
+        const streaks = [
+          { x: sx + 7, y: roofY + 10, len: 14 },
+          { x: sx + 10, y: roofY + 16, len: 10 },
+          { x: sx + 26, y: roofY + 11, len: 24 },
+          { x: sx + 30, y: roofY + 11, len: 22 },
+          { x: sx + 44, y: roofY + 11, len: 26 },
+          { x: sx + 59, y: roofY + 13, len: 18 }
+        ];
+        for (let i = 0; i < streaks.length; i++) {
+          const st = streaks[i];
+          for (let k = 0; k < st.len; k++) {
+            const gx = st.x + k;
+            const gy = st.y + st.len - k;
+            if (gx > sx + 4 && gx < sx + 82 && gy > roofY + 6 && gy < groundY - 22) {
+              ctx.fillRect(gx, gy, 1, 1);
+            }
+          }
+        }
+
+        // Mid horizontal mullion bar behind bench
+        px(sx + 4, roofY + 12, 80, 2, pal.steelMid);
+        px(sx + 4, roofY + 34, 80, 2, pal.steelMid);
+
+        // --- Bench inside the shelter ---
+        const benchX = sx + 8;
+        const benchY = groundY - 12;
+        const benchW = 72;
+        // Backrest
+        px(benchX + 3, benchY - 18, benchW - 4, 15, pal.steelMid);
+        px(benchX + 4, benchY - 17, benchW - 6, 1, pal.steelLight);
+        px(benchX + 3, benchY - 10, benchW - 4, 1, pal.steelDark);
+        // Bench seat plank
+        px(benchX, benchY, benchW, 3, pal.steelLight);
+        px(benchX, benchY + 2, benchW, 2, pal.steelDark);
+        // Bench legs
+        px(benchX + 4, benchY + 4, 3, 8, pal.steelDark);
+        px(benchX + benchW - 8, benchY + 4, 3, 8, pal.steelDark);
+
+        // --- Briefcase / Messenger Bag on bench (left of character) ---
+        const bagX = sx + 28;
+        const bagY = benchY - 10;
+        px(bagX, bagY, 16, 10, "#1c202b");
+        px(bagX + 1, bagY + 1, 14, 8, "#2b3242");
+        px(bagX + 2, bagY + 2, 12, 2, "#454f66");
+        px(bagX + 6, bagY - 2, 4, 2, "#1c202b"); // handle
+        px(bagX + 7, bagY + 5, 2, 2, "#8a99b0"); // clasp
+
+        // --- Seated Character (facing slightly right, legs crossed) ---
+        const charX = sx + 46;
+        const charY = benchY - 27;
+        const breatheOffset = Math.sin(elapsedTime * 1.9) > 0.72 ? 1 : 0;
+
+        // Back/crossed lower legs & shoes
+        px(charX + 6, benchY - 2, 15, 4, "#11141d");   // crossed thigh
+        px(charX + 17, benchY - 1, 6, 3, "#141720");   // crossed knee/shoe
+        px(charX + 8, benchY + 1, 5, 11, "#11141d");   // standing leg down to ground
+        px(charX + 11, benchY + 9, 6, 3, "#1a1f2b");   // shoe on platform
+        px(charX + 12, benchY + 11, 5, 1, "#4e5a70");  // sole highlight
+
+        // Teal/Pine-green puffy winter jacket
+        px(charX - 3, charY + 10 + breatheOffset, 17, 15 - breatheOffset, "#1e4b4d");
+        px(charX - 2, charY + 11 + breatheOffset, 15, 13 - breatheOffset, "#2a6263");
+        px(charX, charY + 11 + breatheOffset, 10, 12 - breatheOffset, "#3d807f");
+        // Jacket horizontal puff seams & zipper
+        px(charX + 4, charY + 11 + breatheOffset, 1, 13 - breatheOffset, "#193c3e");
+        px(charX - 2, charY + 16 + breatheOffset, 14, 1, "#1e4b4d");
+        px(charX - 2, charY + 20 + breatheOffset, 14, 1, "#1e4b4d");
+        // Sleeves / tucked arms
+        px(charX - 4, charY + 13 + breatheOffset, 3, 9, "#245456");
+        px(charX + 12, charY + 13 + breatheOffset, 3, 8, "#245456");
+
+        // Grey winter scarf
+        px(charX, charY + 8 + breatheOffset, 10, 3, "#8a99ad");
+        px(charX + 1, charY + 8 + breatheOffset, 8, 1, "#b4c2d4");
+
+        // Head: pale peach face & messy black hair
+        px(charX + 2, charY + 2, 7, 6, "#f0c4a8");
+        px(charX + 2, charY + 6, 5, 2, "#d9a98c"); // subtle jaw shadow
+        // Black hair
+        px(charX + 1, charY, 8, 3, "#12151f");
+        px(charX, charY + 2, 4, 5, "#12151f");
+        px(charX + 2, charY - 1, 5, 1, "#12151f");
+        px(charX + 7, charY + 1, 3, 2, "#12151f"); // bangs
+
+        // Frosty breath vapor puffs
+        if (config.charBreath) {
+          for (let i = 0; i < breathPuffs.length; i++) {
+            const b = breathPuffs[i];
+            ctx.fillStyle = `rgba(240, 248, 255, ${(b.life * 0.65).toFixed(2)})`;
+            ctx.fillRect(b.x | 0, b.y | 0, b.size, b.size);
+          }
+        }
+
+        // --- Vertical Ticket / Info Box (Right inner pillar) ---
+        const boxX = sx + 85;
+        const boxY = roofY + 14;
+        px(boxX, boxY, 15, 36, pal.steelDark);
+        px(boxX + 1, boxY + 1, 13, 34, pal.steelMid);
+        px(boxX + 2, boxY + 2, 11, 32, "#1b202b");
+        // Screen & buttons inside the box
+        px(boxX + 4, boxY + 5, 7, 6, "#899bb2");
+        px(boxX + 5, boxY + 6, 3, 2, "#dce8f5");
+        px(boxX + 4, boxY + 13, 4, 3, "#6d7d94");
+        px(boxX + 9, boxY + 13, 2, 3, "#49566b");
+        px(boxX + 4, boxY + 18, 7, 2, "#9cb0c9");
+        px(boxX + 5, boxY + 23, 5, 4, "#364054");
+        // Louvered metal grate below the ticket box
+        px(boxX - 1, boxY + 37, 17, groundY - (boxY + 37), pal.steelMid);
+        for (let lx = boxX + 1; lx < boxX + 15; lx += 3) {
+          px(lx, boxY + 39, 1, groundY - (boxY + 40), pal.steelDark);
+        }
+
+        // --- Shelter Steel Frame Pillars ---
+        px(sx + 2, roofY + 4, 3, sh - 4, pal.steelDark);
+        px(sx + 3, roofY + 4, 1, sh - 4, pal.steelLight);
+
+        px(sx + 19, roofY + 4, 3, sh - 4, pal.steelMid);
+        px(sx + 20, roofY + 4, 1, sh - 4, pal.steelLight);
+
+        px(sx + 82, roofY + 4, 3, sh - 4, pal.steelDark);
+        px(sx + 83, roofY + 4, 1, sh - 4, pal.steelLight);
+
+        px(sx + sw - 4, roofY + 4, 3, sh - 4, pal.steelDark);
+        px(sx + sw - 3, roofY + 4, 1, sh - 4, pal.steelLight);
+
+        // --- Shelter Flat Roof, Snow Pile & Icicles ---
+        px(sx, roofY, sw, 5, pal.steelMid);
+        px(sx, roofY + 4, sw, 2, pal.steelDark);
+        px(sx + 1, roofY + 1, sw - 2, 1, pal.steelLight);
+
+        // Snow piled on the shelter roof
+        px(sx + 1, roofY - 2, sw - 2, 2, pal.snow);
+        px(sx + 5, roofY - 3, 28, 1, pal.snow);
+        px(sx + 46, roofY - 3, 38, 1, pal.snow);
+        px(sx + 88, roofY - 3, 12, 1, pal.snow);
+        // Tiny hanging icicles along the roof edge
+        const icicleOffsets = [6, 14, 24, 38, 66, 70, 92];
+        for (let i = 0; i < icicleOffsets.length; i++) {
+          const ix = sx + icicleOffsets[i];
+          const ilen = (i % 3) + 2;
+          px(ix, roofY + 5, 1, ilen, pal.snow);
+        }
+      }
+
+      /* =========================================================
+         6. UTILITY POLE, STREETLAMP & OVERHEAD POWER LINES
+         ========================================================= */
+      function drawUtilityPoleAndWires(pal) {
+        const px0 = layout.poleX;
+        const poleTop = Math.max(8, groundY - 134);
+        const poleH = groundY - poleTop;
+
+        // Overhead sagging power lines spanning the entire canvas width
+        const wireYs = [poleTop + 10, poleTop + 17, poleTop + 23];
+        for (let i = 0; i < wireYs.length; i++) {
+          const wy = wireYs[i];
+          drawSaggingWire(0, wy + 5 - i, px0, wy, 3 + i, pal.wire, pal.snow);
+          drawSaggingWire(px0 + 6, wy, vw, wy + 4, 5 + i, pal.wire, pal.snow);
+        }
+
+        // Main vertical pole
+        px(px0, poleTop, 6, poleH, pal.steelDark);
+        px(px0 + 1, poleTop, 3, poleH, pal.steelMid);
+        px(px0 + 4, poleTop, 1, poleH, pal.steelLight);
+        // Snow cap on top of pole
+        px(px0, poleTop - 2, 6, 2, pal.snow);
+
+        // Upper & lower horizontal crossarms
+        const arm1Y = poleTop + 7;
+        const arm2Y = poleTop + 15;
+        px(px0 - 11, arm1Y, 28, 3, pal.steelMid);
+        px(px0 - 11, arm1Y, 28, 1, pal.snow); // snow on arm 1
+        px(px0 - 11, arm2Y, 28, 3, pal.steelMid);
+        px(px0 - 11, arm2Y, 28, 1, pal.snow); // snow on arm 2
+
+        // Insulators on crossarms
+        const insXs = [px0 - 9, px0 - 4, px0 + 10, px0 + 14];
+        for (let i = 0; i < insXs.length; i++) {
+          px(insXs[i], arm1Y - 2, 2, 2, pal.steelLight);
+          px(insXs[i], arm2Y - 2, 2, 2, pal.steelLight);
+        }
+
+        // Side transformer / junction box on left of pole
+        px(px0 - 8, poleTop + 25, 7, 10, pal.steelDark);
+        px(px0 - 7, poleTop + 26, 5, 8, pal.steelMid);
+        px(px0 - 8, poleTop + 24, 7, 1, pal.snow);
+
+        // Streetlamp arm extending right
+        const lampY = poleTop + 29;
+        px(px0 + 5, lampY, 16, 2, pal.steelDark);
+        px(px0 + 5, lampY + 2, 8, 2, pal.steelMid); // diagonal brace
+        // Lamp housing
+        px(px0 + 14, lampY - 1, 10, 3, pal.steelMid);
+        px(px0 + 14, lampY - 2, 10, 1, pal.snow); // snow on lamp hood
+        // Glowing bulb underside
+        const bulbColor = config.lampGlow ? "#fff2c2" : pal.steelLight;
+        px(px0 + 15, lampY + 2, 8, 2, bulbColor);
+
+        // Warm streetlamp glow halo
+        if (config.lampGlow) {
+          drawPixelGlow(px0 + 19, lampY + 7, 26, pal.lampColor, pal.lampGlowAlpha);
+        }
+      }
+
+      /* =========================================================
+         7. STATION TIMETABLE SIGNBOARD (CENTER)
+         ========================================================= */
+      function drawTimetableSign(pal) {
+        const sx = layout.signX;
+        const sw = 44;
+        const sh = 50;
+        const topY = groundY - sh;
+
+        // Vertical metal posts
+        px(sx, topY, 3, sh, pal.steelMid);
+        px(sx, topY, 1, sh, pal.steelDark);
+        px(sx + sw - 3, topY, 3, sh, pal.steelMid);
+        px(sx + sw - 1, topY, 1, sh, pal.steelDark);
+
+        // Outer signboard frame
+        const bx = sx + 3;
+        const by = topY + 5;
+        const bw = sw - 6;
+        const bh = 22;
+        px(bx, by, bw, bh, pal.steelMid);
+        px(bx + 1, by + 1, bw - 2, bh - 2, pal.signBg);
+        px(bx + 2, by + 2, bw - 4, 1, pal.signBorder);
+
+        // Crisp pixel timetable details inside
+        // Header dots
+        px(bx + 3, by + 4, 10, 1, pal.signLine);
+        px(bx + 15, by + 4, 6, 1, pal.signLine);
+        // Left schedule box
+        px(bx + 3, by + 6, 6, 8, pal.steelMid);
+        px(bx + 4, by + 7, 4, 1, pal.signBg);
+        px(bx + 4, by + 9, 4, 1, pal.signBg);
+        px(bx + 4, by + 11, 4, 1, pal.signBg);
+        // Schedule columns & rows
+        for (let r = 0; r < 4; r++) {
+          px(bx + 11, by + 7 + r * 2, 11, 1, pal.signLine);
+          px(bx + 24, by + 7 + r * 2, 10, 1, pal.signLine);
+        }
+        // Bottom footer icons
+        px(bx + 3, by + 16, 4, 3, pal.signBorder);
+        px(bx + 9, by + 17, 8, 1, pal.signLine);
+        px(bx + 25, by + 17, 9, 1, pal.steelDark);
+
+        // Snow piled on top of signposts & board
+        px(sx, topY - 1, 3, 1, pal.snow);
+        px(sx + sw - 3, topY - 1, 3, 1, pal.snow);
+        px(bx + 2, by - 2, bw - 4, 2, pal.snow);
+        px(bx + 7, by - 3, 16, 1, pal.snow);
+        // Tiny hanging icicles
+        px(bx + 5, by + 2, 1, 4, pal.snow);
+        px(bx + 28, by + 2, 1, 3, pal.snow);
+      }
+
+      /* =========================================================
+         8. GNARLED SNOW-COVERED WINTER TREE (RIGHT SIDE)
+         ========================================================= */
+      function drawPixelBranch(x0, y0, x1, y1, r0, r1, pal, snowOnTop) {
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const steps = Math.max(Math.abs(dx), Math.abs(dy), 1);
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = Math.round(x0 + dx * t);
+          const y = Math.round(y0 + dy * t);
+          const r = Math.max(0.6, r0 + (r1 - r0) * t);
+          const ri = Math.round(r);
+
+          // Main dark bark body
+          px(x - ri, y - ri, ri * 2 + 1, ri * 2 + 1, pal.barkDark);
+
+          // Inner bark highlight texture (deterministic)
+          if (ri >= 2) {
+            px(x - ri + 1, y - ri + 1, Math.max(1, ri), ri, pal.barkMid);
+            if ((x * 7 + y * 13) % 5 === 0) {
+              px(x, y, 1, 2, pal.barkLight);
+            }
+          }
+
+          // Snow resting on upper edge of branches
+          if (snowOnTop && i > 2) {
+            const snowThick = ri >= 2 ? 2 : 1;
+            px(x - Math.max(0, ri - 1), y - ri - snowThick, Math.max(1, ri * 2 - 1), snowThick, pal.snow);
+            // Occasional tiny icicle hanging from horizontal branches
+            if (Math.abs(dx) > Math.abs(dy) && (x * 19) % 23 === 0) {
+              px(x, y + ri + 1, 1, 3, pal.snow);
+            }
+          }
+        }
+      }
+
+      function drawWinterTree(pal) {
+        const tx = layout.treeX;
+        const ty = groundY;
+
+        // Flared roots & gnarled main trunk
+        drawPixelBranch(tx - 6, ty, tx - 1, ty - 14, 5, 7, pal, false);
+        drawPixelBranch(tx + 5, ty, tx + 2, ty - 14, 4, 6, pal, false);
+        drawPixelBranch(tx, ty - 12, tx + 3, ty - 48, 7, 5, pal, false);
+        drawPixelBranch(tx + 3, ty - 48, tx - 4, ty - 78, 5, 4, pal, false);
+
+        // Sweeping main left bough reaching over the timetable
+        drawPixelBranch(tx - 2, ty - 72, tx - 26, ty - 92, 4, 3, pal, true);
+        drawPixelBranch(tx - 26, ty - 92, tx - 56, ty - 95, 3, 2, pal, true);
+        drawPixelBranch(tx - 56, ty - 95, tx - 86, ty - 84, 2, 1, pal, true);
+        drawPixelBranch(tx - 86, ty - 84, tx - 118, ty - 79, 1, 0.6, pal, true);
+
+        // Sub-twigs off the main left bough
+        drawPixelBranch(tx - 52, ty - 94, tx - 72, ty - 106, 1.5, 0.6, pal, true);
+        drawPixelBranch(tx - 72, ty - 106, tx - 92, ty - 105, 1, 0.6, pal, true);
+        drawPixelBranch(tx - 38, ty - 93, tx - 48, ty - 108, 1.2, 0.6, pal, true);
+        drawPixelBranch(tx - 78, ty - 86, tx - 96, ty - 72, 1, 0.6, pal, false);
+
+        // Lower-left crooked branch
+        drawPixelBranch(tx - 1, ty - 56, tx - 24, ty - 62, 2, 1, pal, true);
+        drawPixelBranch(tx - 24, ty - 62, tx - 38, ty - 55, 1, 0.6, pal, false);
+
+        // Upper-right sweeping crown branches
+        drawPixelBranch(tx + 1, ty - 70, tx + 22, ty - 104, 4, 2.5, pal, true);
+        drawPixelBranch(tx + 22, ty - 104, tx + 44, ty - 130, 2.5, 1, pal, true);
+        drawPixelBranch(tx + 16, ty - 95, tx + 46, ty - 90, 2, 0.8, pal, true);
+        drawPixelBranch(tx + 10, ty - 86, tx + 16, ty - 126, 2, 0.8, pal, true);
+        drawPixelBranch(tx + 5, ty - 62, tx + 28, ty - 74, 2, 0.8, pal, true);
+        drawPixelBranch(tx + 3, ty - 38, tx + 20, ty - 44, 1.5, 0.6, pal, true);
+
+        // Snow resting in the trunk fork
+        px(tx - 3, ty - 76, 6, 2, pal.snow);
+        px(tx + 1, ty - 50, 5, 2, pal.snow);
+      }
+
+      /* =========================================================
+         9. PLATFORM FOREGROUND, SNOWDRIFTS & GRASS TUFTS
+         ========================================================= */
+      function drawGrassCluster(x, y, pal, seed) {
+        const rand = mulberry32(seed);
+        const blades = 5 + Math.floor(rand() * 5);
+        for (let i = 0; i < blades; i++) {
+          const bx = x + Math.floor(rand() * 14) - 7;
+          const bh = 3 + Math.floor(rand() * 5);
+          px(bx, y - bh, 2, bh, i % 2 === 0 ? pal.grassDark : pal.grassLight);
+          if (rand() > 0.4) {
+            px(bx, y - bh - 1, 2, 1, pal.snow);
+          }
+        }
+      }
+
+      function drawPlatformForeground(pal) {
+        // Grass tufts along the platform edge (near shelter, pole, sign, tree)
+        drawGrassCluster(layout.shelterX + 16, groundY, pal, 11);
+        drawGrassCluster(layout.poleX - 4, groundY, pal, 22);
+        drawGrassCluster(layout.signX + 12, groundY, pal, 33);
+        drawGrassCluster(layout.signX + 52, groundY, pal, 44);
+        drawGrassCluster(layout.treeX - 16, groundY, pal, 55);
+        drawGrassCluster(layout.treeX + 12, groundY, pal, 66);
+        drawGrassCluster(layout.treeX + 34, groundY, pal, 77);
+
+        // Snowdrifts along the top of the platform
+        const rand = mulberry32(303);
+        for (let x = 0; x < vw; x += 6) {
+          const driftH = 1 + Math.floor(rand() * 3);
+          const driftW = 5 + Math.floor(rand() * 8);
+          px(x, groundY - driftH, driftW, driftH, pal.snow);
+          px(x + 1, groundY - 1, driftW - 1, 1, pal.snowShade);
+        }
+
+        // Concrete platform top lip
+        px(0, groundY, vw, 4, pal.platformTop);
+        px(0, groundY, vw, 1, pal.steelLight);
+
+        // Tile seam notches along platform lip
+        for (let x = 0; x < vw; x += 28) {
+          px(x, groundY, 1, 4, pal.platformFace);
+        }
+
+        // Deep dark platform underside
+        px(0, groundY + 4, vw, vh - (groundY + 4), pal.platformFace);
+        px(0, groundY + 6, vw, vh - (groundY + 6), pal.platformDeep);
+
+        // Subtle pixel concrete texture dots on platform face
+        for (let x = 4; x < vw; x += 19) {
+          px(x, groundY + 8, 2, 1, pal.platformTop);
+          px(x + 7, groundY + 11, 3, 1, pal.platformFace);
+        }
+
+        // Tiny icicles hanging over the dark platform edge
+        const iceRand = mulberry32(505);
+        for (let x = 8; x < vw - 4; x += 18) {
+          if (iceRand() > 0.35) {
+            const len = 2 + Math.floor(iceRand() * 4);
+            px(x, groundY + 1, 1, len, pal.snow);
+            px(x + 1, groundY + 1, 1, Math.max(1, len - 2), pal.snowShade);
+          }
+        }
+      }
+
+      /* =========================================================
+         10. MULTI-LAYERED PIXEL SNOWFALL
+         ========================================================= */
+      function drawSnowLayer(targetLayer, pal) {
+        const alpha = targetLayer === 0 ? 0.55 : targetLayer === 1 ? 0.82 : 1.0;
+        ctx.fillStyle = targetLayer === 2 ? pal.snow : `rgba(245, 250, 255, ${alpha})`;
+        for (let i = 0; i < snowflakes.length; i++) {
+          const s = snowflakes[i];
+          if (s.layer !== targetLayer) continue;
+          ctx.fillRect(s.x | 0, s.y | 0, s.size, s.size);
+        }
+      }
+
+      /* =========================================================
+         ANIMATION UPDATE LOOP (DELTA-TIME DRIVEN)
+         ========================================================= */
+      function update(dt) {
+        if (config.paused) return;
+        elapsedTime += dt;
+
+        // 1. Update Clouds
+        if (config.cloudSpeed > 0) {
+          for (let i = 0; i < clouds.length; i++) {
+            const c = clouds[i];
+            c.x += c.speed * config.cloudSpeed * dt;
+            if (c.x > vw + 16) {
+              c.x = -c.w - 12;
+            }
+          }
+        }
+
+        // 2. Update Japanese Train (Right -> Left loop)
+        if (config.trainEnabled) {
+          if (train.active) {
+            train.x -= config.trainSpeed * dt;
+            const totalW = getTrainTotalWidth();
+
+            // Spawn subtle snow swirl beneath moving train wheels
+            if (train.x < vw && train.x + totalW > 0 && Math.random() < Math.min(0.85, config.trainSpeed / 140)) {
+              const spawnX = Math.max(0, Math.min(vw, train.x + Math.random() * totalW));
+              trainSwirl.push({
+                x: spawnX,
+                y: groundY - 6 - Math.random() * 4,
+                vx: 15 + Math.random() * 25,
+                vy: -6 - Math.random() * 14,
+                life: 0.65 + Math.random() * 0.4,
+                size: 1
+              });
+            }
+
+            if (train.x + totalW < -35) {
+              train.active = false;
+              train.waitTimer = config.trainDelay;
+            }
+          } else {
+            train.waitTimer -= dt;
+            if (train.waitTimer <= 0) {
+              triggerTrainNow();
+            }
+          }
+        }
+
+        // Update train snow swirl particles
+        for (let i = trainSwirl.length - 1; i >= 0; i--) {
+          const p = trainSwirl[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 22 * dt;
+          p.life -= dt * 1.3;
+          if (p.life <= 0) trainSwirl.splice(i, 1);
+        }
+
+        // 3. Update Character Frosty Breath
+        if (config.charBreath) {
+          nextBreathTimer -= dt;
+          if (nextBreathTimer <= 0) {
+            nextBreathTimer = 2.6 + Math.random() * 1.8;
+            const mouthX = layout.shelterX + 55;
+            const mouthY = groundY - 33;
+            for (let k = 0; k < 3; k++) {
+              breathPuffs.push({
+                x: mouthX + k * 1.5,
+                y: mouthY - k * 0.6,
+                vx: 5 + Math.random() * 4 + config.snowWind * 2,
+                vy: -5 - Math.random() * 3,
+                life: 0.9 + Math.random() * 0.35,
+                size: k === 1 ? 2 : 1
+              });
+            }
+          }
+        }
+        for (let i = breathPuffs.length - 1; i >= 0; i--) {
+          const b = breathPuffs[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.life -= dt * 0.85;
+          if (b.life <= 0) breathPuffs.splice(i, 1);
+        }
+
+        // 4. Update Multi-Layered Snowflakes
+        const gust = Math.sin(elapsedTime * 0.7) * 6;
+        for (let i = 0; i < snowflakes.length; i++) {
+          const s = snowflakes[i];
+          const depthMult = s.layer === 0 ? 0.6 : s.layer === 1 ? 1.0 : 1.35;
+          const wobble = Math.sin(elapsedTime * s.wobbleFreq + s.wobblePhase) * s.wobbleAmp;
+
+          s.y += s.vy * config.snowSpeed * dt;
+          s.x += (config.snowWind * 22 * depthMult + wobble + gust * (config.snowWind !== 0 ? 0.35 : 0.1)) * dt;
+
+          // Wrap cleanly around screen edges
+          if (s.y > vh + 2) {
+            s.y = -3;
+            s.x = Math.random() * (vw + 24) - 12;
+          }
+          if (s.x < -12) s.x = vw + 10;
+          if (s.x > vw + 12) s.x = -10;
+        }
+      }
+
+      /* =========================================================
+         MAIN RENDER PIPELINE (BACK TO FRONT)
+         ========================================================= */
+      function render() {
+        const pal = PALETTES[config.mood] || PALETTES.day;
+
+        // 1. Sky, stars & clouds
+        drawSky(pal);
+
+        // 2. Distant winter mountains
+        drawMountains(pal);
+
+        // Far snowfall (behind train & platform)
+        drawSnowLayer(0, pal);
+
+        // 3. Japanese commuter train gliding right -> left behind platform
+        drawTrain(pal);
+
+        // 4. Platform railings
+        drawRailings(pal);
+
+        // Midground snowfall
+        drawSnowLayer(1, pal);
+
+        // 5. Waiting shelter with glass reflections & seated character
+        drawShelter(pal);
+
+        // 6. Utility pole, overhead power lines & glowing streetlamp
+        drawUtilityPoleAndWires(pal);
+
+        // 7. Station timetable signboard
+        drawTimetableSign(pal);
+
+        // 8. Gnarled snow-covered winter tree
+        drawWinterTree(pal);
+
+        // 9. Platform foreground, snowdrifts & grass tufts
+        drawPlatformForeground(pal);
+
+        // 10. Foreground snowfall (in front of everything)
+        drawSnowLayer(2, pal);
+      }
+
+      let lastTime = performance.now();
+      function frame(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(frame);
+      }
+
+      /* =========================================================
+         COMPACT SETTINGS UI WIRING
+         ========================================================= */
+      const uiShell = document.getElementById("uiShell");
+      const uiToggleBtn = document.getElementById("uiToggleBtn");
+      const moodBtns = document.querySelectorAll("#moodGroup .seg-btn");
+      const lineBtns = document.querySelectorAll("#lineSwatches .swatch-btn");
+
+      const elSnowDensity = document.getElementById("snowDensity");
+      const elSnowSpeed = document.getElementById("snowSpeed");
+      const elSnowWind = document.getElementById("snowWind");
+      const elTrainEnabled = document.getElementById("trainEnabled");
+      const elTrainSpeed = document.getElementById("trainSpeed");
+      const elTrainDelay = document.getElementById("trainDelay");
+      const elPixelScale = document.getElementById("pixelScale");
+      const elCloudSpeed = document.getElementById("cloudSpeed");
+      const elLampGlow = document.getElementById("lampGlow");
+      const elCharBreath = document.getElementById("charBreath");
+      const elPassNow = document.getElementById("passNowBtn");
+      const elPauseBtn = document.getElementById("pauseBtn");
+      const elResetBtn = document.getElementById("resetBtn");
+
+      function syncUIFromConfig() {
+        moodBtns.forEach((b) => b.classList.toggle("active", b.dataset.mood === config.mood));
+        lineBtns.forEach((b) => b.classList.toggle("active", b.dataset.line === config.trainLine));
+
+        elSnowDensity.value = config.snowDensity;
+        document.getElementById("snowDensityVal").textContent = config.snowDensity;
+
+        elSnowSpeed.value = config.snowSpeed;
+        document.getElementById("snowSpeedVal").textContent = Number(config.snowSpeed).toFixed(1);
+
+        elSnowWind.value = config.snowWind;
+        document.getElementById("snowWindVal").textContent = Number(config.snowWind).toFixed(1);
+
+        elTrainEnabled.checked = config.trainEnabled;
+
+        elTrainSpeed.value = config.trainSpeed;
+        document.getElementById("trainSpeedVal").textContent = config.trainSpeed;
+
+        elTrainDelay.value = config.trainDelay;
+        document.getElementById("trainDelayVal").textContent = Number(config.trainDelay).toFixed(1) + "s";
+
+        elPixelScale.value = config.pixelScale;
+        document.getElementById("pixelScaleVal").textContent = config.pixelScale + "x";
+
+        elCloudSpeed.value = config.cloudSpeed;
+        document.getElementById("cloudSpeedVal").textContent = Number(config.cloudSpeed).toFixed(1);
+
+        elLampGlow.checked = config.lampGlow;
+        elCharBreath.checked = config.charBreath;
+        elPauseBtn.textContent = config.paused ? "Play" : "Pause";
+      }
+
+      uiToggleBtn.addEventListener("click", () => {
+        const isOpen = uiShell.classList.toggle("open");
+        uiToggleBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      moodBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          config.mood = btn.dataset.mood;
+          syncUIFromConfig();
+        });
+      });
+
+      lineBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          config.trainLine = btn.dataset.line;
+          syncUIFromConfig();
+        });
+      });
+
+      elSnowDensity.addEventListener("input", (e) => {
+        config.snowDensity = parseInt(e.target.value, 10);
+        document.getElementById("snowDensityVal").textContent = config.snowDensity;
+        syncSnowflakes();
+      });
+
+      elSnowSpeed.addEventListener("input", (e) => {
+        config.snowSpeed = parseFloat(e.target.value);
+        document.getElementById("snowSpeedVal").textContent = config.snowSpeed.toFixed(1);
+      });
+
+      elSnowWind.addEventListener("input", (e) => {
+        config.snowWind = parseFloat(e.target.value);
+        document.getElementById("snowWindVal").textContent = config.snowWind.toFixed(1);
+      });
+
+      elTrainEnabled.addEventListener("change", (e) => {
+        config.trainEnabled = e.target.checked;
+        if (config.trainEnabled && !train.active && train.waitTimer <= 0) {
+          triggerTrainNow();
+        }
+      });
+
+      elTrainSpeed.addEventListener("input", (e) => {
+        config.trainSpeed = parseInt(e.target.value, 10);
+        document.getElementById("trainSpeedVal").textContent = config.trainSpeed;
+      });
+
+      elTrainDelay.addEventListener("input", (e) => {
+        config.trainDelay = parseFloat(e.target.value);
+        document.getElementById("trainDelayVal").textContent = config.trainDelay.toFixed(1) + "s";
+      });
+
+      elPassNow.addEventListener("click", () => {
+        config.trainEnabled = true;
+        elTrainEnabled.checked = true;
+        triggerTrainNow();
+      });
+
+      elPixelScale.addEventListener("input", (e) => {
+        config.pixelScale = parseInt(e.target.value, 10);
+        document.getElementById("pixelScaleVal").textContent = config.pixelScale + "x";
+        resizeCanvas();
+      });
+
+      elCloudSpeed.addEventListener("input", (e) => {
+        config.cloudSpeed = parseFloat(e.target.value);
+        document.getElementById("cloudSpeedVal").textContent = config.cloudSpeed.toFixed(1);
+      });
+
+      elLampGlow.addEventListener("change", (e) => {
+        config.lampGlow = e.target.checked;
+      });
+
+      elCharBreath.addEventListener("change", (e) => {
+        config.charBreath = e.target.checked;
+        if (!config.charBreath) breathPuffs.length = 0;
+      });
+
+      elPauseBtn.addEventListener("click", () => {
+        config.paused = !config.paused;
+        elPauseBtn.textContent = config.paused ? "Play" : "Pause";
+      });
+
+      elResetBtn.addEventListener("click", () => {
+        Object.assign(config, DEFAULT_CONFIG, { pixelScale: getAutoPixelScale() });
+        syncUIFromConfig();
+        resizeCanvas();
+        triggerTrainNow();
+      });
+
+      /* =========================================================
+         INITIALIZE & START LOOP
+         ========================================================= */
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("load", () => {
+        syncUIFromConfig();
+        resizeCanvas();
+        triggerTrainNow();
+        lastTime = performance.now();
+        requestAnimationFrame(frame);
+      });
+    })();
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>

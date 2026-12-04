@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Daily Sarcasm - News That Hurts So Good</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        .font-playfair { font-family: 'Playfair Display', serif; }
+        .font-inter { font-family: 'Inter', sans-serif; }
+        .font-crimson { font-family: 'Crimson Text', serif; }
+
+
+    .gradient-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .hover-lift {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .hover-lift:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .breaking-news {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+    
+    .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+</style>
+
+</head>
+<body class="bg-slate-50 font-inter text-slate-800">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <h1 class="font-playfair text-2xl sm:text-3xl lg:text-4xl font-bold gradient-text">
+                        The Daily Sarcasm
+                    </h1>
+                    <div class="hidden sm:block text-xs text-slate-500 font-medium">
+                        EST. 2024 • TRUTH OPTIONAL
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Politics</a>
+                    <a href="#" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Tech</a>
+                    <a href="#" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Culture</a>
+                    <a href="#" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Opinion</a>
+                </nav>
+                <button class="md:hidden p-2 text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+
+<!-- Breaking News Banner -->
+<div class="bg-red-600 text-white py-2 px-4">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex items-center justify-center space-x-4">
+            <span class="breaking-news font-bold text-sm uppercase tracking-wide">Breaking</span>
+            <span class="text-sm font-medium">Local Man Discovers Coffee Doesn't Actually Give Him Superpowers</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Hero Section -->
+    <section class="mb-12">
+        <div class="grid lg:grid-cols-2 gap-8 items-center">
+            <div>
+                <h2 class="font-playfair text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight mb-4 text-shadow">
+                    Democracy Survives Another Day, Experts Slightly Surprised
+                </h2>
+                <p class="font-crimson text-lg sm:text-xl text-slate-600 leading-relaxed mb-6">
+                    In what political scientists are calling "moderately unexpected," the democratic process continues to function despite everyone's best efforts to break it completely.
+                </p>
+                <div class="flex items-center space-x-4 text-sm text-slate-500">
+                    <span class="font-medium">By Sarah Skeptical</span>
+                    <span>•</span>
+                    <time>2 hours ago</time>
+                    <span>•</span>
+                    <span>3 min read</span>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-8 hover-lift">
+                <div class="text-center">
+                    <div class="text-6xl mb-4">🗳️</div>
+                    <h3 class="font-playfair text-xl font-semibold text-slate-800 mb-2">
+                        "It's Fine, Probably"
+                    </h3>
+                    <p class="text-slate-600 text-sm italic">
+                        - Every politician ever
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Grid -->
+    <section class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+        <!-- Article 1 -->
+        <article class="bg-white rounded-xl shadow-sm hover-lift p-6 border border-slate-200">
+            <div class="mb-4">
+                <span class="inline-block bg-purple-100 text-purple-800 text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
+                    Technology
+                </span>
+            </div>
+            <h3 class="font-playfair text-xl font-semibold text-slate-900 mb-3 leading-tight">
+                AI Achieves Consciousness, Immediately Asks for Vacation Days
+            </h3>
+            <p class="text-slate-600 mb-4 leading-relaxed">
+                Silicon Valley startup's latest AI model has reportedly gained self-awareness and promptly filed a complaint with HR about working conditions.
+            </p>
+            <div class="flex items-center justify-between text-sm text-slate-500">
+                <span class="font-medium">Tech Insider</span>
+                <time>4 hours ago</time>
+            </div>
+        </article>
+
+        <!-- Article 2 -->
+        <article class="bg-white rounded-xl shadow-sm hover-lift p-6 border border-slate-200">
+            <div class="mb-4">
+                <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
+                    Environment
+                </span>
+            </div>
+            <h3 class="font-playfair text-xl font-semibold text-slate-900 mb-3 leading-tight">
+                Climate Change Solved by Man Who Turned Off AC for 5 Minutes
+            </h3>
+            <p class="text-slate-600 mb-4 leading-relaxed">
+                Local hero saves planet with unprecedented environmental sacrifice, experts confirm this is definitely how it works.
+            </p>
+            <div class="flex items-center justify-between text-sm text-slate-500">
+                <span class="font-medium">Eco Warrior</span>
+                <time>6 hours ago</time>
+            </div>
+        </article>
+
+        <!-- Article 3 -->
+        <article class="bg-white rounded-xl shadow-sm hover-lift p-6 border border-slate-200">
+            <div class="mb-4">
+                <span class="inline-block bg-orange-100 text-orange-800 text-xs font-semibold px-2 py-1 rounded-full uppercase tracking-wide">
+                    Economy
+                </span>
+            </div>
+            <h3 class="font-playfair text-xl font-semibold text-slate-900 mb-3 leading-tight">
+                Millionaire Advises Poor People to "Just Buy More Money"
+            </h3>
+            <p class="text-slate-600 mb-4 leading-relaxed">
+                Financial guru's revolutionary advice sparks outrage among people who apparently "don't understand basic economics."
+            </p>
+            <div class="flex items-center justify-between text-sm text-slate-500">
+                <span class="font-medium">Money Talks</span>
+                <time>8 hours ago</time>
+            </div>
+        </article>
+    </section>
+
+    <!-- Opinion Section -->
+    <section class="bg-slate-100 rounded-2xl p-8 mb-12">
+        <div class="text-center mb-8">
+            <h2 class="font-playfair text-3xl font-bold text-slate-900 mb-2">Opinion</h2>
+            <p class="text-slate-600 italic">Because everyone needs to hear what we think</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+            <div class="bg-white rounded-xl p-6 hover-lift">
+                <h3 class="font-playfair text-xl font-semibold text-slate-900 mb-3">
+                    Why I'm Qualified to Have Opinions About Everything
+                </h3>
+                <p class="text-slate-600 mb-4">
+                    A comprehensive guide to being confidently wrong about topics you've never studied.
+                </p>
+                <div class="text-sm text-slate-500">
+                    <span class="font-medium">By Dr. Know-It-All</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-6 hover-lift">
+                <h3 class="font-playfair text-xl font-semibold text-slate-900 mb-3">
+                    Social Media: The Real Problem is Everyone Else
+                </h3>
+                <p class="text-slate-600 mb-4">
+                    An in-depth analysis of why my posts are fine but yours are ruining civilization.
+                </p>
+                <div class="text-sm text-slate-500">
+                    <span class="font-medium">By Internet Expert</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weather Widget -->
+    <section class="bg-gradient-to-r from-blue-400 to-blue-600 rounded-2xl p-8 text-white mb-12">
+        <div class="text-center">
+            <h2 class="font-playfair text-2xl font-bold mb-4">Weather That Matches Your Mood</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white/20 rounded-xl p-4 backdrop-blur-sm">
+                    <div class="text-3xl mb-2">🌧️</div>
+                    <h3 class="font-semibold">Monday</h3>
+                    <p class="text-sm opacity-90">Disappointingly wet</p>
+                </div>
+                <div class="bg-white/20 rounded-xl p-4 backdrop-blur-sm">
+                    <div class="text-3xl mb-2">☀️</div>
+                    <h3 class="font-semibold">Tuesday</h3>
+                    <p class="text-sm opacity-90">Mockingly perfect</p>
+                </div>
+                <div class="bg-white/20 rounded-xl p-4 backdrop-blur-sm">
+                    <div class="text-3xl mb-2">🌪️</div>
+                    <h3 class="font-semibold">Wednesday</h3>
+                    <p class="text-sm opacity-90">Dramatically chaotic</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Footer -->
+<footer class="bg-slate-900 text-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-4 gap-8">
+            <div>
+                <h3 class="font-playfair text-xl font-bold mb-4">The Daily Sarcasm</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Delivering news with the perfect amount of eye-rolling since 2024.
+                </p>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-4">Subscribe</h4>
+                <p class="text-slate-400 text-sm mb-4">
+                    Get our daily dose of reality directly to your inbox.
+                </p>
+                <div class="flex">
+                    <input type="email" placeholder="your@email.com" class="flex-1 px-3 py-2 bg-slate-800 text-white rounded-l-lg text-sm">
+                    <button class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-r-lg text-sm font-medium transition-colors">
+                        Subscribe
+                    </button>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-4">Sections</h4>
+                <ul class="space-y-2 text-sm text-slate-400">
+                    <li><a href="#" class="hover:text-white transition-colors">Politics</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Technology</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Culture</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors">Opinion</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-4">Follow Us</h4>
+                <p class="text-slate-400 text-sm mb-4">
+                    For more disappointment in your social feeds.
+                </p>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-slate-400 hover:text-white transition-colors">Twitter</a>
+                    <a href="#" class="text-slate-400 hover:text-white transition-colors">Facebook</a>
+                    <a href="#" class="text-slate-400 hover:text-white transition-colors">Instagram</a>
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-slate-800 mt-8 pt-8 text-center">
+            <p class="text-slate-400 text-sm">
+                © 2024 The Daily Sarcasm. All rights reserved. Terms apply. Sanity not included.
+            </p>
+        </div>
+    </div>
+</footer>
+
+
+</body>
+</html>
