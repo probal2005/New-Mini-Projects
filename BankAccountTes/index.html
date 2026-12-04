@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Bank Account Manager · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-four.css">
+  <script type="module" src="../assets/phase-four.js"></script>
+</head>
+<body>
+  <main data-project="bank">
+    <a href="../index.html">← All tools</a>
+    <h1>Demo Bank Account Manager</h1>
+    <p class="intro">Create, search, and remove sample accounts and simulate transactions.</p>
+    <section class="panel workspace-panel">
+      <form data-form="create">
+        <h2>New demo account</h2>
+        <div class="grid"><label>Demo account number<input name="account" type="text" required inputmode="numeric" pattern="[0-9]{1,15}" maxlength="15"></label>
+<label>Demo account holder<input name="name" type="text" required maxlength="100"></label>
+<label>Starting balance (USD)<input name="balance" type="number" required min="0" max="1000000.0" step="0.01"></label></div>
+        <button disabled>Add account</button>
+      </form><form data-form="main">
+        <h2>Account operations</h2>
+        <div class="grid"><label>Demo account number<input name="account" type="text" required inputmode="numeric" pattern="[0-9]{1,15}" maxlength="15"></label>
+<label>Operation<select name="operation"><option value="search">Search</option><option value="deposit">Deposit</option><option value="withdraw">Withdraw</option><option value="remove">Remove</option></select></label>
+<label>Amount (USD)<input name="amount" type="number" min="0.01" max="1000000.0" step="0.01"></label></div>
+        <button disabled>Run operation</button>
+      </form>
+      <output role="status"></output>
+      <section class="records"><h2>Demo accounts</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

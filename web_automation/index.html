@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website Launcher · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-four.css">
+  <script type="module" src="../assets/phase-four.js"></script>
+</head>
+<body>
+  <main data-project="launcher">
+    <a href="../index.html">← All tools</a>
+    <h1>Website Launcher</h1>
+    <p class="intro">Review a list of URLs and open the sites you choose.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+        <h2>Website list</h2>
+        <label>One HTTP(S) URL per line<textarea name="urls" required maxlength="1800">https://www.apple.com/
+https://github.com/
+https://www.google.com/
+https://www.youtube.com/</textarea></label>
+        <button disabled>Prepare links</button>
+      </form>
+      <output role="status"></output>
+      <section class="records"><h2>Ready to open</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

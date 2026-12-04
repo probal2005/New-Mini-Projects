@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Array Operations Lab · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-four.css">
+  <script type="module" src="../assets/phase-four.js"></script>
+</head>
+<body>
+  <main data-project="array-operations">
+    <a href="../index.html">← All tools</a>
+    <h1>Array Operations Lab</h1>
+    <p class="intro">Summarize numeric values and calculate base-plus-commission earnings.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+        <h2>Array summary</h2>
+        <label>Numbers separated by commas or spaces<textarea name="values" required maxlength="4000">10, 15, 20</textarea></label>
+        <button disabled>Calculate summary</button>
+      </form><form data-form="commission">
+        <h2>Commission</h2>
+        <div class="grid"><label>Employee name<input name="employee" type="text" required maxlength="80"></label>
+<label>Employee ID<input name="id" type="text" required maxlength="30"></label>
+<label>Base salary<input name="base" type="number" required min="0" max="100000000.0" step="0.01"></label>
+<label>Sales<input name="sales" type="number" required min="0" max="100000000.0" step="0.01"></label>
+<label>Commission (%)<input name="rate" type="number" required min="0" max="100" step="0.01"></label></div>
+        <button disabled>Add employee</button>
+      </form>
+      <output role="status"></output>
+      <section class="records"><h2>Commission results</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

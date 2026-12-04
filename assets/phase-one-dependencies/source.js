@@ -76,3 +76,19 @@ export function qrMatrix(text) {
   const size = code.getModuleCount();
   return Array.from({ length: size }, (_, y) => Array.from({ length: size }, (_, x) => code.isDark(y, x)));
 }
+
+export async function jpegZip(files) {
+  const contents = {};
+  const used = new Set();
+  for (const file of files) {
+    const safeName = file.name.replace(/[^\p{L}\p{N}_. -]/gu, '_').replace(/^\.+/, '');
+    const extension = safeName.match(/\.jpe?g$/i)?.[0] ?? '.jpg';
+    const base = safeName.slice(0, -extension.length) || 'image';
+    let name = base + extension;
+    let suffix = 2;
+    while (used.has(name.toLowerCase())) name = base + '-' + suffix++ + extension;
+    used.add(name.toLowerCase());
+    contents['organized_images/' + name] = new Uint8Array(await file.arrayBuffer());
+  }
+  return new Blob([zipSync(contents, {level:0})], {type:'application/zip'});
+}

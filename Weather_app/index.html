@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Current Weather · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-four.css">
+  <script type="module" src="../assets/phase-four.js"></script>
+</head>
+<body>
+  <main data-project="weather">
+    <a href="../index.html">← All tools</a>
+    <h1>Current Weather</h1>
+    <p class="intro">Search for a city and view current conditions from Open-Meteo.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+        <h2>Location</h2>
+        <div class="grid"><label>City<input name="city" type="text" required value="Dhaka" maxlength="100"></label>
+<label>Temperature unit<select name="unit"><option value="c">Celsius</option><option value="f">Fahrenheit</option></select></label></div>
+        <button disabled>Find city</button>
+      </form>
+      <output role="status"></output>
+      <section class="records"><h2>Matching cities</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

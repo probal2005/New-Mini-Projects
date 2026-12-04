@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wi-Fi Connection Diagnostics · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-four.css">
+  <script type="module" src="../assets/phase-four.js"></script>
+</head>
+<body>
+  <main data-project="wifi">
+    <a href="../index.html">← All tools</a>
+    <h1>Wi-Fi Connection Diagnostics</h1>
+    <p class="intro">Inspect connection estimates exposed by your browser and optionally list network profile names from a local report.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+        <h2>Connection</h2>
+        <label>Optional Wi-Fi profile list (.txt)<input name="report" type="file" accept=".txt"></label>
+        <button disabled>Refresh diagnostics</button>
+      </form>
+      <output role="status"></output>
+      <section class="records"><h2>Network profile names</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.capture-preview { display: block; width: 100%; height: auto; border-radius: .75rem; }
+.inline-check { display: flex; align-items: center; gap: .5rem; }
+.inline-check input { width: auto; }
+.clean-grid { display: grid; gap: .2rem; width: min(100%,38rem); }
+.clean-grid span { border: 1px solid var(--border); padding: .2rem 0; text-align: center; border-radius: .25rem; font-size: clamp(.55rem,2vw,.9rem); }
+.clean-grid .dirty { background: #553445; color: #fff2f4; }
+.clean-grid .clean { background: #25473f; color: #d7ffef; }

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speaking News Reader · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-four.css">
+  <script type="module" src="../assets/phase-four.js"></script>
+</head>
+<body>
+  <main data-project="news">
+    <a href="../index.html">← All tools</a>
+    <h1>Speaking News Reader</h1>
+    <p class="intro">Load four front-page Hacker News stories and have your browser read their titles.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+        <h2>Headlines</h2>
+        <button type="button" class="secondary" data-action="read">Read headlines aloud</button><button type="button" class="secondary" data-action="stop">Stop speech</button>
+        <button disabled>Refresh headlines</button>
+      </form>
+      <output role="status"></output>
+      <section class="records"><h2>Top stories</h2><ul id="records"></ul></section>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

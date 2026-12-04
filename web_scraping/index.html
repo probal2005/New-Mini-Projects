@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML Headline Extractor · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-four.css">
+  <script type="module" src="../assets/phase-four.js"></script>
+</head>
+<body>
+  <main data-project="scrape">
+    <a href="../index.html">← All tools</a>
+    <h1>HTML Headline Extractor</h1>
+    <p class="intro">Extract H3 headlines from HTML you paste or select, then export JSON or CSV.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+        <h2>HTML source</h2>
+        <label>Paste HTML<textarea name="html" maxlength="250000"></textarea></label><label>Or select a local HTML file <input name="file" type="file" accept=".html,.htm,text/html"></label>
+        <button disabled>Extract H3 headlines</button>
+      </form>
+      <output role="status"></output>
+      <section class="records"><h2>Headlines</h2><ul id="records"></ul></section><div class="actions"><button type="button" class="secondary" data-action="json">Export JSON</button><button type="button" class="secondary" data-action="csv">Export CSV</button></div>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>
