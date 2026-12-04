@@ -3,16 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini Projects</title>
+  <title>Probal Dhali · Mini Projects</title>
+  <meta name="description" content="Explore Probal Dhali’s collection of runnable mini projects, calculators, creative tools, and experiments.">
   <link rel="stylesheet" href="assets/theme.css">
+  <link rel="stylesheet" href="assets/catalog.css">
+  <script src="assets/catalog.js" defer></script>
 
 </head>
 <body>
+  <header class="site-header">
+    <a class="brand" href="./">Mini Projects</a>
+    <a href="https://github.com/probal2005/New-Mini-Projects">GitHub repository</a>
+  </header>
   <main>
+    <section class="hero panel">
+      <div>
+        <h1>Mini Projects</h1>
+        <p class="intro">A collection of calculators, creative tools, games, and coding experiments by Probal Dhali.</p>
+      </div>
+      <dl class="summary" id="summary" hidden>
+        <div><dt>Live tools</dt><dd id="live-total"></dd></div>
+        <div><dt>Projects in catalog</dt><dd id="catalog-total"></dd></div>
+      </dl>
+    </section>
 
-    <h1>Mini Projects</h1>
-    <p class="intro">Choose a tool.</p>
-    <nav class="grid cards" aria-label="Tools">
+    <section aria-labelledby="directory-title">
+      <div class="directory-heading">
+        <h2 id="directory-title">Project directory</h2>
+        <p id="results" role="status"></p>
+      </div>
+      <form id="filters" class="filters panel" role="search" hidden>
+        <label>Search projects <input id="search" type="search" placeholder="Name or project type" autocomplete="off"></label>
+        <label>Availability
+          <select id="availability">
+            <option value="live">Live</option>
+            <option value="all">All projects</option>
+            <option value="pending">Awaiting rebuild</option>
+          </select>
+        </label>
+        <label>Phase <select id="phase"><option value="">All phases</option></select></label>
+      </form>
+      <p id="catalog-message" role="status"></p>
+      <nav class="grid cards directory" aria-label="Project links">
       <a class="panel" href="BMI-Calculator/index.html"><h2>BMI Calculator</h2><p>Calculate body mass index using metric or imperial units.</p></a>
       <a class="panel" href="Binary-Decimal%20Converter/index.html"><h2>Binary–Decimal Converter</h2><p>Convert whole numbers between base 2 and base 10.</p></a>
       <a class="panel" href="Loan%20EMI%20Calculator/index.html"><h2>Loan EMI Calculator</h2><p>Estimate your fixed monthly loan payment and total interest.</p></a>
@@ -39,7 +71,13 @@
       <a class="panel" href="Konversi-satuan-lusin-kodi/index.html"><h2>Dozen and Score Converter</h2><p>Convert an item count to dozens (12) and scores (20).</p></a>
       <a class="panel" href="Konversi-suhu/index.html"><h2>Temperature Converter</h2><p>Convert between Celsius, Fahrenheit, Kelvin, and Réaumur.</p></a>
       <a class="panel" href="Mad-Lib-Generator/index.html"><h2>Mad Lib Generator</h2><p>Fill four prompts and read your short story.</p></a>
-    </nav>
+      </nav>
+      <div class="pagination" id="pagination" hidden>
+        <button type="button" class="secondary" id="previous">Previous</button>
+        <span id="page-label"></span>
+        <button type="button" class="secondary" id="next">Next</button>
+      </div>
+    </section>
   </main>
   <footer class="site-footer"><a href="https://github.com/probal2005">Made by Probal Dhali ❤️</a></footer>
 </body>
