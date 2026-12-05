@@ -1,25 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <title>Circular Grid | Coding Vibess</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="gallery">
-      <img
-        src="https://images.pexels.com/photos/4318576/pexels-photo-4318576.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-      />
-      <img
-        src="https://images.pexels.com/photos/30912162/pexels-photo-30912162/free-photo-of-illuminated-colosseum-at-dusk-in-rome.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-      />
-      <img
-        src="https://images.pexels.com/photos/16353919/pexels-photo-16353919/free-photo-of-fontanna-di-trevi-in-rome-italy.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-      />
-      <img
-        src="https://images.pexels.com/photos/3087240/pexels-photo-3087240.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-      />
-    </div>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Circular Dot Board · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-eight.css">
+  <script type="module" src="../assets/phase-eight.js"></script>
+</head>
+<body>
+  <main data-project="board">
+    <a href="../index.html">← All tools</a>
+    <h1>Circular Dot Board</h1>
+    <p class="intro">Choose a dot color and paint a circular grid, then clear the drawing.</p>
+    <section class="panel workspace-panel">
+      <div id="dot-board" class="p8-board" aria-label="Dot drawing board"></div><label>Dot color<select name="color"><option>Mint</option><option>Rose</option><option>Amber</option><option>Violet</option></select></label><div class="actions"><button type="button" class="secondary" data-action="clear">Clear board</button></div>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
 </html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copilot Prompt Gallery · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-eight.css">
+  <script type="module" src="../assets/phase-eight.js"></script>
+</head>
+<body>
+  <main data-project="prompts">
+    <a href="../index.html">← All tools</a>
+    <h1>Copilot Prompt Gallery</h1>
+    <p class="intro">Filter, save, copy, import, and export browser-local prompt examples.</p>
+    <section class="panel workspace-panel">
+      <label>Search<input name="search" type="search" maxlength="120"></label><label>App / context<select name="app"><option>All</option><option>Work</option><option>Word</option><option>Excel</option><option>PowerPoint</option><option>Outlook</option><option>Teams</option></select></label><div class="records"><ul id="prompts"></ul></div><form data-form="main"><h2>Add prompt</h2>
+<label>Title<input required name="title" maxlength="120"></label><label>App<select name="context"><option>Work</option><option>Word</option><option>Excel</option><option>PowerPoint</option><option>Outlook</option><option>Teams</option></select></label><label>Prompt<textarea required name="prompt" maxlength="3000"></textarea></label><label>Tags (comma-separated)<input name="tags" maxlength="200"></label>
+<button disabled>Save prompt</button></form><div class="actions"><button type="button" class="secondary" data-action="export">Export JSON</button>
+<button type="button" class="secondary" data-action="clear">Clear filters</button></div><label>Import JSON<input id="import" type="file" accept=".json,application/json"></label>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

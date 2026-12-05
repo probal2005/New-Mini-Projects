@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deadline Countdown · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-eight.css">
+  <script type="module" src="../assets/phase-eight.js"></script>
+</head>
+<body>
+  <main data-project="deadline">
+    <a href="../index.html">← All tools</a>
+    <h1>Deadline Countdown</h1>
+    <p class="intro">Simulate days passing while a work deadline approaches.</p>
+    <section class="panel workspace-panel">
+      <canvas id="stage" class="p8-stage" width="680" height="360" aria-label="Deadline progress"></canvas><div class="actions"><button type="button" class="secondary" data-action="play">Play</button>
+<button type="button" class="secondary" data-action="pause">Pause</button>
+<button type="button" class="secondary" data-action="replay">Replay</button></div><form data-form="main"><h2>Simulation settings</h2>
+<label>Days to deadline<input required type="number" name="days" value="7" min="1" max="30" step="1"></label><label>Demo duration (seconds)<input required type="number" name="duration" value="20" min="2" max="60" step="1"></label>
+<button disabled>Apply & restart</button></form><progress id="progress" value="0" max="100" aria-label="Deadline progress"></progress><p id="remaining"></p>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>
