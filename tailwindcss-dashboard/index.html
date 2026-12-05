@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Metrics Dashboard · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-seven.css">
+  <script type="module" src="../assets/phase-seven.js"></script>
+</head>
+<body>
+  <main data-project="metrics">
+    <a href="../index.html">← All tools</a>
+    <h1>Personal Metrics Dashboard</h1>
+    <p class="intro">Track monthly finances, activity, savings, and website traffic.</p>
+    <section class="panel workspace-panel">
+      <form data-form="main">
+  <h2>Add or update a month</h2>
+  <div class="grid"><label>Month<input required name="month" type="month"></label>
+<label>Income (USD)<input required name="income" type="number" value="0" min="0" max="10000000.0" step="0.01"></label>
+<label>Expenses (USD)<input required name="expense" type="number" value="0" min="0" max="10000000.0" step="0.01"></label>
+<label>Steps<input required name="steps" type="number" value="0" min="0" max="10000000" step="1"></label>
+<label>Exercise minutes<input required name="exercise" type="number" value="0" min="0" max="10000000" step="1"></label>
+<label>Calories<input required name="calories" type="number" value="0" min="0" max="10000000" step="1"></label>
+<label>Savings (USD)<input required name="savings" type="number" value="0" min="0" max="10000000.0" step="0.01"></label>
+<label>Visitors<input required name="visitors" type="number" value="0" min="0" max="10000000" step="1"></label>
+<label>Page views<input required name="views" type="number" value="0" min="0" max="10000000" step="1"></label></div>
+  <button disabled>Save metrics</button>
+</form><section class="records"><h2>Monthly overview</h2><ul id="records"></ul></section>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

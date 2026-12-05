@@ -1,51 +1,29 @@
-<!DOCTYPE html>
-<html lang="en" >
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Product card [Bike] </title>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;900&display=swap" rel="stylesheet"><link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css'><link rel="stylesheet" href="./style.css">
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bike Configurator · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-seven.css">
+  <script type="module" src="../assets/phase-seven.js"></script>
 </head>
 <body>
-<!-- partial:index.partial.html -->
-<div id="wrap">
-  <input class="initial" type="checkbox"></input>
-  <input class="wheel1" name="wheel" type="radio"></input>
-  <input class="wheel2" name="wheel" type="radio"></input>
-  <input class="wheel3" name="wheel" type="radio"></input>
-  <input class="wheel4" name="wheel" type="radio"></input>
-  <input class="buy" type="checkbox"></input>
-  <h1>Configure the Bike</h1>
-  <h2>Added to Cart</h2>
-  <h3>Wheels</h3>
-
-    <div class="wheeltoggle"></div>
-    <div class="wheeltoggle"></div>
-    <div class="wheeltoggle"></div>
-    <div class="wheeltoggle"></div>
- 
-  <div class="buy"></div>
-  <div class="toggle expand">
-    <i class="fas fa-bicycle"></i>
-  </div>
-  <div class="toggle">
-    <i class="fas fa-bicycle"></i>
-  </div>
-  <div class="background"></div>
-  <div class="frame">
-    <div class="rear"></div>
-    <div class="stem"></div>
-    <div class="shaft"></div>
-    <div class="seat"></div>
-    <div class="wheel one front">
-      <div class="inner"></div>
-    </div>
-    <div class="wheel one back">
-      <div class="inner"></div>
-    </div>
-  </div>
-</div>
-<!-- partial -->
-  
+  <main data-project="bike">
+    <a href="../index.html">← All tools</a>
+    <h1>Bike Configurator</h1>
+    <p class="intro">Choose a frame color and wheel style, then add your configuration to a demo cart.</p>
+    <section class="panel workspace-panel">
+      <canvas id="bike-preview" class="animation-stage" width="680" height="340" aria-label="Bike preview"></canvas><form data-form="main">
+  <h2>Configure bicycle</h2>
+  <div class="grid"><label>Frame color<select name="color"><option>Mint</option><option>Amber</option><option>Violet</option></select></label>
+<label>Wheel style<select name="wheels"><option>Urban</option><option>Road</option><option>Trail</option><option>Touring</option></select></label></div>
+  <button disabled>Add to demo cart</button>
+</form><section class="records"><h2>Your demo cart</h2><ul id="records"></ul></section>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
 </body>
 </html>
