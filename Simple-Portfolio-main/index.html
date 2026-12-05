@@ -1,61 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="main.css" />
-    <title>Ayush's Portfolio</title>
-  </head>
-  <body id="bg-img">
-    <header>
-      <div class="menu-btn">
-        <div class="btn-line half start"></div>
-        <div class="btn-line"></div>
-        <div class="btn-line half end"></div>
-      </div>
-
-      <nav class="menu">
-        <div class="menu-brand">
-          <div class="portrait"></div>
-        </div>
-        <ul class="menu-nav">
-          <li class="nav-item">
-            <a href="index.html" class="nav-link active">Home</a>
-          </li>
-          <li class="nav-item">
-            <a href="about.html" class="nav-link">About Me</a>
-          </li>
-          <li class="nav-item">
-            <a href="work.html" class="nav-link">My Work</a>
-          </li>
-          <li class="nav-item">
-            <a href="contact.html" class="nav-link">Contact Me</a>
-          </li>
-        </ul>
-      </nav>
-    </header>
-
-    <main id="home">
-      <h1 class="lg-heading">
-        Ayush <span class="text-secondary">Khilar</span>
-      </h1>
-      <h2 class="sm-heading">Programmer, Web Developer & Web Content Writer</h2>
-
-      <div class="icons">
-        <a href="#"><i class="fab fa-github fa-2x"></i></a>
-        <a href="#"><i class="fab fa-twitter fa-2x"></i></a>
-        <a href="#"><i class="fab fa-instagram fa-2x"></i></a>
-        <a href="#"><i class="fab fa-linkedin fa-2x"></i></a>
-      </div>
-    </main>
-
-    <!-- Font awesome link -->
-    <script
-      src="https://kit.fontawesome.com/980a2af8f9.js"
-      crossorigin="anonymous"
-    ></script>
-
-    <!-- Main JS File -->
-    <script src="main.js"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simple Portfolio · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-six.css">
+  <script type="module" src="../assets/phase-six.js"></script>
+</head>
+<body>
+  <main data-project="portfolio">
+    <a href="../index.html">← All tools</a>
+    <h1>Simple Portfolio</h1>
+    <p class="intro">Browse Probal Dhali’s about, work, and contact sections.</p>
+    <section class="panel workspace-panel">
+      <div class="actions"><button type="button" data-action="about" class="secondary">About</button>
+<button type="button" data-action="projects" class="secondary">Work</button>
+<button type="button" data-action="contact" class="secondary">Contact</button></div><div id="portfolio-section"></div>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
 </html>

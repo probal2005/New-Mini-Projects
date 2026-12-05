@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Social Media Planner Demo · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-six.css">
+  <script type="module" src="../assets/phase-six.js"></script>
+</head>
+<body>
+  <main data-project="social">
+    <a href="../index.html">← All tools</a>
+    <h1>Social Media Planner Demo</h1>
+    <p class="intro">Explore campaign-planning features and schedule sample posts in a local demo.</p>
+    <section class="panel workspace-panel">
+      <nav class="actions section-links" aria-label="Site sections"><a href="#features">Features</a><a href="#planner">Open planner</a><a href="#stories">Case studies</a></nav><section id="features"><section class="subpanel"><h2>Planning features</h2><ul><li>Schedule posts for different platforms.</li><li>Keep a clear view of campaign drafts.</li><li>Review and remove upcoming entries.</li></ul></section></section><section id="planner"><form data-form="main">
+        <h2>Schedule a sample post</h2>
+        <label>Platform<select name="platform"><option value="Instagram">Instagram</option><option value="LinkedIn">LinkedIn</option><option value="YouTube">YouTube</option></select></label><label>Publication time<input name="date" type="datetime-local" required></label><label>Post text<textarea name="content" required maxlength="500"></textarea></label>
+        <button disabled>Add to planner</button>
+      </form><section class="records"><h2>Scheduled posts</h2><ul id="records"></ul></section></section><section id="stories"><h2>Sample case studies</h2><details><summary>A studio’s weekly launch</summary><p>A consistent publication plan lets a small team review drafts before launch.</p></details><details><summary>A maker’s channel refresh</summary><p>A shared calendar makes it easier to coordinate long videos with shorter updates.</p></details></section>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

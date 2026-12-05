@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Point of Sale Simulator · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-six.css">
+  <script type="module" src="../assets/phase-six.js"></script>
+</head>
+<body>
+  <main data-project="pos">
+    <a href="../index.html">← All tools</a>
+    <h1>Point of Sale Simulator</h1>
+    <p class="intro">Filter a sample menu, build an order, and print a demo receipt.</p>
+    <section class="panel workspace-panel">
+      <label>Menu category<select name="category"><option value="All items">All items</option><option value="Main course">Main course</option><option value="Drinks">Drinks</option><option value="Desserts">Desserts</option></select></label><section class="records"><h2>Menu</h2><ul id="menu"></ul></section><section class="records"><h2>Current order</h2><ul id="cart"></ul></section><p id="order-total"></p><div class="actions"><button type="button" data-action="clear" class="secondary">Clear order</button>
+<button type="button" data-action="checkout" class="secondary">Checkout</button></div><section id="receipt" class="receipt" hidden><h2>Demo receipt</h2><p id="receipt-text"></p><button type="button" data-action="print" class="secondary">Print receipt</button></section>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

@@ -1,154 +1,32 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#202124">
-  <title>Smart Home Dashboard</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Locking Smart Home · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-six.css">
+  <script type="module" src="../assets/phase-six.js"></script>
 </head>
 <body>
-
-  <main id="app" class="logged-out">
-
-    <div id="app-background">
-      <div id="app-background-image"></div>
-    </div>
-
-    <section id="app-info">
-      <div class="info">
-        <h1 class="time" id="clock">09:41</h1>
-        <div class="weather">
-          <i class="fa-solid fa-sun"></i>
-          <span>Sunny</span>
-          <span class="weather-temperature-value">72</span>
-          <span class="weather-temperature-unit">°F</span>
-        </div>
-      </div>
-
-      <div class="reminder">
-        <i class="fa-regular fa-calendar-check"></i>
-        <span>Team meeting</span>
-        <span class="reminder-time">10:30 AM</span>
-      </div>
+  <main data-project="smart">
+    <a href="../index.html">← All tools</a>
+    <h1>Locking Smart Home</h1>
+    <p class="intro">Unlock the simulated dashboard to control lights and thermostat settings.</p>
+    <section class="panel workspace-panel">
+      <p>Demo PIN: <code>1234</code></p><form method="post" data-form="unlock">
+        <h2>Dashboard lock</h2>
+        <label>Demo PIN<input name="pin" type="password" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+        <button disabled>Unlock dashboard</button>
+      </form><section id="smart-controls" hidden><h2>Home controls</h2><p id="home-state"></p><div class="actions"><button type="button" data-action="lights" class="secondary">Toggle lights</button>
+<button type="button" data-action="cooler" class="secondary">Cooler</button>
+<button type="button" data-action="warmer" class="secondary">Warmer</button>
+<button type="button" data-action="night" class="secondary">Goodnight</button>
+<button type="button" data-action="lock" class="secondary">Lock dashboard</button></div></section>
+      <output role="status"></output>
     </section>
-
-    <div id="sign-in-button-wrapper">
-      <button id="sign-in-button" class="clear-button user-status-button" type="button">
-        <i class="fa-solid fa-arrow-right"></i>
-      </button>
-    </div>
-
-    <section id="app-pin-wrapper">
-      <div id="app-pin">
-        <span class="app-pin-digit"></span>
-        <span class="app-pin-digit"></span>
-        <span class="app-pin-digit"></span>
-        <span class="app-pin-digit"></span>
-      </div>
-
-      <input id="app-pin-hidden-input"
-             type="password"
-             inputmode="numeric"
-             maxlength="4"
-             autocomplete="off"
-             aria-label="Enter four digit PIN">
-
-      <h3 id="app-pin-label">
-        Enter PIN (1234)
-        <span id="app-pin-error-text">Invalid</span>
-        <span id="app-pin-cancel-text">Cancel</span>
-      </h3>
-    </section>
-
-    <div id="app-loading-icon">
-      <i class="fa-solid fa-spinner"></i>
-    </div>
-
-    <section id="app-menu">
-      <div id="app-menu-content-wrapper">
-        <div id="app-menu-content">
-
-          <header id="app-menu-content-header">
-            <div class="app-menu-content-header-section">
-              <div id="app-menu-info">
-                <div class="info">
-                  <h1 class="time" id="dashboard-clock">09:41</h1>
-                  <div class="weather">
-                    <i class="fa-solid fa-sun"></i>
-                    <span>Sunny</span>
-                    <span class="weather-temperature-value">72</span>
-                    <span class="weather-temperature-unit">°F</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="reminder">
-                <i class="fa-regular fa-calendar-check"></i>
-                <span>Team meeting</span>
-                <span class="reminder-time">10:30 AM</span>
-              </div>
-            </div>
-
-            <div class="app-menu-content-header-section">
-              <button id="sign-out-button" class="clear-button user-status-button" type="button" title="Sign out">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-              </button>
-            </div>
-          </header>
-
-          <nav id="quick-nav" class="scrollable-component">
-            <button class="quick-nav-item clear-button">Energy Production</button>
-            <button class="quick-nav-item clear-button">Thermostat</button>
-            <button class="quick-nav-item clear-button">All-Lights</button>
-            <button class="quick-nav-item clear-button">Goodnight</button>
-          </nav>
-
-          <section id="weather-section" class="menu-section">
-            <div class="menu-section-title">
-              <i class="fa-solid fa-sun"></i>
-              <span class="menu-section-title-text">How's it look out there?</span>
-            </div>
-            <div class="menu-section-content scrollable-component" id="weather-cards"></div>
-          </section>
-
-          <section id="restaurants-section" class="menu-section">
-            <div class="menu-section-title">
-              <i class="fa-regular fa-lightbulb"></i>
-              <span class="menu-section-title-text">Home Lighting Controls</span>
-            </div>
-            <div class="menu-section-content" id="room-cards"></div>
-          </section>
-
-          <section id="tools-section" class="menu-section">
-            <div class="menu-section-title">
-              <i class="fa-solid fa-sliders"></i>
-              <span class="menu-section-title-text">Other Controls</span>
-            </div>
-            <div class="menu-section-content" id="tool-cards"></div>
-          </section>
-
-          <section id="movies-section" class="menu-section">
-            <div class="menu-section-title">
-              <i class="fa-solid fa-battery-bolt"></i>
-              <span class="menu-section-title-text">Other Dashboards</span>
-            </div>
-            <div class="menu-section-content scrollable-component" id="dashboard-cards"></div>
-          </section>
-
-        </div>
-      </div>
-    </section>
-
   </main>
-
-  <script src="script.js"></script>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
 </body>
 </html>

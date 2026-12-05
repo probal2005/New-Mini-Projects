@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Suite Booking &amp; Room Lighting · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-six.css">
+  <script type="module" src="../assets/phase-six.js"></script>
+</head>
+<body>
+  <main data-project="hotel">
+    <a href="../index.html">← All tools</a>
+    <h1>Suite Booking &amp; Room Lighting</h1>
+    <p class="intro">Toggle the room lighting, choose dates, and make a local demo reservation.</p>
+    <section class="panel workspace-panel">
+      <div class="suite-preview" id="suite" aria-label="Suite light preview"><div class="suite-window"></div><span>Oceanic Suite</span></div><button type="button" data-action="lights" class="secondary">Turn lights off</button><form data-form="main">
+        <h2>Reservation</h2>
+        <div class="grid"><label>Check-in<input name="checkin" type="date" required></label>
+<label>Check-out<input name="checkout" type="date" required></label>
+<label>Guests<input name="guests" type="number" required min="1" max="4" step="1" value="1"></label></div>
+        <button disabled>Confirm reservation</button>
+      </form><section class="records"><h2>Reservations</h2><ul id="records"></ul></section>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>

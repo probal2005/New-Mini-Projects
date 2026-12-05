@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar &amp; Task Planner · Mini Projects</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="../assets/phase-three.css">
+  <link rel="stylesheet" href="../assets/phase-six.css">
+  <script type="module" src="../assets/phase-six.js"></script>
+</head>
+<body>
+  <main data-project="calendar">
+    <a href="../index.html">← All tools</a>
+    <h1>Calendar &amp; Task Planner</h1>
+    <p class="intro">Browse months, assign items to dates, and filter your local schedule.</p>
+    <section class="panel workspace-panel">
+      <div class="actions"><button type="button" data-action="previous" class="secondary">Previous month</button>
+<button type="button" data-action="today" class="secondary">Today</button>
+<button type="button" data-action="next" class="secondary">Next month</button></div><h2 id="month-title"></h2><div id="calendar-grid" class="calendar-grid"></div><p id="calendar-day"></p><form data-form="main">
+        <h2>New calendar item</h2>
+        <div class="grid"><label>Title<input name="title" type="text" required maxlength="120"></label>
+<label>Category<select name="category"><option value="Task">Task</option><option value="Event">Event</option><option value="Milestone">Milestone</option></select></label></div>
+        <button disabled>Add item</button>
+      </form><label>Filter items<select name="filter"><option value="All">All</option><option value="Active">Active</option><option value="Done">Done</option><option value="Task">Task</option><option value="Event">Event</option><option value="Milestone">Milestone</option></select></label><section class="records"><h2>Scheduled items</h2><ul id="records"></ul></section>
+      <output role="status"></output>
+    </section>
+  </main>
+  <footer class="site-footer">Made by <a href="https://github.com/probal2005">Probal Dhali</a> ❤️</footer>
+</body>
+</html>
